@@ -10,6 +10,8 @@ export type Strings = {
   navHome: string;
   navSurah: string;
   navGames: string;
+  navProphets: string;
+  navPrayer: string;
   navQuiz: string;
   navMatch: string;
   navGuess: string;

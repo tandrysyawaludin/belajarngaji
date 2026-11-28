@@ -9,6 +9,8 @@ const nav = [
   { href: "/", key: "navHome" as const, color: "bg-white/90 text-sky-800 ring-2 ring-sky-100 hover:bg-sky-100 shadow-[0_3px_0_#D6F0FF]" },
   { href: "/surah", key: "navSurah" as const, color: "bg-white/90 text-sky-800 ring-2 ring-sky-100 hover:bg-sky-100 shadow-[0_3px_0_#D6F0FF]" },
   { href: "/iqra", key: "navIqra" as const, color: "bg-white/90 text-sky-800 ring-2 ring-sky-100 hover:bg-sky-100 shadow-[0_3px_0_#D6F0FF]" },
+  { href: "/kisah-nabi", key: "navProphets" as const, color: "bg-white/90 text-sky-800 ring-2 ring-sky-100 hover:bg-sky-100 shadow-[0_3px_0_#D6F0FF]" },
+  { href: "/tuntunan-sholat", key: "navPrayer" as const, color: "bg-white/90 text-sky-800 ring-2 ring-sky-100 hover:bg-sky-100 shadow-[0_3px_0_#D6F0FF]" },
   { href: "/games", key: "navGames" as const, color: "bg-white/90 text-sky-800 ring-2 ring-sky-100 hover:bg-sky-100 shadow-[0_3px_0_#D6F0FF]" },
   { href: "/riwayat", key: "navHistory" as const, color: "bg-white/90 text-sky-800 ring-2 ring-sky-100 hover:bg-sky-100 shadow-[0_3px_0_#D6F0FF]" },
 ] as const;

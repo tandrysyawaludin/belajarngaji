@@ -17,6 +17,8 @@ export const id: Strings = {
   navHome: "Beranda",
   navSurah: "Al Quran",
   navGames: "Games",
+  navProphets: "Kisah Nabi",
+  navPrayer: "Tuntunan Sholat",
   navQuiz: "Kuis Arti",
   navMatch: "Cocokkan",
   navGuess: "Tebak Surah",

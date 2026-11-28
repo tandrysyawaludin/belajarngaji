@@ -17,6 +17,8 @@ export const en: Strings = {
   navHome: "Home",
   navSurah: "Qur'an",
   navGames: "Games",
+  navProphets: "Prophet Stories",
+  navPrayer: "Prayer Guide",
   navQuiz: "Meaning Quiz",
   navMatch: "Match",
   navGuess: "Guess Surah",

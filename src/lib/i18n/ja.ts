@@ -17,6 +17,8 @@ export const ja: Strings = {
   navHome: "ホーム",
   navSurah: "クルアーン",
   navGames: "ゲーム",
+  navProphets: "預言者の物語",
+  navPrayer: "お祈りガイド",
   navQuiz: "意味クイズ",
   navMatch: "マッチング",
   navGuess: "スーラ当て",
