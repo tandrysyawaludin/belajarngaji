@@ -2,6 +2,52 @@
 
 import { useEffect, useState } from "react";
 import { CloudPuppy } from "@/components/CloudPuppy";
+import { useLocale } from "@/components/LocaleProvider";
+
+const T = {
+  id: {
+    dialogLabel: "Pilih surah dulu",
+    changeAria: "Ganti pilihan surah",
+    chipPrefix: "Surah",
+    allSummary: "Semua",
+    change: "Ganti",
+    surahFallback: (n: number) => `Surah ${n}`,
+    closeAria: "Tutup pilihan surah",
+    title: "Pilih Surah Dulu Yuk! 📖",
+    subtitle: "Pilih surah yang sudah kamu hafal. Soalnya dari surah itu saja.",
+    all: "🌟 Semua Surah",
+    verses: "ayat",
+    start: "▶ Mulai Main!",
+  },
+  en: {
+    dialogLabel: "Pick a surah first",
+    changeAria: "Change surah selection",
+    chipPrefix: "Surah",
+    allSummary: "All",
+    change: "Change",
+    surahFallback: (n: number) => `Surah ${n}`,
+    closeAria: "Close surah picker",
+    title: "Pick a Surah First! 📖",
+    subtitle: "Pick the surahs you have memorized. The questions will only be about those.",
+    all: "🌟 All Surahs",
+    verses: "verses",
+    start: "▶ Let's Play!",
+  },
+  ja: {
+    dialogLabel: "まずスーラをえらぼう",
+    changeAria: "スーラのせんたくを変える",
+    chipPrefix: "スーラ",
+    allSummary: "全部",
+    change: "変更",
+    surahFallback: (n: number) => `スーラ${n}`,
+    closeAria: "スーラえらびを閉じる",
+    title: "まずスーラをえらぼう！ 📖",
+    subtitle: "覚えたスーラをえらんでね。もんだいはそのスーラからだけ出るよ。",
+    all: "🌟 すべてのスーラ",
+    verses: "節",
+    start: "▶ あそぼう！",
+  },
+} as const;
 import {
   SHORT_SURAHS,
   getSurahScope,
@@ -26,6 +72,8 @@ interface SurahGateProps {
  * chip ("📖 Surah: … • Ganti") that reopens the picker anytime.
  */
 export function SurahGate({ gameId }: SurahGateProps) {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [scope, setScope] = useState<number[] | null>(null);
@@ -102,9 +150,9 @@ export function SurahGate({ gameId }: SurahGateProps) {
   };
 
   const summary = (() => {
-    if (!scope || scope.length === 0) return "Semua";
+    if (!scope || scope.length === 0) return t.allSummary;
     const first = SHORT_SURAHS.find((s) => s.number === scope[0]);
-    const name = first ? first.name : `Surah ${scope[0]}`;
+    const name = first ? first.name : t.surahFallback(scope[0]);
     return scope.length > 1 ? `${name} +${scope.length - 1}` : name;
   })();
 
@@ -118,10 +166,10 @@ export function SurahGate({ gameId }: SurahGateProps) {
           <button
             type="button"
             onClick={openPicker}
-            aria-label="Ganti pilihan surah"
+            aria-label={t.changeAria}
             className="inline-flex items-center gap-1.5 rounded-full border-2 border-sky-200 bg-white/85 px-4 py-2 text-sm font-extrabold text-sky-700 shadow-sm transition active:scale-95"
           >
-            📖 Surah: {summary} • Ganti
+            📖 {t.chipPrefix}: {summary} • {t.change}
           </button>
         </div>
       )}
@@ -131,14 +179,14 @@ export function SurahGate({ gameId }: SurahGateProps) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-sky-900/40 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Pilih surah dulu"
+          aria-label={t.dialogLabel}
         >
           <div className="card-cloud relative max-h-full w-full max-w-sm overflow-y-auto rounded-3xl p-5">
             {hasChosen && (
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Tutup pilihan surah"
+                aria-label={t.closeAria}
                 className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-lg font-extrabold text-sky-700 transition active:scale-90"
               >
                 ✕
@@ -150,10 +198,10 @@ export function SurahGate({ gameId }: SurahGateProps) {
                 <CloudPuppy size={92} />
               </span>
               <h2 className="mt-1 text-2xl font-extrabold text-sky-700">
-                Pilih Surah Dulu Yuk! 📖
+                {t.title}
               </h2>
               <p className="mt-1 text-base font-bold text-sky-900/70">
-                Pilih surah yang sudah kamu hafal. Soalnya dari surah itu saja.
+                {t.subtitle}
               </p>
             </div>
 
@@ -167,7 +215,7 @@ export function SurahGate({ gameId }: SurahGateProps) {
                   : "bg-sky-100 text-sky-900 hover:bg-sky-200"
               }`}
             >
-              🌟 Semua Surah
+              {t.all}
             </button>
 
             <div className="mt-3 grid max-h-64 grid-cols-2 gap-2 overflow-y-auto pr-1">
@@ -185,7 +233,7 @@ export function SurahGate({ gameId }: SurahGateProps) {
                         : "bg-sky-100 text-sky-900 hover:bg-sky-200"
                     }`}
                   >
-                    {s.name} • {s.verses} ayat
+                    {s.name} • {s.verses} {t.verses}
                   </button>
                 );
               })}
@@ -197,7 +245,7 @@ export function SurahGate({ gameId }: SurahGateProps) {
               disabled={!canConfirm}
               className="btn-candy btn-candy-pink mt-5 min-h-14 w-full px-6 text-xl disabled:cursor-not-allowed disabled:opacity-50"
             >
-              ▶ Mulai Main!
+              {t.start}
             </button>
           </div>
         </div>

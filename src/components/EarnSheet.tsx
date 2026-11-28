@@ -3,6 +3,34 @@
 import { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import { makeQuestion, type KidQ } from "@/components/KidQuestion";
+import { useLocale } from "@/components/LocaleProvider";
+
+const T = {
+  id: {
+    ariaLabel: "Jawab dulu yuk",
+    title: "Jawab dulu yuk!",
+    correctGet: (reward: string) => `Benar = dapat ${reward}`,
+    wrong: "Hampir! Kamu pasti bisa, coba lagi ya",
+    right: (reward: string) => `Masya Allah, benar! ${reward} untukmu`,
+    later: "Nanti saja",
+  },
+  en: {
+    ariaLabel: "Answer first",
+    title: "Answer first!",
+    correctGet: (reward: string) => `Correct = you get ${reward}`,
+    wrong: "Almost! You can do it, try again",
+    right: (reward: string) => `Masha Allah, that's right! ${reward} for you`,
+    later: "Later",
+  },
+  ja: {
+    ariaLabel: "まず答えよう",
+    title: "まず答えよう！",
+    correctGet: (reward: string) => `せいかいすると ${reward} がもらえるよ`,
+    wrong: "おしい！ きっとできるよ、もう一度がんばろう",
+    right: (reward: string) => `マシャーアッラー、せいかい！ ${reward} はあなたへのごほうび`,
+    later: "あとで",
+  },
+} as const;
 
 /**
  * Answer-first bottom sheet (v2 core mechanic):
@@ -22,17 +50,19 @@ export function EarnSheet({
   onEarn: () => void;
   onClose: () => void;
 }) {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [q, setQ] = useState<KidQ | null>(null);
   const [wrong, setWrong] = useState(false);
   const [right, setRight] = useState(false);
 
   useEffect(() => {
     if (open) {
-      setQ(makeQuestion());
+      setQ(makeQuestion(locale));
       setWrong(false);
       setRight(false);
     }
-  }, [open ]);
+  }, [open, locale]);
 
   if (!open || !q) return null;
 
@@ -61,7 +91,7 @@ export function EarnSheet({
       className="fixed inset-0 z-50 flex items-end justify-center bg-sky-900/40 backdrop-blur-[2px] sm:items-center"
       role="dialog"
       aria-modal="true"
-      aria-label="Jawab dulu yuk"
+      aria-label={t.ariaLabel}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -72,10 +102,10 @@ export function EarnSheet({
       >
         <div className="mx-auto mb-3 h-1.5 w-14 rounded-full bg-sky-200 sm:hidden" aria-hidden="true" />
         <p className="text-center text-sm font-extrabold uppercase tracking-widest text-sky-500">
-          Jawab dulu yuk!
+          {t.title}
         </p>
         <p className="mt-1 text-center text-base font-bold text-pink-400">
-          Benar = dapat {rewardLabel}
+          {t.correctGet(rewardLabel)}
         </p>
         <p className="mt-3 text-center text-xl font-extrabold leading-snug text-sky-950">
           {q.prompt}
@@ -101,16 +131,16 @@ export function EarnSheet({
         </div>
         {wrong && (
           <p className="mt-3 text-center text-base font-bold text-pink-500">
-            Hampir! Kamu pasti bisa, coba lagi ya
+            {t.wrong}
           </p>
         )}
         {right && (
           <p className="mt-3 text-center text-lg font-extrabold text-emerald-600">
-            Masya Allah, benar! {rewardLabel} untukmu
+            {t.right(rewardLabel)}
           </p>
         )}
         <button type="button" onClick={onClose} className="btn-candy-white mt-4 w-full text-base">
-          Nanti saja
+          {t.later}
         </button>
       </div>
     </div>

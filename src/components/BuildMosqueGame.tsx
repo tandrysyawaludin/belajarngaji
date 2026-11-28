@@ -193,7 +193,7 @@ export function BuildMosqueGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="bangun-masjid" title="Bangun Masjid Blok" steps={[{ icon: "⭐", text: "Jawab soal untuk dapat blok" }, { icon: "🧱", text: "Ketuk ubin untuk menaruh. Ketuk lagi untuk menumpuk" }, { icon: "🕌", text: "Selesaikan tantangan: kubah, menara, pintu!" }]} />
+      <GameGuide gameId="bangun-masjid" title={{ id: "Bangun Masjid Blok", en: "Build a Block Mosque", ja: "ブロックモスク作り" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat blok", en: "Answer a question to get blocks", ja: "もんだいに答えてブロックをもらおう" } }, { icon: "🧱", text: { id: "Ketuk ubin untuk menaruh. Ketuk lagi untuk menumpuk", en: "Tap a tile to place. Tap again to stack", ja: "タイルをタップして置こう。もう一度タップで積めるよ" } }, { icon: "🕌", text: { id: "Selesaikan tantangan: kubah, menara, pintu!", en: "Finish the challenge: dome, minaret, door!", ja: "チャレンジを完成させよう：ドーム、ミナレット、ドア！" } }]} />
       <SurahGate gameId="bangun-masjid" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>

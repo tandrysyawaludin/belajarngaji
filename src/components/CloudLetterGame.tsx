@@ -150,7 +150,7 @@ export function CloudLetterGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="huruf-awan" title="Tangkap Awan Hijaiyah" steps={[{ icon: "🎯", text: "Baca huruf yang dicari di atas" }, { icon: "☁️", text: "Ketuk awan dengan huruf yang sama" }, { icon: "🔥", text: "5 kali benar berturut-turut ada soal bonus!" }]} />
+      <GameGuide gameId="huruf-awan" title={{ id: "Tangkap Awan Hijaiyah", en: "Catch the Hijaiyah Clouds", ja: "ヒジャイヤ雲キャッチ" }} steps={[{ icon: "🎯", text: { id: "Baca huruf yang dicari di atas", en: "Read the letter to find at the top", ja: "上の探す文字を読もう" } }, { icon: "☁️", text: { id: "Ketuk awan dengan huruf yang sama", en: "Tap the cloud with the same letter", ja: "同じ文字の雲をタップ" } }, { icon: "🔥", text: { id: "5 kali benar berturut-turut ada soal bonus!", en: "Get 5 right in a row for a bonus question!", ja: "5回連続せいかいでボーナスもんだい！" } }]} />
       <SurahGate gameId="huruf-awan" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>

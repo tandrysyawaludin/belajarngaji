@@ -2,17 +2,58 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CloudPuppy } from "@/components/CloudPuppy";
+import { useLocale } from "@/components/LocaleProvider";
+import type { LocalizedText } from "@/data/prophets";
 
 export interface GuideStep {
   icon: string;
-  text: string;
+  text: LocalizedText;
 }
 
 interface GameGuideProps {
   gameId: string;
-  title: string;
+  title: LocalizedText;
   steps: GuideStep[];
 }
+
+const T = {
+  id: {
+    heading: "Cara Main",
+    pill: "Cara Main",
+    viewAria: "Lihat cara main",
+    closeAria: "Tutup cara main",
+    dialogAria: (title: string) => `Cara main ${title}`,
+    intro: (title: string) => `Cara main ${title}.`,
+    listen: "🔊 Dengarkan",
+    speaking: "⏸ Sedang dibacakan… ketuk untuk berhenti",
+    play: "▶ Yuk, Main!",
+    speechLang: "id-ID",
+  },
+  en: {
+    heading: "How to Play",
+    pill: "How to Play",
+    viewAria: "See how to play",
+    closeAria: "Close how to play",
+    dialogAria: (title: string) => `How to play ${title}`,
+    intro: (title: string) => `How to play ${title}.`,
+    listen: "🔊 Listen",
+    speaking: "⏸ Reading aloud… tap to stop",
+    play: "▶ Let's Play!",
+    speechLang: "en-US",
+  },
+  ja: {
+    heading: "あそびかた",
+    pill: "あそびかた",
+    viewAria: "あそびかたを見る",
+    closeAria: "あそびかたを閉じる",
+    dialogAria: (title: string) => `${title}のあそびかた`,
+    intro: (title: string) => `${title}のあそびかた。`,
+    listen: "🔊 きいてみる",
+    speaking: "⏸ よんでいるよ… とめるにはタップ",
+    play: "▶ あそぼう！",
+    speechLang: "ja-JP",
+  },
+} as const;
 
 /**
  * "Cara Main" guide for kids aged 5–12: 3 short steps with big icons,
@@ -22,6 +63,9 @@ interface GameGuideProps {
  * floating "❓ Cara Main" pill at the bottom-right.
  */
 export function GameGuide({ gameId, title, steps }: GameGuideProps) {
+  const { locale } = useLocale();
+  const t = T[locale];
+  const titleText = title[locale];
   const [open, setOpen] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
   const storageKey = `belajarngaji:guide:${gameId}`;
@@ -68,22 +112,27 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
 
   const reopen = useCallback(() => setOpen(true), []);
 
+  useEffect(() => {
+    stopSpeech();
+    setSpeaking(false);
+  }, [locale, stopSpeech]);
+
   const [speaking, setSpeaking] = useState(false);
   const listen = useCallback(() => {
     if (!canSpeak) return;
     const synth = window.speechSynthesis;
     if (speaking) { synth.cancel(); setSpeaking(false); return; }
     synth.cancel();
-    const parts = [`Cara main ${title}.`, ...steps.map((s) => s.text)];
+    const parts = [t.intro(titleText), ...steps.map((s) => s.text[locale])];
     parts.forEach((part, i) => {
       const u = new SpeechSynthesisUtterance(part);
-      u.lang = "id-ID";
+      u.lang = t.speechLang;
       u.rate = 0.95;
       if (i === parts.length - 1) { u.onend = () => setSpeaking(false); u.onerror = () => setSpeaking(false); }
       synth.speak(u);
     });
     setSpeaking(true);
-  }, [canSpeak, speaking, steps, title]);
+  }, [canSpeak, speaking, steps, t, titleText, locale]);
 
   return (
     <>
@@ -92,10 +141,10 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
         <button
           type="button"
           onClick={reopen}
-          aria-label="Lihat cara main"
+          aria-label={t.viewAria}
           className="fixed right-4 bottom-4 z-40 flex items-center gap-1.5 rounded-full border-[3px] border-white bg-sky-100 px-4 py-2 text-base font-extrabold text-sky-700 shadow-lg transition active:scale-95"
         >
-          <span aria-hidden="true">❓</span> Cara Main
+          <span aria-hidden="true">❓</span> {t.pill}
         </button>
       )}
 
@@ -105,7 +154,7 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
           onClick={close}
           role="dialog"
           aria-modal="true"
-          aria-label={`Cara main ${title}`}
+          aria-label={t.dialogAria(titleText)}
         >
           <div
             className="card-cloud relative max-h-full w-full max-w-sm overflow-y-auto rounded-3xl p-5"
@@ -114,7 +163,7 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
             <button
               type="button"
               onClick={close}
-              aria-label="Tutup cara main"
+              aria-label={t.closeAria}
               className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-lg font-extrabold text-sky-700 transition active:scale-90"
             >
               ✕
@@ -124,8 +173,8 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
               <span className="floaty flex h-28 w-28 items-center justify-center rounded-full bg-sky-100 shadow-inner ring-4 ring-white">
                 <CloudPuppy size={92} />
               </span>
-              <h2 className="mt-1 text-3xl font-extrabold text-sky-700">Cara Main</h2>
-              <p className="text-lg font-bold text-pink-500">{title}</p>
+              <h2 className="mt-1 text-3xl font-extrabold text-sky-700">{t.heading}</h2>
+              <p className="text-lg font-bold text-pink-500">{titleText}</p>
             </div>
 
             <ol className="mt-4 flex flex-col gap-3">
@@ -137,7 +186,7 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
                   >
                     {s.icon}
                   </span>
-                  <span className="text-lg leading-snug font-bold text-sky-900">{s.text}</span>
+                  <span className="text-lg leading-snug font-bold text-sky-900">{s.text[locale]}</span>
                 </li>
               ))}
             </ol>
@@ -149,7 +198,7 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
                   onClick={listen}
                   className="btn-candy btn-candy-pink min-h-14 px-6 text-xl"
                 >
-                  {speaking ? "⏸ Sedang dibacakan… ketuk untuk berhenti" : "🔊 Dengarkan"}
+                  {speaking ? t.speaking : t.listen}
                 </button>
               )}
               <button
@@ -157,7 +206,7 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
                 onClick={close}
                 className="btn-candy btn-candy-pink min-h-14 px-6 text-xl"
               >
-                ▶ Yuk, Main!
+                {t.play}
               </button>
             </div>
           </div>

@@ -204,7 +204,7 @@ export function SalonGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="salon" title="Salon Hijab Cantik" steps={[{ icon: "⭐", text: "Jawab soal untuk dapat token" }, { icon: "💄", text: "Pilih alat dan warna di bawah" }, { icon: "👆", text: "Ketuk wajah atau bajunya untuk memakai" }]} />
+      <GameGuide gameId="salon" title={{ id: "Salon Hijab Cantik", en: "Pretty Hijab Salon", ja: "かわいいヒジャーブサロン" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token", en: "Answer a question to get a token", ja: "もんだいに答えてトークンをもらおう" } }, { icon: "💄", text: { id: "Pilih alat dan warna di bawah", en: "Pick a tool and a color below", ja: "下から道具と色をえらぼう" } }, { icon: "👆", text: { id: "Ketuk wajah atau bajunya untuk memakai", en: "Tap her face or dress to put it on", ja: "顔やドレスをタップしてつけよう" } }]} />
       <SurahGate gameId="salon" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>

@@ -132,7 +132,7 @@ export function MemoryGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="memori" title="Kartu Pasangan Hijaiyah" steps={[{ icon: "👆", text: "Ketuk kartu untuk membukanya" }, { icon: "🔍", text: "Cari dua kartu huruf yang sama" }, { icon: "🎉", text: "Kumpulkan semua pasangan!" }]} />
+      <GameGuide gameId="memori" title={{ id: "Kartu Pasangan Hijaiyah", en: "Hijaiyah Pair Cards", ja: "ヒジャイヤ ペアカード" }} steps={[{ icon: "👆", text: { id: "Ketuk kartu untuk membukanya", en: "Tap a card to open it", ja: "カードをタップして開こう" } }, { icon: "🔍", text: { id: "Cari dua kartu huruf yang sama", en: "Find two cards with the same letter", ja: "同じ文字のカードを2枚さがそう" } }, { icon: "🎉", text: { id: "Kumpulkan semua pasangan!", en: "Collect all the pairs!", ja: "ペアを全部集めよう！" } }]} />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0">
           <CloudPuppy size={64} />

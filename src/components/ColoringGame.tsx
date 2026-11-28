@@ -172,7 +172,7 @@ export function ColoringGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="mewarnai" title="Mewarnai Masjid" steps={[{ icon: "🎨", text: "Pilih warna di bawah" }, { icon: "🕌", text: "Ketuk bagian gambar untuk mewarnai" }, { icon: "⭐", text: "Warna spesial? Jawab soal dulu ya!" }]} />
+      <GameGuide gameId="mewarnai" title={{ id: "Mewarnai Masjid", en: "Color the Mosque", ja: "モスクのぬりえ" }} steps={[{ icon: "🎨", text: { id: "Pilih warna di bawah", en: "Pick a color below", ja: "下から色をえらぼう" } }, { icon: "🕌", text: { id: "Ketuk bagian gambar untuk mewarnai", en: "Tap part of the picture to color it", ja: "絵をタップして色をぬろう" } }, { icon: "⭐", text: { id: "Warna spesial? Jawab soal dulu ya!", en: "Special color? Answer a question first!", ja: "特別な色は、まずもんだいに答えてね！" } }]} />
       <SurahGate gameId="mewarnai" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0">

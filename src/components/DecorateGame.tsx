@@ -334,7 +334,7 @@ export function DecorateGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="dekorasi" title="Dekorasi Kamar Ngaji" steps={[{ icon: "⭐", text: "Jawab soal untuk dapat token" }, { icon: "🛋️", text: "Pilih barang, lalu ketuk tempat di kamar" }, { icon: "🖐️", text: "Seret untuk memindah. Buang ke tempat sampah" }]} />
+      <GameGuide gameId="dekorasi" title={{ id: "Dekorasi Kamar Ngaji", en: "Decorate My Prayer Room", ja: "お祈りの部屋かざり" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token", en: "Answer a question to get a token", ja: "もんだいに答えてトークンをもらおう" } }, { icon: "🛋️", text: { id: "Pilih barang, lalu ketuk tempat di kamar", en: "Pick an item, then tap a spot in the room", ja: "アイテムをえらんで、部屋をタップして置こう" } }, { icon: "🖐️", text: { id: "Seret untuk memindah. Buang ke tempat sampah", en: "Drag to move it. Throw it in the trash to remove", ja: "ドラッグで移動。いらないものはゴミ箱へ" } }]} />
       <SurahGate gameId="dekorasi" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>

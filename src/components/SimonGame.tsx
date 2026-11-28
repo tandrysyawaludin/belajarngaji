@@ -199,7 +199,7 @@ export function SimonGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="simon" title="Ikuti Bintang" steps={[{ icon: "👀", text: "Lihat bintang yang menyala, ingat urutannya" }, { icon: "👆", text: "Ketuk bintang dengan urutan yang sama" }, { icon: "🏆", text: "Makin panjang, makin hebat!" }]} />
+      <GameGuide gameId="simon" title={{ id: "Ikuti Bintang", en: "Follow the Star", ja: "星をまねっこ" }} steps={[{ icon: "👀", text: { id: "Lihat bintang yang menyala, ingat urutannya", en: "Watch the glowing star and remember the order", ja: "光る星を見て、順番を覚えよう" } }, { icon: "👆", text: { id: "Ketuk bintang dengan urutan yang sama", en: "Tap the stars in the same order", ja: "同じ順番で星をタップしよう" } }, { icon: "🏆", text: { id: "Makin panjang, makin hebat!", en: "The longer it gets, the more amazing you are!", ja: "長くなるほど、すごい！" } }]} />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0">
           <CloudPuppy size={64} />

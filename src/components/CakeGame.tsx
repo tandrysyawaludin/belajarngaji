@@ -116,7 +116,7 @@ export function CakeGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="kue" title="Dekorasi Kue Cantik" steps={[{ icon: "⭐", text: "Jawab soal untuk dapat token" }, { icon: "🍰", text: "Pilih krim atau topping di bawah" }, { icon: "👆", text: "Ketuk lapisan kue untuk menghias" }]} />
+      <GameGuide gameId="kue" title={{ id: "Dekorasi Kue Cantik", en: "Decorate a Pretty Cake", ja: "かわいいケーキかざり" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token", en: "Answer a question to get a token", ja: "もんだいに答えてトークンをもらおう" } }, { icon: "🍰", text: { id: "Pilih krim atau topping di bawah", en: "Pick frosting or a topping below", ja: "下からクリームやトッピングをえらぼう" } }, { icon: "👆", text: { id: "Ketuk lapisan kue untuk menghias", en: "Tap a cake layer to decorate it", ja: "ケーキの段をタップしてかざろう" } }]} />
       <SurahGate gameId="kue" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>

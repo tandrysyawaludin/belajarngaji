@@ -112,7 +112,7 @@ export function PuzzleGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="puzzle" title="Puzzle Masjid Cantik" steps={[{ icon: "⭐", text: "Jawab soal untuk dapat token tukar" }, { icon: "🧩", text: "Ketuk dua potongan untuk menukar tempatnya" }, { icon: "🖼️", text: "Lihat gambar Contohnya biar tahu hasilnya" }]} />
+      <GameGuide gameId="puzzle" title={{ id: "Puzzle Masjid Cantik", en: "Pretty Mosque Puzzle", ja: "かわいいモスクパズル" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token tukar", en: "Answer a question to get a swap token", ja: "もんだいに答えて交換トークンをもらおう" } }, { icon: "🧩", text: { id: "Ketuk dua potongan untuk menukar tempatnya", en: "Tap two pieces to swap their places", ja: "2つのピースをタップして入れ替えよう" } }, { icon: "🖼️", text: { id: "Lihat gambar Contohnya biar tahu hasilnya", en: "Look at the Example picture to see the finished puzzle", ja: "「お手本」の絵を見て完成を確認しよう" } }]} />
       <SurahGate gameId="puzzle" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>

@@ -158,7 +158,7 @@ export function ConnectGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="hubungkan" title="Sambung Huruf Sama" steps={[{ icon: "👆", text: "Ketuk satu ubin huruf" }, { icon: "👯", text: "Ketuk ubin dengan huruf yang sama" }, { icon: "✨", text: "Pasangannya hilang. Kumpulkan semua!" }]} />
+      <GameGuide gameId="hubungkan" title={{ id: "Sambung Huruf Sama", en: "Connect the Same Letter", ja: "同じ文字をつなごう" }} steps={[{ icon: "👆", text: { id: "Ketuk satu ubin huruf", en: "Tap one letter tile", ja: "文字タイルを1つタップ" } }, { icon: "👯", text: { id: "Ketuk ubin dengan huruf yang sama", en: "Tap the tile with the same letter", ja: "同じ文字のタイルをタップ" } }, { icon: "✨", text: { id: "Pasangannya hilang. Kumpulkan semua!", en: "The pair disappears. Collect them all!", ja: "ペアが消えるよ。全部集めよう！" } }]} />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0">
           <CloudPuppy size={64} />
