@@ -1,15 +1,26 @@
+"use client";
+
+import { useLocale } from "@/components/LocaleProvider";
+
+const T = {
+  id: { label: (n: number) => `Ilustrasi kisah nabi nomor ${n}` },
+  en: { label: (n: number) => `Illustration for prophet story number ${n}` },
+  ja: { label: (n: number) => `預言者ものがたり${n}番のイラスト` },
+} as const;
+
 /**
  * Ilustrasi simbolis untuk kisah nabi — hanya benda dan pemandangan,
  * TIDAK pernah menggambar sosok nabi. Gaya lembut khas Belajar Ngaji.
  */
 export function ProphetArt({ n }: { n: number }) {
+  const { locale } = useLocale();
   const skyId = `pa-sky-${n}`;
   return (
     <svg
       viewBox="0 0 320 180"
       className="h-auto w-full rounded-3xl ring-2 ring-sky-100"
       role="img"
-      aria-label={`Ilustrasi kisah nabi nomor ${n}`}
+      aria-label={T[locale].label(n)}
     >
       <defs>
         <linearGradient id={skyId} x1="0" y1="0" x2="0" y2="1">

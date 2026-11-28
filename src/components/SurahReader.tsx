@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Surah } from "@/data/surahs";
-import { useStrings } from "@/components/LocaleProvider";
+import { useLocale, useStrings } from "@/components/LocaleProvider";
 import { PrintButton } from "@/components/PrintButton";
 import { SurahAudio } from "@/components/SurahAudio";
 import { SurahVerses } from "@/components/SurahVerses";
@@ -26,6 +26,13 @@ export function SurahReader({
   audioSrc: string;
 }) {
   const strings = useStrings();
+  const { locale } = useLocale();
+  const meaning =
+    locale === "en"
+      ? surah.meaningEn
+      : locale === "ja"
+        ? surah.meaningJa
+        : surah.meaning;
   const revelation =
     surah.revelation === "Makkiyah"
       ? strings.revelationMakkiyah
@@ -57,7 +64,7 @@ export function SurahReader({
             </p>
             <h1 className="mt-1 text-3xl font-extrabold text-sky-700 sm:text-4xl">{surah.name}</h1>
             <p className="mt-1 text-lg font-bold text-sky-900/80">
-              {strings.meaningLabel}: <span className="italic">{surah.meaning}</span>
+              {strings.meaningLabel}: <span className="italic">{meaning}</span>
             </p>
             <p className="mt-2 text-sm font-semibold text-sky-900/70">
               {surah.verses} {strings.versesLabel} • {strings.revelationLabel} {revelation}

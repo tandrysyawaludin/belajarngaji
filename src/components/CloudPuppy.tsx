@@ -1,3 +1,13 @@
+"use client";
+
+import { useLocale } from "@/components/LocaleProvider";
+
+const T = {
+  id: { label: "Awan, anak anjing awan yang ceria" },
+  en: { label: "Awan, a cheerful cloud puppy" },
+  ja: { label: "アワン、元気な雲の子犬" },
+} as const;
+
 interface CloudPuppyProps {
   size?: number;
   className?: string;
@@ -9,13 +19,14 @@ interface CloudPuppyProps {
  * pink cheeks and a tiny swirl tail. No third-party characters.
  */
 export function CloudPuppy({ size = 120, className = "" }: CloudPuppyProps) {
+  const { locale } = useLocale();
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 200 200"
       role="img"
-      aria-label="Awan, anak anjing awan yang ceria"
+      aria-label={T[locale].label}
       className={className}
     >
       {/* tail swirl */}

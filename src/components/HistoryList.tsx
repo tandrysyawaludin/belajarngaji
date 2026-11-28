@@ -2,7 +2,8 @@
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useStrings } from "@/components/LocaleProvider";
+import { useLocale, useStrings } from "@/components/LocaleProvider";
+import type { Locale } from "@/lib/i18n";
 import {
   clearHistory,
   deleteEntry,
@@ -22,18 +23,46 @@ function useHistory(): HistoryEntry[] {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-const DATE_FMT = new Intl.DateTimeFormat("id-ID", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const T = {
+  id: {
+    totalTitle: "📊 Total bermain",
+    correctSuffix: "benar",
+    sessionsSuffix: "sesi permainan",
+    noDetails: "Tidak ada detail jawaban.",
+    deleteEntry: "Hapus catatan ini",
+  },
+  en: {
+    totalTitle: "📊 Total Played",
+    correctSuffix: "correct",
+    sessionsSuffix: "game sessions",
+    noDetails: "No answer details.",
+    deleteEntry: "Delete this entry",
+  },
+  ja: {
+    totalTitle: "📊 合計プレイ",
+    correctSuffix: "正解",
+    sessionsSuffix: "ゲームセッション",
+    noDetails: "回答の詳細はありません。",
+    deleteEntry: "この記録を削除",
+  },
+} as const;
 
-function formatTimestamp(ts: number): string {
+const DATE_LOCALES: Record<Locale, string> = {
+  id: "id-ID",
+  en: "en-US",
+  ja: "ja-JP",
+};
+
+function formatTimestamp(ts: number, locale: Locale): string {
   try {
-    return DATE_FMT.format(new Date(ts));
+    return new Intl.DateTimeFormat(DATE_LOCALES[locale], {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(ts));
   } catch {
     return new Date(ts).toLocaleString();
   }
@@ -41,6 +70,8 @@ function formatTimestamp(ts: number): string {
 
 export function HistoryList() {
   const strings = useStrings();
+  const { locale } = useLocale();
+  const t = T[locale];
   const entries = useHistory();
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -88,13 +119,13 @@ export function HistoryList() {
     <div className="flex flex-col gap-4">
       {totals && (
         <section className="rounded-2xl bg-sky-100 p-4 text-sky-700 shadow ring-2 ring-sky-200">
-          <p className="text-sm font-bold opacity-80">📊 Total bermain</p>
+          <p className="text-sm font-bold opacity-80">{t.totalTitle}</p>
           <p className="mt-1 text-2xl font-extrabold">
             {totals.right}
-            <span className="text-base opacity-70">/{totals.total} benar</span>
+            <span className="text-base opacity-70">/{totals.total} {t.correctSuffix}</span>
           </p>
           <p className="text-xs font-semibold opacity-70">
-            {totals.sessions} sesi permainan
+            {totals.sessions} {t.sessionsSuffix}
           </p>
         </section>
       )}
@@ -121,7 +152,7 @@ export function HistoryList() {
                       {entry.gameLabel}
                     </p>
                     <p className="text-xs font-semibold text-sky-900/70">
-                      {formatTimestamp(entry.timestamp)}
+                      {formatTimestamp(entry.timestamp, locale)}
                       {entry.scopeNumbers && entry.scopeNumbers.length > 0 && (
                         <>
                           {" "}•{" "}
@@ -156,7 +187,7 @@ export function HistoryList() {
                 <div className="mt-4 border-t border-sky-200 pt-4">
                   {entry.answers.length === 0 ? (
                     <p className="text-sm font-semibold text-sky-900/70">
-                      Tidak ada detail jawaban.
+                      {t.noDetails}
                     </p>
                   ) : (
                     <ol className="flex flex-col gap-2">
@@ -214,7 +245,7 @@ export function HistoryList() {
                       onClick={() => deleteEntry(entry.id)}
                       className="rounded-full bg-white px-3 py-1 text-xs font-bold text-sky-700 ring-2 ring-sky-200 transition hover:bg-sky-100 hover:text-sky-700"
                     >
-                      Hapus catatan ini
+                      {t.deleteEntry}
                     </button>
                   </div>
                 </div>

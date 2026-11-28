@@ -2,7 +2,22 @@
 
 import Link from "next/link";
 import type { IqraPage } from "@/lib/iqra";
-import { useStrings } from "@/components/LocaleProvider";
+import { useLocale, useStrings } from "@/components/LocaleProvider";
+
+const T = {
+  id: {
+    pickPage: "Pilih halaman untuk mulai latihan membaca.",
+    defaultPageTitle: "Latihan membaca huruf hijaiyah.",
+  },
+  en: {
+    pickPage: "Pick a page to start reading practice.",
+    defaultPageTitle: "Hijaiyah letter reading practice.",
+  },
+  ja: {
+    pickPage: "読む練習をはじめるページを選んでね。",
+    defaultPageTitle: "ヒジャイヤ文字を読む練習。",
+  },
+} as const;
 
 interface IqraJilidMenuProps {
   jilid: number;
@@ -11,6 +26,8 @@ interface IqraJilidMenuProps {
 
 export function IqraJilidMenu({ jilid, pages }: IqraJilidMenuProps) {
   const strings = useStrings();
+  const { locale } = useLocale();
+  const t = T[locale];
   return (
     <div className="flex flex-col gap-6">
       <div className="rounded-[2rem] bg-white/85 p-6 shadow-lg ring-4 ring-sky-200">
@@ -24,7 +41,7 @@ export function IqraJilidMenu({ jilid, pages }: IqraJilidMenuProps) {
           {strings.iqraJilid} {jilid}
         </h1>
         <p className="mt-2 text-base font-semibold text-slate-700">
-          Pilih halaman untuk mulai latihan membaca.
+          {t.pickPage}
         </p>
       </div>
 
@@ -42,7 +59,7 @@ export function IqraJilidMenu({ jilid, pages }: IqraJilidMenuProps) {
               {strings.iqraPage} {page.page}
             </h2>
             <p className="mt-3 text-base font-semibold text-slate-700">
-              {page.title || "Latihan membaca huruf hijaiyah."}
+              {page.title || t.defaultPageTitle}
             </p>
           </Link>
         ))}

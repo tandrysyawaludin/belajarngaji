@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ContinueReading } from "@/components/ContinueReading";
-import { useStrings } from "@/components/LocaleProvider";
+import { useLocale, useStrings } from "@/components/LocaleProvider";
 import type { Surah } from "@/data/surahs";
 
 const PALETTES = [
@@ -16,6 +16,7 @@ const PALETTES = [
 
 export function SurahListContent({ surahs }: { surahs: Surah[] }) {
   const strings = useStrings();
+  const { locale } = useLocale();
 
   return (
     <div className="flex flex-col gap-5">
@@ -43,7 +44,7 @@ export function SurahListContent({ surahs }: { surahs: Surah[] }) {
               </div>
               <h2 className="mt-1 text-base font-extrabold">{s.name}</h2>
               <p className="text-xs font-semibold opacity-80">
-                {s.meaning} • {s.verses} {strings.versesLabel}
+                {locale === "en" ? s.meaningEn : locale === "ja" ? s.meaningJa : s.meaning} • {s.verses} {strings.versesLabel}
               </p>
             </Link>
           );

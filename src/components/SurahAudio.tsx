@@ -1,10 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useStrings } from "@/components/LocaleProvider";
+import { useLocale, useStrings } from "@/components/LocaleProvider";
+
+const T = {
+  id: { audioError: "Audio belum bisa diputar, coba lagi nanti." },
+  en: { audioError: "The audio couldn't be played. Please try again later." },
+  ja: { audioError: "音声を再生できませんでした。あとでもう一度試してね。" },
+} as const;
 
 export function SurahAudio({ src }: { src: string }) {
   const strings = useStrings();
+  const { locale } = useLocale();
+  const t = T[locale];
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
@@ -32,7 +40,7 @@ export function SurahAudio({ src }: { src: string }) {
       </button>
       {error && (
         <p className="text-xs font-bold text-red-500">
-          Audio belum bisa diputar, coba lagi nanti.
+          {t.audioError}
         </p>
       )}
       <audio
