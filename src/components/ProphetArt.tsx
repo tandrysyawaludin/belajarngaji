@@ -27,7 +27,15 @@ export function ProphetArt({ n }: { n: number }) {
       {n === 6 && <IbrahimArt />}
       {n === 7 && <LuthArt />}
       {n === 8 && <IsmailArt />}
-      {n > 8 && <FallbackArt />}
+      {n === 9 && <IshaqArt />}
+      {n === 10 && <YaqubArt />}
+      {n === 11 && <YusufArt />}
+      {n === 12 && <AyyubArt />}
+      {n === 13 && <SyuaibArt />}
+      {n === 14 && <MusaArt />}
+      {n === 15 && <HarunArt />}
+      {n === 16 && <ZulkifliArt />}
+      {n > 16 && <FallbackArt />}
     </svg>
   );
 }
@@ -48,6 +56,26 @@ function Cloud({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
       <ellipse cx="-14" cy="4" rx="16" ry="9" />
       <ellipse cx="15" cy="4" rx="18" ry="10" />
     </g>
+  );
+}
+
+function Star4({ cx, cy, s = 1, fill = "#FFD66E" }: { cx: number; cy: number; s?: number; fill?: string }) {
+  return (
+    <g transform={`translate(${cx} ${cy}) scale(${s})`}>
+      <path d="M0,-9 L2.4,-2.4 L9,0 L2.4,2.4 L0,9 L-2.4,2.4 L-9,0 L-2.4,-2.4Z" fill={fill} />
+    </g>
+  );
+}
+
+function Crescent({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <path
+      transform={`translate(${x} ${y}) scale(${s})`}
+      d="M14,-14 a17,17 0 1 0 7,23 a13.5,13.5 0 1 1 -7,-23Z"
+      fill="#FEF3C7"
+      stroke="#F5B81E"
+      strokeWidth="1.6"
+    />
   );
 }
 
@@ -284,6 +312,278 @@ function IsmailArt() {
         <rect x="216" y="96" width="17" height="15" rx="1.5" fill="#1F2937" />
         <rect x="216" y="100" width="17" height="3" fill="#F5B81E" />
       </g>
+    </g>
+  );
+}
+
+function IshaqArt() {
+  return (
+    <g>
+      {/* bulan sabit cerah tanda kabar gembira */}
+      <Crescent x={258} y={26} s={1.15} />
+      <Star4 cx={52} cy={28} />
+      <Star4 cx={118} cy={18} s={0.7} fill="#ffffff" />
+      <Star4 cx={196} cy={46} s={0.75} fill="#ffffff" />
+      <Star4 cx={88} cy={56} s={0.6} />
+      <Cloud x={70} y={86} s={0.55} />
+      {/* padang rumput */}
+      <path d="M0,134 Q100,116 200,130 T320,126 V180 H0 Z" fill="#86EFAC" />
+      <path d="M0,156 Q130,142 320,152 V180 H0 Z" fill="#4ADE80" />
+      {/* tenda */}
+      <g>
+        <path d="M104,154 L164,82 L224,154 Z" fill="#FFF7ED" stroke="#D6A860" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M164,82 L224,154 H184 L164,108 Z" fill="#FDE68A" opacity="0.85" />
+        <path d="M164,154 L153,116 Q164,106 175,116 L164,154Z" fill="#92400E" />
+        <path d="M164,82 V68" stroke="#92400E" strokeWidth="3" strokeLinecap="round" />
+        <path d="M164,68 l17,4 -17,5 Z" fill="#FF8FBF" />
+      </g>
+      {/* bunga-bunga */}
+      <circle cx="46" cy="162" r="3.4" fill="#FF8FBF" />
+      <circle cx="272" cy="164" r="3.4" fill="#ffffff" />
+      <circle cx="294" cy="150" r="3" fill="#FFD66E" />
+      <circle cx="66" cy="148" r="3" fill="#ffffff" />
+    </g>
+  );
+}
+
+function YaqubArt() {
+  return (
+    <g>
+      {/* bulan sabit di pojok */}
+      <Crescent x={22} y={16} s={0.9} />
+      {/* satu bintang besar dikelilingi 12 bintang kecil = keluarga besar */}
+      <Star4 cx={160} cy={74} s={2.1} />
+      <circle cx="160" cy="74" r="4" fill="#F5B81E" />
+      <Star4 cx={160} cy={22} s={0.85} />
+      <Star4 cx={208} cy={32} s={0.85} />
+      <Star4 cx={244} cy={58} s={0.85} />
+      <Star4 cx={256} cy={96} s={0.85} />
+      <Star4 cx={238} cy={130} s={0.85} />
+      <Star4 cx={204} cy={146} s={0.85} />
+      <Star4 cx={160} cy={150} s={0.85} />
+      <Star4 cx={116} cy={146} s={0.85} />
+      <Star4 cx={82} cy={130} s={0.85} />
+      <Star4 cx={64} cy={96} s={0.85} />
+      <Star4 cx={76} cy={58} s={0.85} />
+      <Star4 cx={112} cy={32} s={0.85} />
+      {/* bukit lembut di bawah */}
+      <path d="M0,158 Q110,144 220,154 T320,152 V180 H0 Z" fill="#86EFAC" />
+      <path d="M0,170 Q140,160 320,168 V180 H0 Z" fill="#4ADE80" />
+    </g>
+  );
+}
+
+function YusufArt() {
+  return (
+    <g>
+      <Sun cx={42} cy={30} r={13} />
+      <Crescent x={272} y={14} s={0.85} />
+      {/* 11 bintang di langit */}
+      <Star4 cx={104} cy={22} s={0.7} />
+      <Star4 cx={140} cy={38} s={0.7} />
+      <Star4 cx={178} cy={20} s={0.7} />
+      <Star4 cx={214} cy={40} s={0.7} />
+      <Star4 cx={88} cy={52} s={0.65} />
+      <Star4 cx={238} cy={64} s={0.65} />
+      <Star4 cx={120} cy={66} s={0.6} fill="#ffffff" />
+      <Star4 cx={196} cy={66} s={0.6} fill="#ffffff" />
+      <Star4 cx={158} cy={54} s={0.65} />
+      <Star4 cx={70} cy={78} s={0.55} fill="#ffffff" />
+      <Star4 cx={262} cy={88} s={0.55} fill="#ffffff" />
+      {/* ladang gandum emas */}
+      <path d="M0,150 Q120,140 320,148 V180 H0 Z" fill="#FDE68A" />
+      <g stroke="#E8A93D" strokeWidth="2.4" strokeLinecap="round">
+        <path d="M226,168 V138 M252,170 V134 M280,168 V140 M300,172 V142" fill="none" />
+      </g>
+      <g fill="#F5B81E">
+        <ellipse cx="226" cy="132" rx="4.4" ry="7.5" />
+        <ellipse cx="252" cy="128" rx="4.4" ry="7.5" />
+        <ellipse cx="280" cy="134" rx="4.4" ry="7.5" />
+        <ellipse cx="300" cy="136" rx="4" ry="7" />
+      </g>
+      {/* sumur batu */}
+      <g>
+        <rect x="52" y="118" width="88" height="34" rx="7" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2.6" />
+        <path d="M52,130 h88 M52,141 h88 M84,118 v34 M108,118 v34" stroke="#94A3B8" strokeWidth="1.8" opacity="0.8" />
+        <ellipse cx="96" cy="118" rx="44" ry="8" fill="#64748B" />
+        <ellipse cx="96" cy="117" rx="34" ry="5.6" fill="#0F172A" opacity="0.55" />
+        <path d="M62,118 V84 M130,118 V84" stroke="#A16207" strokeWidth="5" strokeLinecap="round" />
+        <path d="M56,84 h80" stroke="#A16207" strokeWidth="5" strokeLinecap="round" />
+        <path d="M96,84 v16" stroke="#78716C" strokeWidth="2.4" />
+        <path d="M88,100 h16 l-2.6,13 h-10.8 Z" fill="#D97706" stroke="#92400E" strokeWidth="2" strokeLinejoin="round" />
+      </g>
+    </g>
+  );
+}
+
+function AyyubArt() {
+  return (
+    <g>
+      <Sun cx={44} cy={30} r={15} />
+      <Cloud x={130} y={26} s={0.7} />
+      {/* tanah dan rerumputan */}
+      <path d="M0,140 Q110,124 220,136 T320,132 V180 H0 Z" fill="#86EFAC" />
+      <path d="M0,160 Q140,148 320,156 V180 H0 Z" fill="#4ADE80" />
+      {/* pohon rindang */}
+      <path d="M252,158 C256,128 256,104 250,82 L264,82 C258,106 258,130 262,158 Z" fill="#A16207" />
+      <circle cx="257" cy="62" r="34" fill="#22C55E" />
+      <circle cx="228" cy="76" r="22" fill="#4ADE80" />
+      <circle cx="286" cy="76" r="23" fill="#16A34A" opacity="0.85" />
+      {/* mata air memancar dari tanah */}
+      <g>
+        <ellipse cx="128" cy="156" rx="52" ry="11" fill="#7DD3FC" />
+        <ellipse cx="128" cy="154" rx="38" ry="7.5" fill="#38BDF8" opacity="0.8" />
+        <path d="M112,150 C110,134 104,124 96,116 M128,148 C128,130 128,120 128,110 M144,150 C146,134 152,124 160,116" fill="none" stroke="#38BDF8" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="94" cy="110" r="3.2" fill="#7DD3FC" />
+        <circle cx="128" cy="102" r="3.6" fill="#7DD3FC" />
+        <circle cx="162" cy="110" r="3.2" fill="#7DD3FC" />
+        <circle cx="110" cy="120" r="2.4" fill="#BAE6FD" />
+        <circle cx="146" cy="120" r="2.4" fill="#BAE6FD" />
+        {/* bebatuan di sekitar mata air */}
+        <ellipse cx="82" cy="156" rx="10" ry="5.6" fill="#94A3B8" />
+        <ellipse cx="176" cy="157" rx="11" ry="6" fill="#94A3B8" />
+      </g>
+      <circle cx="52" cy="164" r="3.4" fill="#FF8FBF" />
+      <circle cx="206" cy="166" r="3.2" fill="#ffffff" />
+    </g>
+  );
+}
+
+function SyuaibArt() {
+  return (
+    <g>
+      <Sun cx={40} cy={28} r={12} />
+      {/* tenda pasar sederhana di latar */}
+      <g opacity="0.9">
+        <path d="M14,120 L44,90 L74,120 Z" fill="#FCA5A5" stroke="#F87171" strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M246,118 L278,86 L310,118 Z" fill="#93C5FD" stroke="#60A5FA" strokeWidth="2.2" strokeLinejoin="round" />
+      </g>
+      {/* tanah pasar */}
+      <path d="M0,148 Q120,138 320,146 V180 H0 Z" fill="#FDE68A" />
+      <path d="M0,164 Q140,154 320,162 V180 H0 Z" fill="#FCD34D" opacity="0.7" />
+      {/* karung gandum */}
+      <g fill="#D9A05B" stroke="#B57F3F" strokeWidth="2.2">
+        <path d="M40,158 C34,140 40,128 50,124 C60,128 66,140 60,158 Z" />
+        <path d="M262,160 C257,144 262,132 271,128 C280,132 285,144 280,160 Z" />
+      </g>
+      <path d="M43,130 q7,-4 14,0 M264,134 q7,-4 14,0" fill="none" stroke="#92400E" strokeWidth="2.2" strokeLinecap="round" />
+      {/* timbangan / neraca seimbang */}
+      <g>
+        <path d="M160,58 v78" stroke="#92400E" strokeWidth="5" strokeLinecap="round" />
+        <path d="M160,44 l0,0" stroke="#92400E" strokeWidth="4" />
+        <circle cx="160" cy="46" r="5.4" fill="#F5B81E" stroke="#92400E" strokeWidth="2" />
+        <path d="M96,62 h128" stroke="#92400E" strokeWidth="4.6" strokeLinecap="round" />
+        {/* piringan kiri */}
+        <path d="M108,62 L96,88 M108,62 L120,88" stroke="#78716C" strokeWidth="2" />
+        <path d="M88,88 a20,9 0 0 0 40,0 Z" fill="#F5B81E" stroke="#B57F3F" strokeWidth="2.2" />
+        <ellipse cx="108" cy="82" rx="9" ry="6" fill="#FDE68A" stroke="#E8A93D" strokeWidth="1.8" />
+        {/* piringan kanan, sejajar = seimbang */}
+        <path d="M212,62 L200,88 M212,62 L224,88" stroke="#78716C" strokeWidth="2" />
+        <path d="M192,88 a20,9 0 0 0 40,0 Z" fill="#F5B81E" stroke="#B57F3F" strokeWidth="2.2" />
+        <ellipse cx="212" cy="82" rx="9" ry="6" fill="#FDE68A" stroke="#E8A93D" strokeWidth="1.8" />
+        {/* alas timbangan */}
+        <path d="M138,140 h44 l6,10 h-56 Z" fill="#B45309" stroke="#92400E" strokeWidth="2.2" strokeLinejoin="round" />
+      </g>
+      <Star4 cx={160} cy={24} s={0.8} />
+    </g>
+  );
+}
+
+function MusaArt() {
+  return (
+    <g>
+      <Sun cx={160} cy={26} r={13} />
+      <Cloud x={52} y={52} s={0.6} />
+      <Cloud x={272} y={56} s={0.6} />
+      {/* gunung di kejauhan, ujung jalan kering */}
+      <path d="M118,96 L160,52 L202,96 Z" fill="#94A3B8" />
+      <path d="M146,66 L160,52 L174,66 L166,72 L160,64 L154,72 Z" fill="#ffffff" opacity="0.9" />
+      {/* jalan kering di tengah */}
+      <path d="M118,180 L148,96 H172 L202,180 Z" fill="#FDE68A" />
+      <path d="M136,180 L156,110 M184,180 L166,116" stroke="#F5B81E" strokeWidth="2" strokeDasharray="6 7" opacity="0.7" />
+      {/* dinding air kiri */}
+      <path d="M0,180 V84 Q26,72 44,88 Q64,74 82,90 Q102,78 118,96 L148,180 Z" fill="#38BDF8" />
+      <path d="M0,180 V110 Q30,100 56,112 Q86,100 108,116 L128,180 Z" fill="#0EA5E9" opacity="0.65" />
+      {/* dinding air kanan */}
+      <path d="M320,180 V84 Q294,72 276,88 Q256,74 238,90 Q218,78 202,96 L172,180 Z" fill="#38BDF8" />
+      <path d="M320,180 V110 Q290,100 264,112 Q234,100 212,116 L192,180 Z" fill="#0EA5E9" opacity="0.65" />
+      {/* buih di puncak dinding air */}
+      <g fill="#E0F2FE">
+        <circle cx="30" cy="82" r="6" />
+        <circle cx="66" cy="86" r="5" />
+        <circle cx="98" cy="92" r="5.4" />
+        <circle cx="290" cy="82" r="6" />
+        <circle cx="254" cy="86" r="5" />
+        <circle cx="222" cy="92" r="5.4" />
+      </g>
+      {/* tongkat bersandar di tepi jalan */}
+      <path d="M216,168 C222,140 224,116 218,96 C216,88 208,86 205,92 C203,97 207,101 211,99" fill="none" stroke="#92400E" strokeWidth="5" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function HarunArt() {
+  return (
+    <g>
+      {/* sinar lembut dari langit */}
+      <circle cx="160" cy="86" r="58" fill="#FDE68A" opacity="0.4" />
+      <circle cx="160" cy="86" r="38" fill="#FDE68A" opacity="0.45" />
+      <Star4 cx={56} cy={30} s={0.8} />
+      <Star4 cx={266} cy={26} s={0.8} />
+      <Cloud x={262} y={66} s={0.6} />
+      {/* bukit */}
+      <path d="M0,140 Q110,122 220,136 T320,132 V180 H0 Z" fill="#86EFAC" />
+      <path d="M0,160 Q140,148 320,156 V180 H0 Z" fill="#4ADE80" />
+      {/* tenda di latar */}
+      <g opacity="0.92">
+        <path d="M36,142 L74,100 L112,142 Z" fill="#FFF7ED" stroke="#D6A860" strokeWidth="2.6" strokeLinejoin="round" />
+        <path d="M74,142 L66,120 Q74,113 82,120 L74,142Z" fill="#92400E" />
+      </g>
+      {/* dua tongkat bersandar berdampingan = pendamping setia */}
+      <g strokeLinecap="round" fill="none">
+        <path d="M146,158 C148,124 149,96 144,74 C142,65 133,63 130,69 C128,74 132,78 136,76" stroke="#92400E" strokeWidth="6" />
+        <path d="M176,158 C174,124 173,96 178,74 C180,65 189,63 192,69 C194,74 190,78 186,76" stroke="#B45309" strokeWidth="6" />
+      </g>
+      {/* pita kecil pengikat kedua tongkat */}
+      <path d="M148,112 q12,7 26,0 l0,10 q-13,7 -26,0 Z" fill="#FF8FBF" />
+      <circle cx="70" cy="162" r="3.2" fill="#FF8FBF" />
+      <circle cx="262" cy="166" r="3.2" fill="#ffffff" />
+    </g>
+  );
+}
+
+function ZulkifliArt() {
+  return (
+    <g>
+      {/* suasana malam yang tenang: bulan sabit + bintang */}
+      <Crescent x={30} y={18} s={1.05} />
+      <Star4 cx={120} cy={26} s={0.75} />
+      <Star4 cx={196} cy={16} s={0.65} fill="#ffffff" />
+      <Star4 cx={262} cy={42} s={0.8} />
+      <Star4 cx={88} cy={58} s={0.55} fill="#ffffff" />
+      {/* bukit kecil tempat timbangan berdiri */}
+      <path d="M0,146 Q110,128 220,142 T320,138 V180 H0 Z" fill="#86EFAC" />
+      <path d="M0,164 Q140,152 320,160 V180 H0 Z" fill="#4ADE80" />
+      {/* timbangan keadilan */}
+      <g>
+        <path d="M138,66 v62" stroke="#92400E" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="138" cy="54" r="5.4" fill="#F5B81E" stroke="#92400E" strokeWidth="2" />
+        <path d="M84,70 h108" stroke="#92400E" strokeWidth="4.6" strokeLinecap="round" />
+        <path d="M94,70 L83,92 M94,70 L105,92" stroke="#78716C" strokeWidth="2" />
+        <path d="M76,92 a18,8 0 0 0 36,0 Z" fill="#F5B81E" stroke="#B57F3F" strokeWidth="2.2" />
+        <path d="M182,70 L171,92 M182,70 L193,92" stroke="#78716C" strokeWidth="2" />
+        <path d="M164,92 a18,8 0 0 0 36,0 Z" fill="#F5B81E" stroke="#B57F3F" strokeWidth="2.2" />
+        <path d="M118,132 h40 l5,9 h-50 Z" fill="#B45309" stroke="#92400E" strokeWidth="2.2" strokeLinejoin="round" />
+      </g>
+      {/* sajjadah tergulung (benda saja) di depan */}
+      <g transform="rotate(-7 226 148)">
+        <rect x="188" y="136" width="76" height="24" rx="12" fill="#FFB7D5" stroke="#E7548F" strokeWidth="2.4" />
+        <ellipse cx="264" cy="148" rx="8" ry="12" fill="#FCE7F3" stroke="#E7548F" strokeWidth="2.2" />
+        <ellipse cx="264" cy="148" rx="3.6" ry="6" fill="#FF8FBF" />
+        <path d="M204,137 v22 M220,137 v22" stroke="#E7548F" strokeWidth="2" opacity="0.65" />
+        <path d="M188,148 h-8 M188,142 h-6 M188,154 h-6" stroke="#E7548F" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
+      <circle cx="52" cy="166" r="3.2" fill="#ffffff" />
     </g>
   );
 }

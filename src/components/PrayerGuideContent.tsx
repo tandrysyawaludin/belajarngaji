@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { CloudPuppy } from "@/components/CloudPuppy";
 
@@ -191,6 +192,7 @@ function SectionTitle({ icon, children }: { icon: string; children: string }) {
 }
 
 export function PrayerGuideContent() {
+  const [showBook, setShowBook] = useState(false);
   return (
     <div className="flex flex-col gap-8">
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-200 via-white to-amber-50 p-6 shadow-lg ring-4 ring-white/70 sm:p-8">
@@ -265,17 +267,43 @@ export function PrayerGuideContent() {
         </div>
       </section>
 
-      <p className="rounded-3xl bg-white/70 px-5 py-4 text-center text-sm font-semibold text-sky-900/60 ring-2 ring-sky-100">
-        Sumber bacaan untuk Ayah/Bunda:{" "}
-        <a
-          href="https://dn790000.ca.archive.org/0/items/ebook_aswaja/Tuntunan-Shalat-Lengkap.pdf"
-          target="_blank"
-          rel="noreferrer"
-          className="font-bold text-sky-600 underline"
-        >
-          Tuntunan Shalat Lengkap (PDF)
-        </a>
-      </p>
+      <section className="card-cloud p-5">
+        <h3 className="text-center text-xl font-extrabold text-sky-700">📚 Baca Buku Aslinya — untuk Ayah &amp; Bunda</h3>
+        <p className="mt-1 text-center text-sm font-semibold text-sky-900/70">
+          Kalau Ayah dan Bunda mau membaca buku lengkapnya, bukunya bisa dibuka di sini.
+        </p>
+        <div className="mt-3 text-center">
+          <button
+            type="button"
+            onClick={() => setShowBook((v) => !v)}
+            className="btn-candy btn-candy-pink min-h-12 px-6"
+            aria-expanded={showBook}
+          >
+            {showBook ? "📕 Tutup Buku" : "📖 Buka Buku"}
+          </button>
+        </div>
+        {showBook && (
+          <div className="mt-4">
+            <iframe
+              src="https://dn790000.ca.archive.org/0/items/ebook_aswaja/Tuntunan-Shalat-Lengkap.pdf"
+              title="Tuntunan Shalat Lengkap (PDF)"
+              className="h-[520px] w-full rounded-3xl border-4 border-white shadow"
+              loading="lazy"
+            />
+            <p className="mt-2 text-center text-sm font-semibold text-sky-900/60">
+              Kalau di HP bukunya susah dibuka di sini, buka langsung saja:{" "}
+              <a
+                href="https://dn790000.ca.archive.org/0/items/ebook_aswaja/Tuntunan-Shalat-Lengkap.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-sky-600 underline"
+              >
+                Tuntunan Shalat Lengkap (PDF)
+              </a>
+            </p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
