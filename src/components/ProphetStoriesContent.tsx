@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CloudPuppy } from "@/components/CloudPuppy";
+import { ProphetArt } from "@/components/ProphetArt";
 import { PROPHETS } from "@/data/prophets";
 
 export function ProphetStoriesContent() {
   const [openN, setOpenN] = useState<number | null>(null);
+  const [showBook, setShowBook] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
   const [speakingN, setSpeakingN] = useState<number | null>(null);
 
@@ -112,6 +114,9 @@ export function ProphetStoriesContent() {
 
                 {open && (
                   <div className="px-4 pb-5 sm:px-5">
+                    <div className="mb-3 overflow-hidden rounded-3xl">
+                      <ProphetArt n={p.n} />
+                    </div>
                     <div className="rounded-3xl bg-sky-50 p-4 ring-2 ring-sky-100 sm:p-5">
                       {p.story.map((para, i) => (
                         <p key={i} className="mb-3 text-base font-medium leading-relaxed text-sky-900/90 last:mb-0 sm:text-lg">
@@ -139,17 +144,43 @@ export function ProphetStoriesContent() {
         })}
       </ol>
 
-      <p className="rounded-3xl bg-white/70 px-5 py-4 text-center text-sm font-semibold text-sky-900/60 ring-2 ring-sky-100">
-        Sumber bacaan untuk Ayah/Bunda:{" "}
-        <a
-          href="https://archive.org/details/KisahParaNabiDanRasul"
-          target="_blank"
-          rel="noreferrer"
-          className="font-bold text-sky-600 underline"
+      <section className="card-cloud p-5 text-center sm:p-6">
+        <h2 className="text-xl font-extrabold text-sky-700 sm:text-2xl">📚 Baca Buku Aslinya — untuk Ayah &amp; Bunda</h2>
+        <p className="mx-auto mt-2 max-w-md text-base font-semibold text-sky-900/70">
+          Kalau Ayah dan Bunda mau membaca buku lengkapnya, bukunya bisa dibuka di sini.
+        </p>
+        <button
+          type="button"
+          onClick={() => setShowBook((v) => !v)}
+          aria-expanded={showBook}
+          className="btn-candy btn-candy-pink mt-4 min-h-12 px-6 text-base"
         >
-          Kisah Para Nabi dan Rasul di archive.org
-        </a>
-      </p>
+          {showBook ? "📕 Tutup Buku" : "📖 Buka Buku"}
+        </button>
+        {showBook && (
+          <div className="mt-4">
+            <iframe
+              src="https://archive.org/embed/KisahParaNabiDanRasul"
+              title="Buku Kisah Para Nabi dan Rasul di archive.org"
+              className="w-full rounded-3xl ring-2 ring-sky-100"
+              style={{ height: 520 }}
+              loading="lazy"
+              allowFullScreen
+            />
+            <p className="mt-3 text-sm font-semibold text-sky-900/60">
+              Sumber bacaan untuk Ayah/Bunda:{" "}
+              <a
+                href="https://archive.org/details/KisahParaNabiDanRasul"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-sky-600 underline"
+              >
+                Kisah Para Nabi dan Rasul di archive.org
+              </a>
+            </p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
