@@ -3,16 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CloudPuppy } from "@/components/CloudPuppy";
+import { useLocale } from "@/components/LocaleProvider";
+import type { Locale, LocalizedText } from "@/data/prophets";
 
 interface Bacaan {
   arabic: string;
   latin: string;
-  meaning: string;
+  meaning: LocalizedText;
 }
 
 interface Step {
-  title: string;
-  text?: string;
+  title: LocalizedText;
+  text?: LocalizedText;
   /** Step 3 of the prayer flow links out to the Surah page for Al-Fatihah. */
   fatihahLink?: boolean;
   readings?: Bacaan[];
@@ -27,154 +29,335 @@ const WAKTU = [
 ];
 
 const WUDU_STEPS: Step[] = [
-  { title: "Niat dan baca basmalah", text: "Niat wudu di dalam hati, lalu ucapkan \"Bismillah\"." },
-  { title: "Cuci kedua tangan", text: "Basuh kedua tangan sampai pergelangan, 3 kali." },
-  { title: "Berkumur", text: "Kumur-kumur membersihkan mulut, 3 kali." },
-  { title: "Masukkan air ke hidung", text: "Hirup air ke hidung lalu keluarkan, 3 kali." },
-  { title: "Cuci wajah", text: "Basuh seluruh wajah sampai rata, 3 kali." },
-  { title: "Cuci tangan sampai siku", text: "Mulai dari tangan kanan lalu kiri, 3 kali." },
-  { title: "Usap kepala", text: "Usap sebagian kepala dengan tangan yang basah, 1 kali." },
-  { title: "Usap telinga", text: "Usap telinga bagian dalam dan luar, 1 kali." },
-  { title: "Cuci kaki sampai mata kaki", text: "Mulai dari kaki kanan lalu kiri, 3 kali." },
   {
-    title: "Doa setelah wudu",
-    text: "Selesai! Baca doa ini ya:",
+    title: { id: "Niat dan baca basmalah", en: "Intention and say basmalah", ja: "意図して、バスマラを唱える" },
+    text: {
+      id: "Niat wudu di dalam hati, lalu ucapkan \"Bismillah\".",
+      en: "Make the intention for wudu in your heart, then say \"Bismillah\".",
+      ja: "心の中でウドゥーの意図をして、「ビスミッラー」と唱えます。",
+    },
+  },
+  {
+    title: { id: "Cuci kedua tangan", en: "Wash both hands", ja: "両手を洗う" },
+    text: { id: "Basuh kedua tangan sampai pergelangan, 3 kali.", en: "Wash both hands up to the wrists, 3 times.", ja: "両手を手首まで洗います。3回。" },
+  },
+  {
+    title: { id: "Berkumur", en: "Rinse the mouth", ja: "口をすすぐ" },
+    text: { id: "Kumur-kumur membersihkan mulut, 3 kali.", en: "Gargle to clean the mouth, 3 times.", ja: "口をきれいにすすぎます。3回。" },
+  },
+  {
+    title: { id: "Masukkan air ke hidung", en: "Put water into the nose", ja: "鼻に水を入れる" },
+    text: { id: "Hirup air ke hidung lalu keluarkan, 3 kali.", en: "Sniff water into the nose then blow it out, 3 times.", ja: "鼻に水を吸い入れて、出します。3回。" },
+  },
+  {
+    title: { id: "Cuci wajah", en: "Wash the face", ja: "顔を洗う" },
+    text: { id: "Basuh seluruh wajah sampai rata, 3 kali.", en: "Wash the whole face evenly, 3 times.", ja: "顔全体をまんべんなく洗います。3回。" },
+  },
+  {
+    title: { id: "Cuci tangan sampai siku", en: "Wash the arms up to the elbows", ja: "ひじまで腕を洗う" },
+    text: { id: "Mulai dari tangan kanan lalu kiri, 3 kali.", en: "Start from the right arm then the left, 3 times.", ja: "右腕から始めて、次に左腕。3回。" },
+  },
+  {
+    title: { id: "Usap kepala", en: "Wipe the head", ja: "頭をなでる" },
+    text: { id: "Usap sebagian kepala dengan tangan yang basah, 1 kali.", en: "Wipe part of the head with a wet hand, 1 time.", ja: "ぬれた手で頭の一部をなでます。1回。" },
+  },
+  {
+    title: { id: "Usap telinga", en: "Wipe the ears", ja: "耳をなでる" },
+    text: { id: "Usap telinga bagian dalam dan luar, 1 kali.", en: "Wipe the inside and outside of the ears, 1 time.", ja: "耳の内側と外側をなでます。1回。" },
+  },
+  {
+    title: { id: "Cuci kaki sampai mata kaki", en: "Wash the feet up to the ankles", ja: "くるぶしまで足を洗う" },
+    text: { id: "Mulai dari kaki kanan lalu kiri, 3 kali.", en: "Start from the right foot then the left, 3 times.", ja: "右足から始めて、次に左足。3回。" },
+  },
+  {
+    title: { id: "Doa setelah wudu", en: "Prayer after wudu", ja: "ウドゥーのあとの祈り" },
+    text: { id: "Selesai! Baca doa ini ya:", en: "Done! Read this prayer:", ja: "終わり！この祈りを読もう：" },
     readings: [
       {
         arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُوْلُهُ",
         latin: "Asyhadu allaa ilaaha illallaah, wa asyhadu anna Muhammadan 'abduhuu wa rasuuluh.",
-        meaning: "Aku bersaksi tidak ada Tuhan selain Allah, dan aku bersaksi Nabi Muhammad adalah hamba dan utusan Allah.",
+        meaning: {
+          id: "Aku bersaksi tidak ada Tuhan selain Allah, dan aku bersaksi Nabi Muhammad adalah hamba dan utusan Allah.",
+          en: "I testify that there is no god but Allah, and I testify that Prophet Muhammad is Allah's servant and messenger.",
+          ja: "アッラーのほかに神はないことを証言し、預言者ムハンマドはアッラーの僕であり使者であることを証言します。",
+        },
       },
     ],
   },
 ];
 
 const SHOLAT_STEPS: Step[] = [
-  { title: "Berdiri tegak menghadap kiblat", text: "Berdiri dengan tenang menghadap Ka'bah, lalu niat sholat di dalam hati." },
   {
-    title: "Takbiratul ihram",
-    text: "Angkat kedua tangan sejajar telinga sambil mengucapkan:",
-    readings: [{ arabic: "اللهُ أَكْبَرُ", latin: "Allaahu akbar.", meaning: "Allah Maha Besar." }],
+    title: { id: "Berdiri tegak menghadap kiblat", en: "Stand straight facing the qibla", ja: "キブラに向かってまっすぐ立つ" },
+    text: {
+      id: "Berdiri dengan tenang menghadap Ka'bah, lalu niat sholat di dalam hati.",
+      en: "Stand calmly facing the Kaaba, then make the intention to pray in your heart.",
+      ja: "カアバに向かって静かに立ち、心の中で礼拝の意図をします。",
+    },
   },
   {
-    title: "Baca Al-Fatihah dan surah pendek",
+    title: { id: "Takbiratul ihram", en: "Takbiratul ihram", ja: "タクビーラトゥル・イフラーム" },
+    text: {
+      id: "Angkat kedua tangan sejajar telinga sambil mengucapkan:",
+      en: "Raise both hands level with your ears while saying:",
+      ja: "両手を耳の高さまで上げながら、唱えます：",
+    },
+    readings: [
+      {
+        arabic: "اللهُ أَكْبَرُ",
+        latin: "Allaahu akbar.",
+        meaning: { id: "Allah Maha Besar.", en: "Allah is the Greatest.", ja: "アッラーは最も偉大です。" },
+      },
+    ],
+  },
+  {
+    title: {
+      id: "Baca Al-Fatihah dan surah pendek",
+      en: "Recite Al-Fatihah and a short surah",
+      ja: "アル・ファーティハと短いスーラを読む",
+    },
     fatihahLink: true,
   },
   {
-    title: "Rukuk",
-    text: "Membungkuk dengan punggung rata, tangan memegang lutut, lalu baca 3 kali:",
+    title: { id: "Rukuk", en: "Rukuk (bowing)", ja: "ルクー（おじぎ）" },
+    text: {
+      id: "Membungkuk dengan punggung rata, tangan memegang lutut, lalu baca 3 kali:",
+      en: "Bow with a flat back, hands holding your knees, then recite 3 times:",
+      ja: "背中を平らにしてかがみ、手でひざを持ち、3回唱えます：",
+    },
     readings: [
       {
         arabic: "سُبْحَانَ رَبِّيَ الْعَظِيْمِ",
         latin: "Subhaana rabbiyal 'azhiim.",
-        meaning: "Maha Suci Tuhanku Yang Maha Agung.",
+        meaning: { id: "Maha Suci Tuhanku Yang Maha Agung.", en: "Glory be to my Lord, the Most Great.", ja: "栄光あれ、わが主、最も偉大なお方に。" },
       },
     ],
   },
   {
-    title: "I'tidal — berdiri lagi",
-    text: "Bangkit dari rukuk sambil mengucapkan bacaan pertama, lalu saat sudah berdiri tegak ucapkan bacaan kedua:",
+    title: { id: "I'tidal — berdiri lagi", en: "I'tidal — standing up again", ja: "イウティダール ― 再び立つ" },
+    text: {
+      id: "Bangkit dari rukuk sambil mengucapkan bacaan pertama, lalu saat sudah berdiri tegak ucapkan bacaan kedua:",
+      en: "Rise from bowing while saying the first recitation, then when you are standing straight, say the second recitation:",
+      ja: "おじぎから起き上がりながら最初の言葉を唱え、まっすぐ立ったら二番目の言葉を唱えます：",
+    },
     readings: [
       {
         arabic: "سَمِعَ اللهُ لِمَنْ حَمِدَهُ",
         latin: "Sami'allaahu liman hamidah.",
-        meaning: "Allah mendengar orang yang memuji-Nya.",
+        meaning: { id: "Allah mendengar orang yang memuji-Nya.", en: "Allah hears whoever praises Him.", ja: "アッラーは、ご自分をほめる人の声を聞かれます。" },
       },
       {
         arabic: "رَبَّنَا لَكَ الْحَمْدُ",
         latin: "Rabbanaa lakal hamd.",
-        meaning: "Ya Tuhan kami, hanya untuk-Mu segala puji.",
+        meaning: { id: "Ya Tuhan kami, hanya untuk-Mu segala puji.", en: "Our Lord, to You belongs all praise.", ja: "わたしたちの主よ、すべての賛美はあなたのものです。" },
       },
     ],
   },
   {
-    title: "Sujud",
-    text: "Turun bersujud — dahi, hidung, kedua tangan, lutut, dan ujung kaki menyentuh lantai — lalu baca 3 kali:",
+    title: { id: "Sujud", en: "Sujud (prostration)", ja: "スジュード（ひれ伏す）" },
+    text: {
+      id: "Turun bersujud — dahi, hidung, kedua tangan, lutut, dan ujung kaki menyentuh lantai — lalu baca 3 kali:",
+      en: "Go down in prostration — forehead, nose, both hands, knees, and the tips of the feet touching the floor — then recite 3 times:",
+      ja: "ひれ伏します――ひたい、鼻、両手、ひざ、足の指先を床につけて――3回唱えます：",
+    },
     readings: [
       {
         arabic: "سُبْحَانَ رَبِّيَ الْأَعْلَى",
         latin: "Subhaana rabbiyal a'laa.",
-        meaning: "Maha Suci Tuhanku Yang Maha Tinggi.",
+        meaning: { id: "Maha Suci Tuhanku Yang Maha Tinggi.", en: "Glory be to my Lord, the Most High.", ja: "栄光あれ、わが主、最も高いお方に。" },
       },
     ],
   },
   {
-    title: "Duduk di antara dua sujud",
-    text: "Duduk dengan tenang, lalu baca doa ini:",
+    title: { id: "Duduk di antara dua sujud", en: "Sitting between the two prostrations", ja: "二つのひれ伏しのあいだに座る" },
+    text: {
+      id: "Duduk dengan tenang, lalu baca doa ini:",
+      en: "Sit calmly, then read this prayer:",
+      ja: "静かに座って、この祈りを読みます：",
+    },
     readings: [
       {
         arabic: "رَبِّ اغْفِرْ لِيْ وَارْحَمْنِيْ وَاجْبُرْنِيْ وَارْفَعْنِيْ وَارْزُقْنِيْ وَاهْدِنِيْ وَعَافِنِيْ وَاعْفُ عَنِّيْ",
         latin: "Rabbighfirlii warhamnii wajburnii warfa'nii warzuqnii wahdinii wa 'aafinii wa'fu 'annii.",
-        meaning:
-          "Ya Allah, ampunilah aku, sayangilah aku, cukupkanlah aku, angkatlah derajatku, berilah aku rezeki, berilah aku petunjuk, sehatkanlah aku, dan maafkanlah aku.",
+        meaning: {
+          id: "Ya Allah, ampunilah aku, sayangilah aku, cukupkanlah aku, angkatlah derajatku, berilah aku rezeki, berilah aku petunjuk, sehatkanlah aku, dan maafkanlah aku.",
+          en: "O Allah, forgive me, have mercy on me, suffice me, raise my degree, give me sustenance, guide me, make me healthy, and pardon me.",
+          ja: "アッラーよ、わたしをゆるし、いつくしみ、満たし、位を上げ、糧を与え、導き、健康にし、お許しください。",
+        },
       },
     ],
   },
-  { title: "Sujud kedua", text: "Sujud lagi seperti sujud pertama, dengan bacaan yang sama. Satu rakaat selesai!" },
-  { title: "Rakaat kedua", text: "Berdiri lagi dan ulangi seperti rakaat pertama. Setelah sujud kedua, duduk untuk tasyahud." },
   {
-    title: "Tasyahud",
-    text: "Duduk tasyahud sambil membaca bacaan ini, lalu dilanjutkan dengan shalawat kepada Nabi:",
+    title: { id: "Sujud kedua", en: "The second prostration", ja: "二回目のスジュード" },
+    text: {
+      id: "Sujud lagi seperti sujud pertama, dengan bacaan yang sama. Satu rakaat selesai!",
+      en: "Prostrate again like the first prostration, with the same recitation. One rak'ah is complete!",
+      ja: "最初と同じように、同じ言葉でもう一度ひれ伏します。1ラカア終わり！",
+    },
+  },
+  {
+    title: { id: "Rakaat kedua", en: "The second rak'ah", ja: "二ラカア目" },
+    text: {
+      id: "Berdiri lagi dan ulangi seperti rakaat pertama. Setelah sujud kedua, duduk untuk tasyahud.",
+      en: "Stand up again and repeat like the first rak'ah. After the second prostration, sit for tasyahud.",
+      ja: "再び立ち、一ラカア目と同じように繰り返します。二回目のひれ伏しのあと、タシャッフドのために座ります。",
+    },
+  },
+  {
+    title: { id: "Tasyahud", en: "Tasyahud", ja: "タシャッフド" },
+    text: {
+      id: "Duduk tasyahud sambil membaca bacaan ini, lalu dilanjutkan dengan shalawat kepada Nabi:",
+      en: "Sit in tasyahud while reading this recitation, then continue with shalawat (blessings) upon the Prophet:",
+      ja: "タシャッフドの姿勢で座り、この言葉を読み、つづけて預言者への祝福（サラワート）を唱えます：",
+    },
     readings: [
       {
         arabic:
           "التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللهِ الصَّالِحِيْنَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُوْلُ اللهِ",
         latin:
           "Attahiyyaatul mubaarakaatush shalawaatuth thayyibaatu lillaah. Assalaamu 'alaika ayyuhan nabiyyu wa rahmatullaahi wa barakaatuh. Assalaamu 'alainaa wa 'alaa 'ibaadillaahish shaalihiin. Asyhadu allaa ilaaha illallaah, wa asyhadu anna Muhammadar rasuulullaah.",
-        meaning:
-          "Segala penghormatan yang penuh berkah, shalawat, dan kebaikan adalah milik Allah. Salam sejahtera untukmu wahai Nabi, beserta rahmat dan berkah Allah. Salam sejahtera untuk kami dan hamba-hamba Allah yang saleh. Aku bersaksi tidak ada Tuhan selain Allah, dan aku bersaksi Nabi Muhammad adalah utusan Allah.",
+        meaning: {
+          id: "Segala penghormatan yang penuh berkah, shalawat, dan kebaikan adalah milik Allah. Salam sejahtera untukmu wahai Nabi, beserta rahmat dan berkah Allah. Salam sejahtera untuk kami dan hamba-hamba Allah yang saleh. Aku bersaksi tidak ada Tuhan selain Allah, dan aku bersaksi Nabi Muhammad adalah utusan Allah.",
+          en: "All blessed greetings, prayers, and good things belong to Allah. Peace be upon you, O Prophet, together with Allah's mercy and blessings. Peace be upon us and upon Allah's righteous servants. I testify that there is no god but Allah, and I testify that Muhammad is Allah's messenger.",
+          ja: "祝福に満ちたすべての挨拶、祈り、善いものはアッラーのものです。預言者よ、あなたに平安と、アッラーの慈悲と祝福がありますように。わたしたちと、アッラーの正しい僕たちに平安がありますように。アッラーのほかに神はないことを証言し、ムハンマドはアッラーの使者であることを証言します。",
+        },
       },
       {
         arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ",
         latin: "Allaahumma shalli 'alaa Muhammad, wa 'alaa aali Muhammad.",
-        meaning: "Ya Allah, berikanlah shalawat kepada Nabi Muhammad dan keluarga Nabi Muhammad.",
+        meaning: {
+          id: "Ya Allah, berikanlah shalawat kepada Nabi Muhammad dan keluarga Nabi Muhammad.",
+          en: "O Allah, send blessings upon Prophet Muhammad and upon the family of Prophet Muhammad.",
+          ja: "アッラーよ、預言者ムハンマドと預言者ムハンマドの家族に祝福をお送りください。",
+        },
       },
     ],
   },
   {
-    title: "Salam",
-    text: "Menoleh ke kanan lalu ke kiri sambil mengucapkan:",
+    title: { id: "Salam", en: "Salam", ja: "サラーム" },
+    text: {
+      id: "Menoleh ke kanan lalu ke kiri sambil mengucapkan:",
+      en: "Turn your head to the right then to the left while saying:",
+      ja: "右を向いてから左を向き、唱えます：",
+    },
     readings: [
       {
         arabic: "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ",
         latin: "Assalaamu 'alaikum wa rahmatullaah.",
-        meaning: "Semoga keselamatan dan rahmat Allah untuk kalian.",
+        meaning: {
+          id: "Semoga keselamatan dan rahmat Allah untuk kalian.",
+          en: "May Allah's safety and mercy be upon you all.",
+          ja: "あなた方に、アッラーの平安と慈悲がありますように。",
+        },
       },
     ],
   },
 ];
 
-function BacaanBlock({ bacaan }: { bacaan: Bacaan }) {
+const T = {
+  id: {
+    kicker: "Belajar ibadah pelan-pelan ya ✨",
+    title: "🕌 Tuntunan Sholat",
+    intro: "Panduan sholat yang mudah untuk anak: lima waktu sholat, cara wudu, dan gerakan sholat beserta bacaannya.",
+    guide: "Ikuti urutan nomornya dari atas ke bawah ya. Tidak perlu terburu-buru — yang penting tertib dan khusyuk.",
+    waktuTitle: "Lima Waktu Sholat",
+    rakaat: (n: number) => `${n} rakaat`,
+    gift: "🎁 Sholat lima waktu adalah hadiah istimewa dari peristiwa Isra Mi'raj Nabi Muhammad ﷺ.",
+    wuduTitle: "Wudu Dulu Yuk",
+    sholatTitle: "Gerakan dan Bacaan Sholat",
+    meaningLabel: "Artinya: ",
+    fatihahBefore: "Membaca surah Al-Fatihah (sudah ada di ",
+    fatihahLink: "halaman Surah",
+    fatihahAfter: " ya!), lalu lanjutkan dengan surah pendek pilihanmu.",
+    closingTitle: "Setelah sholat",
+    closingText: "Ucapkan istighfar 3 kali, lalu berdoalah. Berdoa dengan bahasa sendiri juga boleh — Allah pasti mendengar.",
+    bookTitle: "📚 Baca Buku Aslinya — untuk Ayah & Bunda",
+    bookText: "Kalau Ayah dan Bunda mau membaca buku lengkapnya, bukunya bisa dibuka di sini.",
+    openBook: "📖 Buka Buku",
+    closeBook: "📕 Tutup Buku",
+    bookFallback: "Kalau di HP bukunya susah dibuka di sini, buka langsung saja: ",
+  },
+  en: {
+    kicker: "Learning worship slowly, step by step ✨",
+    title: "🕌 Prayer Guide",
+    intro: "An easy prayer guide for kids: the five prayer times, how to do wudu, and the prayer movements together with their recitations.",
+    guide: "Follow the number order from top to bottom. No need to hurry — what matters is being orderly and focused.",
+    waktuTitle: "The Five Prayer Times",
+    rakaat: (n: number) => `${n} rak'ah`,
+    gift: "🎁 The five daily prayers are a special gift from the event of Isra Mi'raj of Prophet Muhammad ﷺ.",
+    wuduTitle: "Let's Do Wudu First",
+    sholatTitle: "Prayer Movements and Recitations",
+    meaningLabel: "Meaning: ",
+    fatihahBefore: "Recite Surah Al-Fatihah (it is already on ",
+    fatihahLink: "the Surah page",
+    fatihahAfter: "!), then continue with a short surah of your choice.",
+    closingTitle: "After the prayer",
+    closingText: "Say istighfar 3 times, then pray. Praying in your own words is fine too — Allah surely hears.",
+    bookTitle: "📚 Read the Original Book — for Moms & Dads",
+    bookText: "If Mom and Dad want to read the complete book, it can be opened here.",
+    openBook: "📖 Open the Book",
+    closeBook: "📕 Close the Book",
+    bookFallback: "If the book is hard to open here on a phone, just open it directly: ",
+  },
+  ja: {
+    kicker: "ゆっくり少しずつ、礼拝を学ぼう ✨",
+    title: "🕌 礼拝の手引き",
+    intro: "子ども向けの分かりやすい礼拝ガイド：一日五回の礼拝の時間、ウドゥーのしかた、言葉といっしょに礼拝の動き。",
+    guide: "上から下へ、番号の順番にしたがってね。急がなくて大丈夫。大切なのは、順序よく、心を落ち着けること。",
+    waktuTitle: "一日五回の礼拝",
+    rakaat: (n: number) => `${n}ラカア`,
+    gift: "🎁 一日五回の礼拝は、預言者ムハンマド ﷺ のイスラー・ミウラージュの出来事からの、特別な贈り物です。",
+    wuduTitle: "まずウドゥーをしよう",
+    sholatTitle: "礼拝の動きと言葉",
+    meaningLabel: "意味：",
+    fatihahBefore: "スーラ・アル・ファーティハを読みます（もう",
+    fatihahLink: "スーラのページ",
+    fatihahAfter: "にありますよ！）。そのあと、好きな短いスーラをつづけて読もう。",
+    closingTitle: "礼拝のあと",
+    closingText: "イスティグファールを3回唱えて、それから祈ろう。自分の言葉で祈っても大丈夫。アッラーは必ず聞いてくださる。",
+    bookTitle: "📚 原本の本を読む — お父さん・お母さんへ",
+    bookText: "お父さんとお母さんが完全な本を読みたいときは、ここで開けます。",
+    openBook: "📖 本を開く",
+    closeBook: "📕 本を閉じる",
+    bookFallback: "スマホでここで開きにくいときは、直接開いてね：",
+  },
+} as const;
+
+function BacaanBlock({ bacaan, loc }: { bacaan: Bacaan; loc: Locale }) {
   return (
     <div className="mt-3 rounded-2xl bg-sky-50 p-4 ring-2 ring-sky-100">
       <p className="arabic text-right text-2xl leading-loose text-sky-800" dir="rtl" lang="ar">
         {bacaan.arabic}
       </p>
       <p className="mt-2 text-base font-bold text-sky-700 italic">{bacaan.latin}</p>
-      <p className="mt-1 text-sm font-semibold text-sky-900/70">Artinya: {bacaan.meaning}</p>
+      <p className="mt-1 text-sm font-semibold text-sky-900/70">
+        {T[loc].meaningLabel}
+        {bacaan.meaning[loc]}
+      </p>
     </div>
   );
 }
 
-function StepCard({ index, step }: { index: number; step: Step }) {
+function StepCard({ index, step, loc }: { index: number; step: Step; loc: Locale }) {
+  const t = T[loc];
   return (
     <li className="flex gap-4 rounded-[1.75rem] bg-white/90 p-4 shadow-md ring-4 ring-white/60 sm:p-5">
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-sky-400 to-blue-500 text-lg font-extrabold text-white shadow-md ring-4 ring-white">
         {index + 1}
       </span>
       <div className="min-w-0 flex-1">
-        <h3 className="text-lg font-extrabold text-sky-800 sm:text-xl">{step.title}</h3>
-        {step.text && <p className="mt-1 text-base font-medium leading-relaxed text-sky-900/85">{step.text}</p>}
+        <h3 className="text-lg font-extrabold text-sky-800 sm:text-xl">{step.title[loc]}</h3>
+        {step.text && <p className="mt-1 text-base font-medium leading-relaxed text-sky-900/85">{step.text[loc]}</p>}
         {step.fatihahLink && (
           <p className="mt-1 text-base font-medium leading-relaxed text-sky-900/85">
-            Membaca surah Al-Fatihah (sudah ada di{" "}
+            {t.fatihahBefore}
             <Link href="/surah" className="font-bold text-sky-600 underline">
-              halaman Surah
-            </Link>{" "}
-            ya!), lalu lanjutkan dengan surah pendek pilihanmu.
+              {t.fatihahLink}
+            </Link>
+            {t.fatihahAfter}
           </p>
         )}
-        {step.readings?.map((b) => <BacaanBlock key={b.latin} bacaan={b} />)}
+        {step.readings?.map((b) => <BacaanBlock key={b.latin} bacaan={b} loc={loc} />)}
       </div>
     </li>
   );
@@ -192,6 +375,9 @@ function SectionTitle({ icon, children }: { icon: string; children: string }) {
 }
 
 export function PrayerGuideContent() {
+  const { locale } = useLocale();
+  const loc = locale as Locale;
+  const t = T[loc];
   const [showBook, setShowBook] = useState(false);
   return (
     <div className="flex flex-col gap-8">
@@ -202,11 +388,9 @@ export function PrayerGuideContent() {
             <CloudPuppy size={130} />
           </div>
           <div className="text-center sm:text-left">
-            <p className="text-base font-bold text-sky-500">Belajar ibadah pelan-pelan ya ✨</p>
-            <h1 className="mt-1 text-3xl font-extrabold text-sky-700 sm:text-4xl">🕌 Tuntunan Sholat</h1>
-            <p className="mt-2 text-lg font-semibold text-sky-900/80">
-              Panduan sholat yang mudah untuk anak: lima waktu sholat, cara wudu, dan gerakan sholat beserta bacaannya.
-            </p>
+            <p className="text-base font-bold text-sky-500">{t.kicker}</p>
+            <h1 className="mt-1 text-3xl font-extrabold text-sky-700 sm:text-4xl">{t.title}</h1>
+            <p className="mt-2 text-lg font-semibold text-sky-900/80">{t.intro}</p>
           </div>
         </div>
       </section>
@@ -215,13 +399,11 @@ export function PrayerGuideContent() {
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sky-100 text-3xl shadow-inner" aria-hidden="true">
           🐾
         </span>
-        <p className="text-base font-semibold leading-relaxed text-sky-900/85 sm:text-lg">
-          Ikuti urutan nomornya dari atas ke bawah ya. Tidak perlu terburu-buru — yang penting tertib dan khusyuk.
-        </p>
+        <p className="text-base font-semibold leading-relaxed text-sky-900/85 sm:text-lg">{t.guide}</p>
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionTitle icon="🕐">Lima Waktu Sholat</SectionTitle>
+        <SectionTitle icon="🕐">{t.waktuTitle}</SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {WAKTU.map((w) => (
             <div key={w.name} className="card-cloud flex flex-col items-center gap-1 p-4 text-center">
@@ -229,29 +411,27 @@ export function PrayerGuideContent() {
                 {w.icon}
               </span>
               <span className="text-xl font-extrabold text-sky-800">{w.name}</span>
-              <span className="rounded-full bg-sky-100 px-3 py-0.5 text-sm font-bold text-sky-700">{w.rakaat} rakaat</span>
+              <span className="rounded-full bg-sky-100 px-3 py-0.5 text-sm font-bold text-sky-700">{t.rakaat(w.rakaat)}</span>
             </div>
           ))}
         </div>
-        <p className="rounded-3xl bg-amber-100/70 px-5 py-3 text-center text-base font-bold text-amber-800 ring-2 ring-amber-200">
-          🎁 Sholat lima waktu adalah hadiah istimewa dari peristiwa Isra Mi'raj Nabi Muhammad ﷺ.
-        </p>
+        <p className="rounded-3xl bg-amber-100/70 px-5 py-3 text-center text-base font-bold text-amber-800 ring-2 ring-amber-200">{t.gift}</p>
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionTitle icon="💧">Wudu Dulu Yuk</SectionTitle>
+        <SectionTitle icon="💧">{t.wuduTitle}</SectionTitle>
         <ol className="flex flex-col gap-3">
           {WUDU_STEPS.map((s, i) => (
-            <StepCard key={s.title} index={i} step={s} />
+            <StepCard key={s.title.id} index={i} step={s} loc={loc} />
           ))}
         </ol>
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionTitle icon="🕌">Gerakan dan Bacaan Sholat</SectionTitle>
+        <SectionTitle icon="🕌">{t.sholatTitle}</SectionTitle>
         <ol className="flex flex-col gap-3">
           {SHOLAT_STEPS.map((s, i) => (
-            <StepCard key={s.title} index={i} step={s} />
+            <StepCard key={s.title.id} index={i} step={s} loc={loc} />
           ))}
         </ol>
         <div className="flex gap-4 rounded-[1.75rem] bg-gradient-to-br from-pink-100 to-rose-100 p-5 shadow-md ring-4 ring-white/60">
@@ -259,19 +439,15 @@ export function PrayerGuideContent() {
             🤲
           </span>
           <div>
-            <h3 className="text-lg font-extrabold text-rose-700 sm:text-xl">Setelah sholat</h3>
-            <p className="mt-1 text-base font-medium leading-relaxed text-sky-900/85">
-              Ucapkan istighfar 3 kali, lalu berdoalah. Berdoa dengan bahasa sendiri juga boleh — Allah pasti mendengar.
-            </p>
+            <h3 className="text-lg font-extrabold text-rose-700 sm:text-xl">{t.closingTitle}</h3>
+            <p className="mt-1 text-base font-medium leading-relaxed text-sky-900/85">{t.closingText}</p>
           </div>
         </div>
       </section>
 
       <section className="card-cloud p-5">
-        <h3 className="text-center text-xl font-extrabold text-sky-700">📚 Baca Buku Aslinya — untuk Ayah &amp; Bunda</h3>
-        <p className="mt-1 text-center text-sm font-semibold text-sky-900/70">
-          Kalau Ayah dan Bunda mau membaca buku lengkapnya, bukunya bisa dibuka di sini.
-        </p>
+        <h3 className="text-center text-xl font-extrabold text-sky-700">{t.bookTitle}</h3>
+        <p className="mt-1 text-center text-sm font-semibold text-sky-900/70">{t.bookText}</p>
         <div className="mt-3 text-center">
           <button
             type="button"
@@ -279,7 +455,7 @@ export function PrayerGuideContent() {
             className="btn-candy btn-candy-pink min-h-12 px-6"
             aria-expanded={showBook}
           >
-            {showBook ? "📕 Tutup Buku" : "📖 Buka Buku"}
+            {showBook ? t.closeBook : t.openBook}
           </button>
         </div>
         {showBook && (
@@ -291,7 +467,7 @@ export function PrayerGuideContent() {
               loading="lazy"
             />
             <p className="mt-2 text-center text-sm font-semibold text-sky-900/60">
-              Kalau di HP bukunya susah dibuka di sini, buka langsung saja:{" "}
+              {t.bookFallback}
               <a
                 href="https://dn790000.ca.archive.org/0/items/ebook_aswaja/Tuntunan-Shalat-Lengkap.pdf"
                 target="_blank"

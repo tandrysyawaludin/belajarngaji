@@ -3,9 +3,76 @@
 import { useCallback, useEffect, useState } from "react";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { ProphetArt } from "@/components/ProphetArt";
-import { PROPHETS } from "@/data/prophets";
+import { useLocale } from "@/components/LocaleProvider";
+import { PROPHETS, type Locale } from "@/data/prophets";
+
+const T = {
+  id: {
+    kicker: "Cerita seru untuk anak saleh ✨",
+    title: "📖 Kisah Para Nabi",
+    intro: "Yuk berkenalan dengan para nabi utusan Allah, dari yang pertama sampai yang terakhir!",
+    strip: "Dari Nabi Adam sampai Nabi Muhammad ﷺ — 25 nabi yang wajib kita kenal",
+    guideBefore: "Ketuk nama nabi untuk membaca ceritanya ya! Ada tombol ",
+    guideAfter: " juga, jadi ceritanya bisa didengarkan.",
+    listenLabel: "🔊 Dengarkan Cerita",
+    prophetPrefix: "Nabi",
+    storyOf: (name: string) => `Kisah Nabi ${name}.`,
+    speaking: "⏸ Sedang dibacakan… ketuk untuk berhenti",
+    bookTitle: "📚 Baca Buku Aslinya — untuk Ayah & Bunda",
+    bookText: "Kalau Ayah dan Bunda mau membaca buku lengkapnya, bukunya bisa dibuka di sini.",
+    openBook: "📖 Buka Buku",
+    closeBook: "📕 Tutup Buku",
+    bookIframeTitle: "Buku Kisah Para Nabi dan Rasul di archive.org",
+    sourceBefore: "Sumber bacaan untuk Ayah/Bunda: ",
+    sourceLink: "Kisah Para Nabi dan Rasul di archive.org",
+    speechLang: "id-ID",
+  },
+  en: {
+    kicker: "Fun stories for pious kids ✨",
+    title: "📖 Stories of the Prophets",
+    intro: "Let's get to know Allah's prophets, from the very first to the very last!",
+    strip: "From Prophet Adam to Prophet Muhammad ﷺ — 25 prophets we should know",
+    guideBefore: "Tap a prophet's name to read the story! There is also a ",
+    guideAfter: " button, so you can listen to the story.",
+    listenLabel: "🔊 Listen to the Story",
+    prophetPrefix: "Prophet",
+    storyOf: (name: string) => `The story of Prophet ${name}.`,
+    speaking: "⏸ Reading aloud… tap to stop",
+    bookTitle: "📚 Read the Original Book — for Moms & Dads",
+    bookText: "If Mom and Dad want to read the complete book, it can be opened here.",
+    openBook: "📖 Open the Book",
+    closeBook: "📕 Close the Book",
+    bookIframeTitle: "The book Kisah Para Nabi dan Rasul on archive.org",
+    sourceBefore: "Reading source for Moms/Dads: ",
+    sourceLink: "Kisah Para Nabi dan Rasul on archive.org",
+    speechLang: "en-US",
+  },
+  ja: {
+    kicker: "よい子のための楽しいお話 ✨",
+    title: "📖 預言者たちのお話",
+    intro: "最初から最後まで、アッラーの預言者たちと知り合いになろう！",
+    strip: "預言者アダムから預言者ムハンマド ﷺ まで — 知っておきたい25人の預言者",
+    guideBefore: "預言者の名前をタップして、お話を読もう！",
+    guideAfter: "ボタンもあるから、お話を聞くこともできるよ。",
+    listenLabel: "🔊 お話を聞く",
+    prophetPrefix: "預言者",
+    storyOf: (name: string) => `預言者${name}のお話。`,
+    speaking: "⏸ 読み上げ中… タップで止める",
+    bookTitle: "📚 原本の本を読む — お父さん・お母さんへ",
+    bookText: "お父さんとお母さんが完全な本を読みたいときは、ここで開けます。",
+    openBook: "📖 本を開く",
+    closeBook: "📕 本を閉じる",
+    bookIframeTitle: "archive.org の本「Kisah Para Nabi dan Rasul」",
+    sourceBefore: "お父さん・お母さん向けの出典：",
+    sourceLink: "archive.org の「Kisah Para Nabi dan Rasul」",
+    speechLang: "ja-JP",
+  },
+} as const;
 
 export function ProphetStoriesContent() {
+  const { locale } = useLocale();
+  const loc = locale as Locale;
+  const t = T[loc];
   const [openN, setOpenN] = useState<number | null>(null);
   const [showBook, setShowBook] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
@@ -34,10 +101,10 @@ export function ProphetStoriesContent() {
         return;
       }
       synth.cancel();
-      const parts = [`Kisah Nabi ${name}.`, ...story, lesson];
+      const parts = [t.storyOf(name), ...story, lesson];
       parts.forEach((part, i) => {
         const u = new SpeechSynthesisUtterance(part);
-        u.lang = "id-ID";
+        u.lang = t.speechLang;
         u.rate = 0.95;
         if (i === parts.length - 1) {
           u.onend = () => setSpeakingN(null);
@@ -47,7 +114,7 @@ export function ProphetStoriesContent() {
       });
       setSpeakingN(n);
     },
-    [canSpeak, speakingN, stopSpeech],
+    [canSpeak, speakingN, stopSpeech, t],
   );
 
   const toggle = (n: number) => {
@@ -64,17 +131,15 @@ export function ProphetStoriesContent() {
             <CloudPuppy size={130} />
           </div>
           <div className="text-center sm:text-left">
-            <p className="text-base font-bold text-sky-500">Cerita seru untuk anak saleh ✨</p>
-            <h1 className="mt-1 text-3xl font-extrabold text-sky-700 sm:text-4xl">📖 Kisah Para Nabi</h1>
-            <p className="mt-2 text-lg font-semibold text-sky-900/80">
-              Yuk berkenalan dengan para nabi utusan Allah, dari yang pertama sampai yang terakhir!
-            </p>
+            <p className="text-base font-bold text-sky-500">{t.kicker}</p>
+            <h1 className="mt-1 text-3xl font-extrabold text-sky-700 sm:text-4xl">{t.title}</h1>
+            <p className="mt-2 text-lg font-semibold text-sky-900/80">{t.intro}</p>
           </div>
         </div>
       </section>
 
       <div className="rounded-full bg-gradient-to-r from-sky-400 to-blue-500 px-5 py-3 text-center text-base font-extrabold text-white shadow-md ring-4 ring-white/60 sm:text-lg">
-        Dari Nabi Adam sampai Nabi Muhammad ﷺ — 25 nabi yang wajib kita kenal
+        {t.strip}
       </div>
 
       <section className="card-cloud flex items-center gap-4 p-5">
@@ -82,8 +147,9 @@ export function ProphetStoriesContent() {
           👆
         </span>
         <p className="text-base font-semibold leading-relaxed text-sky-900/85 sm:text-lg">
-          Ketuk nama nabi untuk membaca ceritanya ya! Ada tombol <strong>🔊 Dengarkan Cerita</strong> juga,
-          jadi ceritanya bisa didengarkan.
+          {t.guideBefore}
+          <strong>{t.listenLabel}</strong>
+          {t.guideAfter}
         </p>
       </section>
 
@@ -91,6 +157,9 @@ export function ProphetStoriesContent() {
         <span className="absolute top-2 bottom-2 left-[27px] w-1.5 rounded-full bg-sky-200" aria-hidden="true" />
         {PROPHETS.map((p) => {
           const open = openN === p.n;
+          const hook = p.hook[loc];
+          const story = p.story[loc];
+          const lesson = p.lesson[loc];
           return (
             <li key={p.n} className="relative">
               <div className={`overflow-hidden rounded-[1.75rem] shadow-md ring-4 transition ${open ? "bg-white ring-sky-200" : "bg-white/90 ring-white/60"}`}>
@@ -104,8 +173,10 @@ export function ProphetStoriesContent() {
                     {p.n}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-xl font-extrabold text-sky-800 sm:text-2xl">Nabi {p.name}</span>
-                    <span className="block truncate text-sm font-semibold text-sky-900/65 sm:text-base">{p.hook}</span>
+                    <span className="block text-xl font-extrabold text-sky-800 sm:text-2xl">
+                      {t.prophetPrefix} {p.name}
+                    </span>
+                    <span className="block truncate text-sm font-semibold text-sky-900/65 sm:text-base">{hook}</span>
                   </span>
                   <span className={`shrink-0 text-2xl transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true">
                     🔽
@@ -118,21 +189,21 @@ export function ProphetStoriesContent() {
                       <ProphetArt n={p.n} />
                     </div>
                     <div className="rounded-3xl bg-sky-50 p-4 ring-2 ring-sky-100 sm:p-5">
-                      {p.story.map((para, i) => (
+                      {story.map((para, i) => (
                         <p key={i} className="mb-3 text-base font-medium leading-relaxed text-sky-900/90 last:mb-0 sm:text-lg">
                           {para}
                         </p>
                       ))}
                       <p className="mt-4 rounded-2xl bg-amber-100/80 px-4 py-3 text-base font-bold text-amber-800 ring-2 ring-amber-200">
-                        🌟 {p.lesson}
+                        🌟 {lesson}
                       </p>
                       {canSpeak && (
                         <button
                           type="button"
-                          onClick={() => listen(p.n, p.name, p.story, p.lesson)}
+                          onClick={() => listen(p.n, p.name, story, lesson)}
                           className="btn-candy btn-candy-pink mt-4 min-h-12 px-6 text-base"
                         >
-                          {speakingN === p.n ? "⏸ Sedang dibacakan… ketuk untuk berhenti" : "🔊 Dengarkan Cerita"}
+                          {speakingN === p.n ? t.speaking : t.listenLabel}
                         </button>
                       )}
                     </div>
@@ -145,37 +216,35 @@ export function ProphetStoriesContent() {
       </ol>
 
       <section className="card-cloud p-5 text-center sm:p-6">
-        <h2 className="text-xl font-extrabold text-sky-700 sm:text-2xl">📚 Baca Buku Aslinya — untuk Ayah &amp; Bunda</h2>
-        <p className="mx-auto mt-2 max-w-md text-base font-semibold text-sky-900/70">
-          Kalau Ayah dan Bunda mau membaca buku lengkapnya, bukunya bisa dibuka di sini.
-        </p>
+        <h2 className="text-xl font-extrabold text-sky-700 sm:text-2xl">{t.bookTitle}</h2>
+        <p className="mx-auto mt-2 max-w-md text-base font-semibold text-sky-900/70">{t.bookText}</p>
         <button
           type="button"
           onClick={() => setShowBook((v) => !v)}
           aria-expanded={showBook}
           className="btn-candy btn-candy-pink mt-4 min-h-12 px-6 text-base"
         >
-          {showBook ? "📕 Tutup Buku" : "📖 Buka Buku"}
+          {showBook ? t.closeBook : t.openBook}
         </button>
         {showBook && (
           <div className="mt-4">
             <iframe
               src="https://archive.org/embed/KisahParaNabiDanRasul"
-              title="Buku Kisah Para Nabi dan Rasul di archive.org"
+              title={t.bookIframeTitle}
               className="w-full rounded-3xl ring-2 ring-sky-100"
               style={{ height: 520 }}
               loading="lazy"
               allowFullScreen
             />
             <p className="mt-3 text-sm font-semibold text-sky-900/60">
-              Sumber bacaan untuk Ayah/Bunda:{" "}
+              {t.sourceBefore}
               <a
                 href="https://archive.org/details/KisahParaNabiDanRasul"
                 target="_blank"
                 rel="noreferrer"
                 className="font-bold text-sky-600 underline"
               >
-                Kisah Para Nabi dan Rasul di archive.org
+                {t.sourceLink}
               </a>
             </p>
           </div>
