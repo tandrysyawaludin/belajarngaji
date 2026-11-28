@@ -6,6 +6,8 @@ import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
 import { EarnSheet, TokenBar } from "@/components/EarnSheet";
+import { useLocale } from "@/components/LocaleProvider";
+import type { LocalizedText } from "@/data/prophets";
 
 /* Mewarnai Masjid — a coloring-book clone (cf. "Buku Mewarnai Mandala" on
    games.co.id): pick a crayon, tap a big region of the picture, it fills.
@@ -14,26 +16,115 @@ import { EarnSheet, TokenBar } from "@/components/EarnSheet";
 
 const KEY = "belajarngaji:v2:mewarnai";
 
-const PALETTE = [
-  { hex: "#FF6B6B", name: "Merah" },
-  { hex: "#FFA94D", name: "Oranye" },
-  { hex: "#FFD43B", name: "Kuning" },
-  { hex: "#69DB7C", name: "Hijau" },
-  { hex: "#38D9A9", name: "Toska" },
-  { hex: "#4DABF7", name: "Biru Langit" },
-  { hex: "#748FFC", name: "Biru" },
-  { hex: "#B197FC", name: "Ungu" },
-  { hex: "#FAA2C1", name: "Merah Muda" },
-  { hex: "#C08552", name: "Cokelat" },
+const PALETTE: { hex: string; name: LocalizedText }[] = [
+  { hex: "#FF6B6B", name: { id: "Merah", en: "Red", ja: "赤" } },
+  { hex: "#FFA94D", name: { id: "Oranye", en: "Orange", ja: "オレンジ" } },
+  { hex: "#FFD43B", name: { id: "Kuning", en: "Yellow", ja: "黄色" } },
+  { hex: "#69DB7C", name: { id: "Hijau", en: "Green", ja: "緑" } },
+  { hex: "#38D9A9", name: { id: "Toska", en: "Turquoise", ja: "ターコイズ" } },
+  { hex: "#4DABF7", name: { id: "Biru Langit", en: "Sky Blue", ja: "そらいろ" } },
+  { hex: "#748FFC", name: { id: "Biru", en: "Blue", ja: "青" } },
+  { hex: "#B197FC", name: { id: "Ungu", en: "Purple", ja: "紫" } },
+  { hex: "#FAA2C1", name: { id: "Merah Muda", en: "Pink", ja: "ピンク" } },
+  { hex: "#C08552", name: { id: "Cokelat", en: "Brown", ja: "茶色" } },
 ];
 
-const SPECIALS = [
-  { id: "gold", name: "Emas", swatch: "linear-gradient(135deg,#FFE97A,#F5B921)" },
-  { id: "rainbow", name: "Pelangi", swatch: "linear-gradient(135deg,#FF6B6B,#FFD43B,#69DB7C,#4DABF7,#B197FC)" },
-  { id: "sparkle", name: "Kilau", swatch: "radial-gradient(circle at 35% 35%, #FFE3F0, #FFB7D5)" },
-] as const;
+type SpecialId = "gold" | "rainbow" | "sparkle";
 
-type SpecialId = (typeof SPECIALS)[number]["id"];
+const SPECIALS: { id: SpecialId; name: LocalizedText; swatch: string }[] = [
+  { id: "gold", name: { id: "Emas", en: "Gold", ja: "金色" }, swatch: "linear-gradient(135deg,#FFE97A,#F5B921)" },
+  { id: "rainbow", name: { id: "Pelangi", en: "Rainbow", ja: "虹色" }, swatch: "linear-gradient(135deg,#FF6B6B,#FFD43B,#69DB7C,#4DABF7,#B197FC)" },
+  { id: "sparkle", name: { id: "Kilau", en: "Sparkle", ja: "キラキラ" }, swatch: "radial-gradient(circle at 35% 35%, #FFE3F0, #FFB7D5)" },
+];
+
+type HintKey = "start" | "specialApplied" | "needToken" | "specialReady" | "allColored" | "randomDone" | "resetDone" | "undoDone" | "earned";
+
+const T = {
+  id: {
+    title: "Mewarnai Masjid",
+    subtitle: "Pilih warna, lalu ketuk gambarnya. Semudah itu!",
+    pictureAria: "Gambar masjid untuk diwarnai",
+    photoText: "Masya Allah, gambarnya cantik sekali!",
+    crayonBox: "Kotak Krayon",
+    colorAria: (name: string) => `Warna ${name}`,
+    specialHeading: "Warna Istimewa · 1 Token",
+    specialAria: (name: string) => `Warna istimewa ${name}`,
+    randomBtn: "Acak Warna",
+    undoBtn: "Urungkan",
+    resetBtn: "Mulai Ulang",
+    photoBtn: "Foto",
+    tokenUnit: "Token",
+    earnLabel: "Jawab untuk dapat Token",
+    rewardLabel: "+1 Token Bintang",
+    hints: {
+      start: "Pilih warna krayon, lalu ketuk bagian gambar untuk mewarnainya!",
+      specialApplied: "Waaah, warna istimewanya cantik sekali!",
+      needToken: "Warna istimewa butuh 1 token — jawab soal dulu yuk!",
+      specialReady: "Warna istimewa siap! Ketuk bagian gambar untuk memakainya.",
+      allColored: "Semua bagian sudah berwarna! Hebat!",
+      randomDone: "Taraaa! Bagian yang kosong diwarnai acak. Karyamu tetap aman!",
+      resetDone: "Gambar kosong lagi. Kalau berubah pikiran, ketuk Urungkan ya!",
+      undoDone: "Berhasil diurungkan! Karyamu kembali seperti semula.",
+      earned: "Token didapat! Pilih warna istimewanya ya.",
+    } satisfies Record<HintKey, string>,
+  },
+  en: {
+    title: "Color the Mosque",
+    subtitle: "Pick a color, then tap the picture. It's that easy!",
+    pictureAria: "Mosque picture to color",
+    photoText: "Masha Allah, your picture is so pretty!",
+    crayonBox: "Crayon Box",
+    colorAria: (name: string) => `Color ${name}`,
+    specialHeading: "Special Colors · 1 Token",
+    specialAria: (name: string) => `Special color ${name}`,
+    randomBtn: "Random Colors",
+    undoBtn: "Undo",
+    resetBtn: "Start Over",
+    photoBtn: "Photo",
+    tokenUnit: "Token",
+    earnLabel: "Answer to get a Token",
+    rewardLabel: "+1 Star Token",
+    hints: {
+      start: "Pick a crayon color, then tap part of the picture to color it!",
+      specialApplied: "Wow, the special color is so pretty!",
+      needToken: "Special colors need 1 token — answer a question first!",
+      specialReady: "Special color ready! Tap part of the picture to use it.",
+      allColored: "Every part is colored! Great!",
+      randomDone: "Ta-da! The empty parts got random colors. Your work is safe!",
+      resetDone: "The picture is empty again. Changed your mind? Tap Undo!",
+      undoDone: "Undone! Your picture is back like before.",
+      earned: "You got a token! Pick your special color.",
+    } satisfies Record<HintKey, string>,
+  },
+  ja: {
+    title: "モスクのぬりえ",
+    subtitle: "色をえらんで、絵をタップするだけ。簡単だよ！",
+    pictureAria: "ぬりえのモスクの絵",
+    photoText: "マシャアッラー、とってもきれいな絵！",
+    crayonBox: "クレヨンボックス",
+    colorAria: (name: string) => `色 ${name}`,
+    specialHeading: "特別な色 · 1トークン",
+    specialAria: (name: string) => `特別な色 ${name}`,
+    randomBtn: "ランダムな色",
+    undoBtn: "もどす",
+    resetBtn: "はじめから",
+    photoBtn: "写真",
+    tokenUnit: "トークン",
+    earnLabel: "答えてトークンゲット",
+    rewardLabel: "+1 星トークン",
+    hints: {
+      start: "クレヨンの色をえらんで、絵をタップしてぬろう！",
+      specialApplied: "わあ、特別な色、とってもきれい！",
+      needToken: "特別な色は1トークンいるよ — まずもんだいに答えてね！",
+      specialReady: "特別な色のじゅんびOK！絵をタップして使ってね。",
+      allColored: "全部ぬれたよ！すごい！",
+      randomDone: "じゃーん！空いているところに色がついたよ。あなたの絵はそのままだよ！",
+      resetDone: "絵が空っぽになったよ。気が変わったら「もどす」をタップしてね！",
+      undoDone: "もどしたよ！絵が元通りになったよ。",
+      earned: "トークンゲット！特別な色をえらんでね。",
+    } satisfies Record<HintKey, string>,
+  },
+} as const;
 
 const REGIONS = [
   "sky", "sun", "cloud1", "cloud2", "crescent", "dome",
@@ -64,6 +155,8 @@ function fillValue(v: string): string {
 }
 
 export function ColoringGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [fills, setFills] = useState<Record<Region, string>>(blankFills);
   const [selected, setSelected] = useState<string>(PALETTE[5].hex);
   const [armed, setArmed] = useState<SpecialId | null>(null);
@@ -74,7 +167,7 @@ export function ColoringGame() {
   /* One-step history: snapshot of fills before the last Acak / Mulai Ulang,
      so "Urungkan" can always bring the child's own work back. */
   const [history, setHistory] = useState<Record<Region, string> | null>(null);
-  const [hint, setHint] = useState("Pilih warna krayon, lalu ketuk bagian gambar untuk mewarnainya!");
+  const [hint, setHint] = useState<HintKey>("start");
 
   useEffect(() => {
     try {
@@ -99,7 +192,7 @@ export function ColoringGame() {
     setSpark({ r, k: Date.now() });
     window.setTimeout(() => setSpark(null), 600);
     if (armed) {
-      setHint("Waaah, warna istimewanya cantik sekali!");
+      setHint("specialApplied");
       setArmed(null);
     }
     setPhoto(false);
@@ -112,19 +205,19 @@ export function ColoringGame() {
     }
     if (tokens < 1) {
       setEarnOpen(true);
-      setHint("Warna istimewa butuh 1 token — jawab soal dulu yuk!");
+      setHint("needToken");
       return;
     }
     setTokens((v) => v - 1);
     setArmed(id);
-    setHint("Warna istimewa siap! Ketuk bagian gambar untuk memakainya.");
+    setHint("specialReady");
   };
 
   const randomAll = () => {
     // Only fill regions that are still blank — never erase the child's work.
     const blank = REGIONS.filter((r) => fills[r] === "#FFFFFF");
     if (blank.length === 0) {
-      setHint("Semua bagian sudah berwarna! Hebat!");
+      setHint("allColored");
       return;
     }
     setHistory(fills);
@@ -132,7 +225,7 @@ export function ColoringGame() {
     for (const r of blank) next[r] = PALETTE[Math.floor(Math.random() * PALETTE.length)].hex;
     setFills(next);
     setPhoto(false);
-    setHint("Taraaa! Bagian yang kosong diwarnai acak. Karyamu tetap aman!");
+    setHint("randomDone");
   };
 
   const resetAll = () => {
@@ -140,7 +233,7 @@ export function ColoringGame() {
     setFills(blankFills());
     setArmed(null);
     setPhoto(false);
-    setHint("Gambar kosong lagi. Kalau berubah pikiran, ketuk Urungkan ya!");
+    setHint("resetDone");
   };
 
   const undo = () => {
@@ -148,7 +241,7 @@ export function ColoringGame() {
     setFills(history);
     setHistory(null);
     setPhoto(false);
-    setHint("Berhasil diurungkan! Karyamu kembali seperti semula.");
+    setHint("undoDone");
   };
 
   const takePhoto = () => {
@@ -179,18 +272,18 @@ export function ColoringGame() {
           <CloudPuppy size={64} />
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Mewarnai Masjid</h1>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
           <p className="text-base font-semibold text-sky-900/70">
-            Pilih warna, lalu ketuk gambarnya. Semudah itu!
+            {t.subtitle}
           </p>
         </div>
       </section>
 
-      <TokenBar balance={tokens} unit="Token" earnLabel="Jawab untuk dapat Token" onEarnClick={() => setEarnOpen(true)} />
+      <TokenBar balance={tokens} unit={t.tokenUnit} earnLabel={t.earnLabel} onEarnClick={() => setEarnOpen(true)} />
 
       {/* PICTURE */}
       <div className={`card-cloud mx-auto w-full max-w-[430px] p-2 ${photo ? "ring-8 ring-white" : ""}`}>
-        <svg viewBox="0 0 400 320" className="block h-auto w-full select-none" role="application" aria-label="Gambar masjid untuk diwarnai">
+        <svg viewBox="0 0 400 320" className="block h-auto w-full select-none" role="application" aria-label={t.pictureAria}>
           <defs>
             <linearGradient id="cwGold" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#FFE97A" />
@@ -326,21 +419,21 @@ export function ColoringGame() {
             </g>
           )}
         </svg>
-        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">Masya Allah, gambarnya cantik sekali!</p>}
+        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">{t.photoText}</p>}
       </div>
 
-      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hint}</p>
+      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{t.hints[hint]}</p>
 
       {/* PALETTE */}
       <div className="card-cloud p-4">
-        <p className="text-sm font-extrabold uppercase tracking-wide text-sky-500">Kotak Krayon</p>
+        <p className="text-sm font-extrabold uppercase tracking-wide text-sky-500">{t.crayonBox}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {PALETTE.map((c) => (
             <button
               key={c.hex}
               type="button"
               onClick={() => { setSelected(c.hex); setArmed(null); }}
-              aria-label={`Warna ${c.name}`}
+              aria-label={t.colorAria(c.name[locale])}
               className={`h-14 w-14 rounded-full shadow ring-4 transition active:scale-90 ${
                 selected === c.hex && !armed ? "-translate-y-1.5 ring-sky-600" : "ring-white"
               }`}
@@ -348,36 +441,36 @@ export function ColoringGame() {
             />
           ))}
         </div>
-        <p className="mt-3 text-sm font-extrabold uppercase tracking-wide text-sky-500">Warna Istimewa · 1 Token</p>
+        <p className="mt-3 text-sm font-extrabold uppercase tracking-wide text-sky-500">{t.specialHeading}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {SPECIALS.map((sp) => (
             <button
               key={sp.id}
               type="button"
               onClick={() => pickSpecial(sp.id)}
-              aria-label={`Warna istimewa ${sp.name}`}
+              aria-label={t.specialAria(sp.name[locale])}
               className={`min-h-14 rounded-full px-5 text-base font-extrabold text-sky-900 shadow ring-4 transition active:scale-95 ${
                 armed === sp.id ? "-translate-y-1 ring-amber-400" : "ring-white"
               }`}
               style={{ background: sp.swatch }}
             >
-              {sp.name}
+              {sp.name[locale]}
             </button>
           ))}
         </div>
       </div>
 
       <div className="flex flex-wrap justify-center gap-2">
-        <button type="button" className="btn-candy min-h-12 px-5" onClick={randomAll}>Acak Warna</button>
-        <button type="button" className="btn-candy btn-candy-white min-h-12 px-5 disabled:cursor-not-allowed disabled:opacity-40" onClick={undo} disabled={!history}>Urungkan</button>
-        <button type="button" className="btn-candy btn-candy-white min-h-12 px-5" onClick={resetAll}>Mulai Ulang</button>
-        <button type="button" className="btn-candy btn-candy-pink min-h-12 px-5" onClick={takePhoto}>Foto</button>
+        <button type="button" className="btn-candy min-h-12 px-5" onClick={randomAll}>{t.randomBtn}</button>
+        <button type="button" className="btn-candy btn-candy-white min-h-12 px-5 disabled:cursor-not-allowed disabled:opacity-40" onClick={undo} disabled={!history}>{t.undoBtn}</button>
+        <button type="button" className="btn-candy btn-candy-white min-h-12 px-5" onClick={resetAll}>{t.resetBtn}</button>
+        <button type="button" className="btn-candy btn-candy-pink min-h-12 px-5" onClick={takePhoto}>{t.photoBtn}</button>
       </div>
 
       <EarnSheet
         open={earnOpen}
-        rewardLabel="+1 Token Bintang"
-        onEarn={() => { setTokens((v) => v + 1); setHint("Token didapat! Pilih warna istimewanya ya."); }}
+        rewardLabel={t.rewardLabel}
+        onEarn={() => { setTokens((v) => v + 1); setHint("earned"); }}
         onClose={() => setEarnOpen(false)}
       />
     </div>

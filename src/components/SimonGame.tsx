@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
+import { useLocale } from "@/components/LocaleProvider";
+import type { LocalizedText } from "@/data/prophets";
 
 /* Ikuti Bintang — a Simon clone (cf. "Simon Musik" on games.co.id): watch
    the shapes light up and sing, then tap them back in the same order.
@@ -13,7 +15,7 @@ const BEST_KEY = "belajarngaji:v2:simon-best";
 
 interface Pad {
   id: string;
-  name: string;
+  name: LocalizedText;
   arabic: string;
   letterName: string;
   freq: number;
@@ -25,24 +27,95 @@ interface Pad {
 
 const PADS: Pad[] = [
   {
-    id: "star", name: "Bintang", arabic: "ا", letterName: "Alif", freq: 523.25,
+    id: "star", name: { id: "Bintang", en: "Star", ja: "星" }, arabic: "ا", letterName: "Alif", freq: 523.25,
     bg: "bg-amber-100", bgLit: "bg-amber-300", ring: "ring-amber-400", shape: "#F5B921",
   },
   {
-    id: "moon", name: "Bulan", arabic: "ب", letterName: "Ba", freq: 392.0,
+    id: "moon", name: { id: "Bulan", en: "Moon", ja: "月" }, arabic: "ب", letterName: "Ba", freq: 392.0,
     bg: "bg-sky-100", bgLit: "bg-sky-300", ring: "ring-sky-400", shape: "#2F7FC4",
   },
   {
-    id: "cloud", name: "Awan", arabic: "ت", letterName: "Ta", freq: 329.63,
+    id: "cloud", name: { id: "Awan", en: "Cloud", ja: "雲" }, arabic: "ت", letterName: "Ta", freq: 329.63,
     bg: "bg-pink-100", bgLit: "bg-pink-300", ring: "ring-pink-400", shape: "#E7548F",
   },
   {
-    id: "heart", name: "Hati", arabic: "ث", letterName: "Tsa", freq: 261.63,
+    id: "heart", name: { id: "Hati", en: "Heart", ja: "ハート" }, arabic: "ث", letterName: "Tsa", freq: 261.63,
     bg: "bg-teal-100", bgLit: "bg-teal-300", ring: "ring-teal-400", shape: "#2AA79B",
   },
 ];
 
 type Phase = "idle" | "showing" | "wait" | "input";
+
+type HintKey = "start" | "watch" | "yourTurn" | "roundDone" | "wrong";
+
+const T = {
+  id: {
+    title: "Ikuti Bintang",
+    subtitle: "Perhatikan yang menyala, lalu ketuk dengan urutan yang sama!",
+    hints: {
+      start: "Tekan Mulai, lalu perhatikan bentuk yang menyala!",
+      watch: "Lihat ya… ingat urutannya!",
+      yourTurn: "Giliranmu! Ketuk dengan urutan yang sama.",
+      roundDone: "Hebat! Siap-siap… satu lagi ditambah ya!",
+      wrong: "Hampir! Siap-siap… urutannya diulang ya.",
+    } satisfies Record<HintKey, string>,
+    round: (n: number) => `Ronde: ${n}`,
+    best: (n: number) => `Terbaik: ronde ${n}`,
+    soundOn: "Suara: Nyala",
+    soundOff: "Suara: Mati",
+    bannerYourTurn: "👆 Giliranmu!",
+    bannerReady: "Siap-siap…",
+    bannerWatch: "👀 Lihat ya…",
+    progressAria: (done: number, total: number) => `Sudah ${done} dari ${total}`,
+    padAria: (name: string, letter: string) => `${name}, huruf ${letter}`,
+    startBtn: "Mulai",
+    stopBtn: "Berhenti & Ulang dari Awal",
+  },
+  en: {
+    title: "Follow the Star",
+    subtitle: "Watch what lights up, then tap in the same order!",
+    hints: {
+      start: "Press Start, then watch the shapes light up!",
+      watch: "Watch carefully… remember the order!",
+      yourTurn: "Your turn! Tap in the same order.",
+      roundDone: "Great! Get ready… one more will be added!",
+      wrong: "Almost! Get ready… the sequence will play again.",
+    } satisfies Record<HintKey, string>,
+    round: (n: number) => `Round: ${n}`,
+    best: (n: number) => `Best: round ${n}`,
+    soundOn: "Sound: On",
+    soundOff: "Sound: Off",
+    bannerYourTurn: "👆 Your turn!",
+    bannerReady: "Get ready…",
+    bannerWatch: "👀 Watch…",
+    progressAria: (done: number, total: number) => `${done} of ${total} done`,
+    padAria: (name: string, letter: string) => `${name}, letter ${letter}`,
+    startBtn: "Start",
+    stopBtn: "Stop & Start Over",
+  },
+  ja: {
+    title: "星をまねっこ",
+    subtitle: "光るのを見て、同じ順番でタップしよう！",
+    hints: {
+      start: "スタートを押して、光る形をよく見てね！",
+      watch: "よく見てね… 順番を覚えて！",
+      yourTurn: "あなたの番！同じ順番でタップしてね。",
+      roundDone: "すごい！じゅんびして… もう1つ増えるよ！",
+      wrong: "おしい！じゅんびして… もう一度流れるよ。",
+    } satisfies Record<HintKey, string>,
+    round: (n: number) => `ラウンド: ${n}`,
+    best: (n: number) => `ベスト: ${n}ラウンド`,
+    soundOn: "音: オン",
+    soundOff: "音: オフ",
+    bannerYourTurn: "👆 あなたの番！",
+    bannerReady: "じゅんび…",
+    bannerWatch: "👀 見てね…",
+    progressAria: (done: number, total: number) => `${total}個中 ${done}個できた`,
+    padAria: (name: string, letter: string) => `${name}、文字 ${letter}`,
+    startBtn: "スタート",
+    stopBtn: "やめて はじめから",
+  },
+} as const;
 
 function PadShape({ pad }: { pad: Pad }) {
   const c = pad.shape;
@@ -72,13 +145,15 @@ function PadShape({ pad }: { pad: Pad }) {
 }
 
 export function SimonGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [phase, setPhase] = useState<Phase>("idle");
   const [seq, setSeq] = useState<number[]>([]);
   const [lit, setLit] = useState<number | null>(null);
   const [round, setRound] = useState(0);
   const [best, setBest] = useState(0);
   const [muted, setMuted] = useState(false);
-  const [hint, setHint] = useState("Tekan Mulai, lalu perhatikan bentuk yang menyala!");
+  const [hint, setHint] = useState<HintKey>("start");
   const [prog, setProg] = useState(0);
   const timers = useRef<number[]>([]);
   const audio = useRef<AudioContext | null>(null);
@@ -137,14 +212,14 @@ export function SimonGame() {
   const showSequence = (s: number[], delay = 700) => {
     setPhase("showing");
     setProg(0);
-    setHint("Lihat ya… ingat urutannya!");
+    setHint("watch");
     s.forEach((padIdx, i) => {
       later(() => flash(padIdx, 650), delay + i * 930);
     });
     later(() => {
       setProg(0);
       setPhase("input");
-      setHint("Giliranmu! Ketuk dengan urutan yang sama.");
+      setHint("yourTurn");
     }, delay + (s.length - 1) * 930 + 650 + 250);
   };
 
@@ -179,7 +254,7 @@ export function SimonGame() {
           colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#3FBFB2", "#ffffff"],
         });
         setPhase("wait");
-        setHint("Hebat! Siap-siap… satu lagi ditambah ya!");
+        setHint("roundDone");
         const next = [...seq, Math.floor(Math.random() * 4)];
         later(() => {
           setSeq(next);
@@ -192,7 +267,7 @@ export function SimonGame() {
       // replays — never a game over.
       setPhase("wait");
       setProg(0);
-      setHint("Hampir! Siap-siap… urutannya diulang ya.");
+      setHint("wrong");
       later(() => showSequence(seq, 400), 1000);
     }
   };
@@ -205,23 +280,23 @@ export function SimonGame() {
           <CloudPuppy size={64} />
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Ikuti Bintang</h1>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
           <p className="text-base font-semibold text-sky-900/70">
-            Perhatikan yang menyala, lalu ketuk dengan urutan yang sama!
+            {t.subtitle}
           </p>
         </div>
       </section>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="chip-token">Ronde: {round}</span>
-        {best > 0 && <span className="chip-token">Terbaik: ronde {best}</span>}
+        <span className="chip-token">{t.round(round)}</span>
+        {best > 0 && <span className="chip-token">{t.best(best)}</span>}
         <button
           type="button"
           className="btn-candy btn-candy-white ml-auto min-h-12 px-5"
           onClick={() => setMuted((m) => !m)}
           aria-pressed={muted}
         >
-          {muted ? "Suara: Mati" : "Suara: Nyala"}
+          {muted ? t.soundOff : t.soundOn}
         </button>
       </div>
 
@@ -240,9 +315,9 @@ export function SimonGame() {
             }`}
             aria-live="polite"
           >
-            <span>{phase === "input" ? "👆 Giliranmu!" : phase === "wait" ? "Siap-siap…" : "👀 Lihat ya…"}</span>
+            <span>{phase === "input" ? t.bannerYourTurn : phase === "wait" ? t.bannerReady : t.bannerWatch}</span>
             {phase === "input" && seq.length > 0 && (
-              <span className="flex gap-1.5" aria-label={`Sudah ${prog} dari ${seq.length}`}>
+              <span className="flex gap-1.5" aria-label={t.progressAria(prog, seq.length)}>
                 {seq.map((_, i) => (
                   <span key={i} className={`h-3.5 w-3.5 rounded-full ring-2 ring-white ${i < prog ? "bg-white" : "bg-white/30"}`} />
                 ))}
@@ -257,7 +332,7 @@ export function SimonGame() {
               type="button"
               onClick={() => tapPad(i)}
               disabled={phase !== "input"}
-              aria-label={`${pad.name}, huruf ${pad.letterName}`}
+              aria-label={t.padAria(pad.name[locale], pad.letterName)}
               className={`relative grid aspect-square min-h-24 place-items-center rounded-[2rem] shadow ring-4 transition-all duration-150 ${
                 lit === i
                   ? `${pad.bgLit} ${pad.ring} scale-[1.04] brightness-110 opacity-100 saturate-100`
@@ -275,18 +350,18 @@ export function SimonGame() {
                 {pad.arabic}
               </span>
               <span className="absolute bottom-2 text-sm font-extrabold text-sky-900/60">
-                {pad.name}
+                {pad.name[locale]}
               </span>
             </button>
           ))}
         </div>
       </div>
 
-      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hint}</p>
+      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{t.hints[hint]}</p>
 
       {phase === "idle" && (
         <button type="button" className="btn-candy btn-candy-pink mx-auto min-h-14 px-10 text-lg" onClick={startGame}>
-          Mulai
+          {t.startBtn}
         </button>
       )}
       {phase !== "idle" && (
@@ -301,10 +376,10 @@ export function SimonGame() {
             setProg(0);
             setRound(0);
             setSeq([]);
-            setHint("Tekan Mulai, lalu perhatikan bentuk yang menyala!");
+            setHint("start");
           }}
         >
-          Berhenti & Ulang dari Awal
+          {t.stopBtn}
         </button>
       )}
     </div>

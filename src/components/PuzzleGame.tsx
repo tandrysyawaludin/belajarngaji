@@ -6,6 +6,7 @@ import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
 import { EarnSheet, TokenBar } from "@/components/EarnSheet";
+import { useLocale } from "@/components/LocaleProvider";
 
 const KEY = "belajarngaji:v2:puzzle-best";
 
@@ -61,7 +62,101 @@ function shuffled(): number[] {
   return a;
 }
 
+type HintState = { kind: "start" | "picked" | "noTokens" | "landedTwo" | "landedOne" | "again" } | { kind: "progress"; n: number };
+
+const T = {
+  id: {
+    title: "Puzzle Masjid Cantik",
+    subtitle: "Susun kembali gambar masjid saat matahari terbenam!",
+    tokenUnit: "Token Tukar",
+    earnLabel: "Jawab untuk dapat Token",
+    rewardLabel: "+1 Token Tukar",
+    swaps: (n: number) => `Tukar: ${n} kali`,
+    correct: (n: number) => `Potongan benar: ${n}/9`,
+    best: (n: number) => `Terbaik: ${n} tukar`,
+    exampleLabel: "Contohnya:",
+    peekBtn: "Tahan untuk Lihat Gambar",
+    loading: "Mengacak gambar… 🎲",
+    tileAria: (n: number) => `Potongan ${n}`,
+    winTitle: "Masya Allah! Gambarnya utuh!",
+    winDetail: (n: number) => `Kamu menyelesaikannya dengan ${n} kali tukar.`,
+    againBtn: "Acak & Main Lagi",
+    hints: {
+      start: "Ketuk satu potongan, lalu ketuk potongan lain untuk menukar tempatnya (1 token per tukar).",
+      picked: "Bagus, sekarang ketuk potongan lain untuk menukar!",
+      noTokens: "Token tukar habis — jawab soal dulu yuk!",
+      landedTwo: "Dua potongan pas! 🎉",
+      landedOne: "Satu potongan pas! 🎉",
+      again: "Gambar diacak lagi! Yuk susun kembali.",
+    },
+    progress: (n: number) => `${n} kali tukar. Teruskan sampai gambarnya utuh!`,
+  },
+  en: {
+    title: "Pretty Mosque Puzzle",
+    subtitle: "Put the sunset mosque picture back together!",
+    tokenUnit: "Swap Token",
+    earnLabel: "Answer to get a Token",
+    rewardLabel: "+1 Swap Token",
+    swaps: (n: number) => `Swaps: ${n}`,
+    correct: (n: number) => `Correct pieces: ${n}/9`,
+    best: (n: number) => `Best: ${n} swaps`,
+    exampleLabel: "Example:",
+    peekBtn: "Hold to See the Picture",
+    loading: "Shuffling the picture… 🎲",
+    tileAria: (n: number) => `Piece ${n}`,
+    winTitle: "Masha Allah! The picture is complete!",
+    winDetail: (n: number) => `You finished it with ${n} swaps.`,
+    againBtn: "Shuffle & Play Again",
+    hints: {
+      start: "Tap one piece, then tap another piece to swap them (1 token per swap).",
+      picked: "Good, now tap another piece to swap!",
+      noTokens: "Out of swap tokens — answer a question first!",
+      landedTwo: "Two pieces in place! 🎉",
+      landedOne: "One piece in place! 🎉",
+      again: "The picture is shuffled again! Let's put it back together.",
+    },
+    progress: (n: number) => `${n} swaps. Keep going until the picture is complete!`,
+  },
+  ja: {
+    title: "かわいいモスクパズル",
+    subtitle: "夕日のモスクの絵を元通りにそろえよう！",
+    tokenUnit: "交換トークン",
+    earnLabel: "答えてトークンゲット",
+    rewardLabel: "+1 交換トークン",
+    swaps: (n: number) => `入れ替え: ${n}回`,
+    correct: (n: number) => `合っているピース: ${n}/9`,
+    best: (n: number) => `ベスト: ${n}回`,
+    exampleLabel: "お手本:",
+    peekBtn: "長押しで絵を見る",
+    loading: "絵をシャッフル中… 🎲",
+    tileAria: (n: number) => `ピース ${n}`,
+    winTitle: "マシャアッラー！絵が完成した！",
+    winDetail: (n: number) => `${n}回の入れ替えで完成したよ。`,
+    againBtn: "シャッフルしてもう一度",
+    hints: {
+      start: "ピースを1つタップして、もう1つをタップすると入れ替わるよ（1回1トークン）。",
+      picked: "いいよ、もう1つのピースをタップして入れ替えて！",
+      noTokens: "交換トークンがないよ — まずもんだいに答えてね！",
+      landedTwo: "2つピースが合った！🎉",
+      landedOne: "1つピースが合った！🎉",
+      again: "絵をまたシャッフルしたよ！もう一度そろえよう。",
+    },
+    progress: (n: number) => `${n}回入れ替えたよ。絵が完成するまで続けて！`,
+  },
+} as const;
+
+interface HintDict {
+  hints: Record<"start" | "picked" | "noTokens" | "landedTwo" | "landedOne" | "again", string>;
+  progress: (n: number) => string;
+}
+
+function hintText(h: HintState, t: HintDict): string {
+  return h.kind === "progress" ? t.progress(h.n) : t.hints[h.kind];
+}
+
 export function PuzzleGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [tokens, setTokens] = useState(0);
   const [order, setOrder] = useState<number[]>(() => [0, 1, 2, 3, 4, 5, 6, 7, 8]);
   const [sel, setSel] = useState<number | null>(null);
@@ -69,7 +164,7 @@ export function PuzzleGame() {
   const [best, setBest] = useState<number | null>(null);
   const [won, setWon] = useState(false);
   const [earnOpen, setEarnOpen] = useState(false);
-  const [hint, setHint] = useState("Ketuk satu potongan, lalu ketuk potongan lain untuk menukar tempatnya (1 token per tukar).");
+  const [hint, setHint] = useState<HintState>({ kind: "start" });
   /* The board must NEVER be seen solved: tiles render only after the
      scramble has been applied on mount (ready gate). */
   const [ready, setReady] = useState(false);
@@ -86,9 +181,9 @@ export function PuzzleGame() {
 
   const tapTile = (pos: number) => {
     if (won) return;
-    if (sel === null) { setSel(pos); setHint("Bagus, sekarang ketuk potongan lain untuk menukar!"); return; }
+    if (sel === null) { setSel(pos); setHint({ kind: "picked" }); return; }
     if (sel === pos) { setSel(null); return; }
-    if (tokens < 1) { setEarnOpen(true); setHint("Token tukar habis — jawab soal dulu yuk!"); return; }
+    if (tokens < 1) { setEarnOpen(true); setHint({ kind: "noTokens" }); return; }
     setTokens((v) => v - 1);
     const next = [...order]; [next[sel], next[pos]] = [next[pos], next[sel]];
     setOrder(next); setSel(null);
@@ -103,12 +198,12 @@ export function PuzzleGame() {
       if (landed.length > 0) {
         setSparkPos(landed);
         window.setTimeout(() => setSparkPos([]), 800);
-        setHint(landed.length === 2 ? "Dua potongan pas! 🎉" : "Satu potongan pas! 🎉");
-      } else setHint(`${ns} kali tukar. Teruskan sampai gambarnya utuh!`);
+        setHint({ kind: landed.length === 2 ? "landedTwo" : "landedOne" });
+      } else setHint({ kind: "progress", n: ns });
     }
   };
 
-  const again = () => { setOrder(shuffled()); setSel(null); setSwaps(0); setWon(false); setSparkPos([]); setHint("Gambar diacak lagi! Yuk susun kembali."); };
+  const again = () => { setOrder(shuffled()); setSel(null); setSwaps(0); setWon(false); setSparkPos([]); setHint({ kind: "again" }); };
 
   return (
     <div className="flex flex-col gap-4">
@@ -117,17 +212,17 @@ export function PuzzleGame() {
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Puzzle Masjid Cantik</h1>
-          <p className="text-base font-semibold text-sky-900/70">Susun kembali gambar masjid saat matahari terbenam!</p>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
+          <p className="text-base font-semibold text-sky-900/70">{t.subtitle}</p>
         </div>
       </section>
 
-      <TokenBar balance={tokens} unit="Token Tukar" earnLabel="Jawab untuk dapat Token" onEarnClick={() => setEarnOpen(true)} />
+      <TokenBar balance={tokens} unit={t.tokenUnit} earnLabel={t.earnLabel} onEarnClick={() => setEarnOpen(true)} />
       <div className="flex flex-wrap items-center gap-2">
-        <span className="chip-token">Tukar: {swaps} kali</span>
-        <span className="chip-token">Potongan benar: {correctCount}/9</span>
-        <span className="ml-auto flex items-center gap-2 text-xs font-extrabold text-sky-700">Contohnya:<span className="block w-16 overflow-hidden rounded-xl border-2 border-white shadow"><MosqueScene /></span></span>
-        {best !== null && <span className="chip-token">Terbaik: {best} tukar</span>}
+        <span className="chip-token">{t.swaps(swaps)}</span>
+        <span className="chip-token">{t.correct(correctCount)}</span>
+        <span className="ml-auto flex items-center gap-2 text-xs font-extrabold text-sky-700">{t.exampleLabel}<span className="block w-16 overflow-hidden rounded-xl border-2 border-white shadow"><MosqueScene /></span></span>
+        {best !== null && <span className="chip-token">{t.best(best)}</span>}
         <button
           type="button"
           className="btn-candy btn-candy-white ml-auto min-h-12 touch-none px-5 select-none"
@@ -137,14 +232,14 @@ export function PuzzleGame() {
           onPointerCancel={() => setPeek(false)}
           onContextMenu={(e) => e.preventDefault()}
         >
-          Tahan untuk Lihat Gambar
+          {t.peekBtn}
         </button>
       </div>
 
       <div className="card-cloud mx-auto w-full max-w-[430px] p-2">
         {!ready ? (
           <div className="grid aspect-square place-items-center rounded-[1.6rem] bg-sky-50">
-            <p className="text-lg font-extrabold text-sky-600">Mengacak gambar… 🎲</p>
+            <p className="text-lg font-extrabold text-sky-600">{t.loading}</p>
           </div>
         ) : (
           <div className="relative overflow-hidden rounded-[1.6rem]">
@@ -154,7 +249,7 @@ export function PuzzleGame() {
               {order.map((piece, pos) => {
                 const col = piece % 3, row = Math.floor(piece / 3);
                 return (
-                  <button key={pos} type="button" onClick={() => tapTile(pos)} aria-label={`Potongan ${pos + 1}`}
+                  <button key={pos} type="button" onClick={() => tapTile(pos)} aria-label={t.tileAria(pos + 1)}
                     className={`relative aspect-square min-h-12 overflow-hidden rounded-2xl shadow transition active:scale-95 ${sel === pos ? "ring-4 ring-pink-400 scale-[1.03] z-10" : "ring-2 ring-white/80"}`}>
                     <div className="absolute" style={{ width: "300%", height: "300%", left: `${-col * 100}%`, top: `${-row * 100}%` }}>
                       <MosqueScene />
@@ -180,15 +275,15 @@ export function PuzzleGame() {
 
       {won ? (
         <div className="card-cloud pop-place p-5 text-center">
-          <p className="text-2xl font-extrabold text-sky-700">Masya Allah! Gambarnya utuh!</p>
-          <p className="mt-1 text-base font-semibold text-sky-900/70">Kamu menyelesaikannya dengan {swaps} kali tukar.</p>
-          <button type="button" className="btn-candy btn-candy-pink mt-4 min-h-12 px-6" onClick={again}>Acak & Main Lagi</button>
+          <p className="text-2xl font-extrabold text-sky-700">{t.winTitle}</p>
+          <p className="mt-1 text-base font-semibold text-sky-900/70">{t.winDetail(swaps)}</p>
+          <button type="button" className="btn-candy btn-candy-pink mt-4 min-h-12 px-6" onClick={again}>{t.againBtn}</button>
         </div>
       ) : (
-        <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hint}</p>
+        <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hintText(hint, t)}</p>
       )}
 
-      <EarnSheet open={earnOpen} rewardLabel="+1 Token Tukar" onEarn={() => setTokens((v) => v + 1)} onClose={() => setEarnOpen(false)} />
+      <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setTokens((v) => v + 1)} onClose={() => setEarnOpen(false)} />
     </div>
   );
 }

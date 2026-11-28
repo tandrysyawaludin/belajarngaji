@@ -6,6 +6,8 @@ import { EarnSheet, TokenBar } from "@/components/EarnSheet";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
+import { useLocale } from "@/components/LocaleProvider";
+import type { LocalizedText } from "@/data/prophets";
 
 /* Salon Hijab Cantik v2 — beauty studio, one large layered SVG girl,
    tool-based makeup: pick tool -> pick colour -> TAP the body part.
@@ -14,7 +16,7 @@ import { SurahGate } from "@/components/SurahGate";
 type Tool = "blush" | "lip" | "shadow" | "hijab" | "dress" | "acc";
 type Pattern = "plain" | "polka" | "stripe";
 
-interface ColorDef { name: string; main: string; dark: string; light: string }
+interface ColorDef { name: LocalizedText; main: string; dark: string; light: string }
 interface Look {
   blush: string | null;
   lip: string;
@@ -26,44 +28,152 @@ interface Look {
 }
 
 const HIJABS: ColorDef[] = [
-  { name: "Langit", main: "#7EC8F7", dark: "#4A9BD8", light: "#CDEFFF" },
-  { name: "Permen", main: "#FFB7D5", dark: "#F08BB8", light: "#FFE3F0" },
-  { name: "Lilac", main: "#B79CFF", dark: "#8F74E8", light: "#E7DEFF" },
-  { name: "Mint", main: "#7ED8B2", dark: "#4BB98C", light: "#D8F7E8" },
-  { name: "Krim", main: "#FFD98A", dark: "#EFB84E", light: "#FFF0C2" },
-  { name: "Putih Awan", main: "#FFFFFF", dark: "#D6E9F7", light: "#FFFFFF" },
+  { name: { id: "Langit", en: "Sky", ja: "そら" }, main: "#7EC8F7", dark: "#4A9BD8", light: "#CDEFFF" },
+  { name: { id: "Permen", en: "Candy", ja: "キャンディ" }, main: "#FFB7D5", dark: "#F08BB8", light: "#FFE3F0" },
+  { name: { id: "Lilac", en: "Lilac", ja: "ライラック" }, main: "#B79CFF", dark: "#8F74E8", light: "#E7DEFF" },
+  { name: { id: "Mint", en: "Mint", ja: "ミント" }, main: "#7ED8B2", dark: "#4BB98C", light: "#D8F7E8" },
+  { name: { id: "Krim", en: "Cream", ja: "クリーム" }, main: "#FFD98A", dark: "#EFB84E", light: "#FFF0C2" },
+  { name: { id: "Putih Awan", en: "Cloud White", ja: "雲の白" }, main: "#FFFFFF", dark: "#D6E9F7", light: "#FFFFFF" },
 ];
 const DRESSES: ColorDef[] = [
-  { name: "Mawar", main: "#FF8FBF", dark: "#E7548F", light: "#FFD3E8" },
-  { name: "Samudra", main: "#5EB2F2", dark: "#2F7FC4", light: "#BFE6FF" },
-  { name: "Lavender", main: "#9B7EDE", dark: "#7758C4", light: "#DCCFFF" },
-  { name: "Mentari", main: "#FFC46E", dark: "#F09A2E", light: "#FFE7BC" },
-  { name: "Daun", main: "#5ED0A0", dark: "#34A878", light: "#C4F2DE" },
+  { name: { id: "Mawar", en: "Rose", ja: "バラ" }, main: "#FF8FBF", dark: "#E7548F", light: "#FFD3E8" },
+  { name: { id: "Samudra", en: "Ocean", ja: "うみ" }, main: "#5EB2F2", dark: "#2F7FC4", light: "#BFE6FF" },
+  { name: { id: "Lavender", en: "Lavender", ja: "ラベンダー" }, main: "#9B7EDE", dark: "#7758C4", light: "#DCCFFF" },
+  { name: { id: "Mentari", en: "Sun", ja: "たいよう" }, main: "#FFC46E", dark: "#F09A2E", light: "#FFE7BC" },
+  { name: { id: "Daun", en: "Leaf", ja: "はっぱ" }, main: "#5ED0A0", dark: "#34A878", light: "#C4F2DE" },
 ];
 const BLUSH = ["#FFB7D5", "#FF9E9E", "#FFC4A3", "#F78FB0"];
 const LIPS = ["#FF7D9C", "#E7548F", "#FF9E7D", "#D14E7E"];
 const SHADOWS = ["#B79CFF", "#7EC8F7", "#FFB7D5", "#FFD66E"];
-const ACCS: { id: string; name: string }[] = [
-  { id: "none", name: "Tanpa" },
-  { id: "bow", name: "Pita" },
-  { id: "flower", name: "Bunga" },
-  { id: "crown", name: "Mahkota" },
-  { id: "glasses", name: "Kacamata" },
-  { id: "starpin", name: "Pin Bintang" },
-  { id: "bag", name: "Tas Kecil" },
+const ACCS: { id: string; name: LocalizedText }[] = [
+  { id: "none", name: { id: "Tanpa", en: "None", ja: "なし" } },
+  { id: "bow", name: { id: "Pita", en: "Bow", ja: "リボン" } },
+  { id: "flower", name: { id: "Bunga", en: "Flower", ja: "お花" } },
+  { id: "crown", name: { id: "Mahkota", en: "Crown", ja: "王冠" } },
+  { id: "glasses", name: { id: "Kacamata", en: "Glasses", ja: "めがね" } },
+  { id: "starpin", name: { id: "Pin Bintang", en: "Star Pin", ja: "星のピン" } },
+  { id: "bag", name: { id: "Tas Kecil", en: "Small Bag", ja: "小さなバッグ" } },
 ];
-const TOOLS: { id: Tool; name: string }[] = [
-  { id: "blush", name: "Blush" },
-  { id: "lip", name: "Lipstik" },
-  { id: "shadow", name: "Eyeshadow" },
-  { id: "hijab", name: "Hijab" },
-  { id: "dress", name: "Baju" },
-  { id: "acc", name: "Aksesori" },
+const TOOLS: { id: Tool; name: LocalizedText }[] = [
+  { id: "blush", name: { id: "Blush", en: "Blush", ja: "チーク" } },
+  { id: "lip", name: { id: "Lipstik", en: "Lipstick", ja: "リップ" } },
+  { id: "shadow", name: { id: "Eyeshadow", en: "Eyeshadow", ja: "アイシャドウ" } },
+  { id: "hijab", name: { id: "Hijab", en: "Hijab", ja: "ヒジャブ" } },
+  { id: "dress", name: { id: "Baju", en: "Dress", ja: "ドレス" } },
+  { id: "acc", name: { id: "Aksesori", en: "Accessory", ja: "アクセサリー" } },
 ];
-const ZONE_FOR: Record<Tool, string> = {
-  blush: "pipinya", lip: "bibirnya", shadow: "kelopak matanya",
-  hijab: "hijabnya", dress: "bajunya", acc: "kepalanya",
+const ZONE_FOR: Record<Tool, LocalizedText> = {
+  blush: { id: "pipinya", en: "her cheeks", ja: "ほっぺ" },
+  lip: { id: "bibirnya", en: "her lips", ja: "くちびる" },
+  shadow: { id: "kelopak matanya", en: "her eyelids", ja: "まぶた" },
+  hijab: { id: "hijabnya", en: "her hijab", ja: "ヒジャブ" },
+  dress: { id: "bajunya", en: "her dress", ja: "ドレス" },
+  acc: { id: "kepalanya", en: "her head", ja: "あたま" },
 };
+
+const PATTERNS: Record<Pattern, LocalizedText> = {
+  plain: { id: "Polos", en: "Plain", ja: "むじ" },
+  polka: { id: "Polkadot", en: "Polka Dots", ja: "水玉" },
+  stripe: { id: "Garis", en: "Stripes", ja: "しま模様" },
+};
+
+type HintKey = "start" | "noTokens" | "applied" | "headExplain" | "randomNeed" | "randomDone";
+type HintState =
+  | { kind: HintKey }
+  | { kind: "toolPicked"; name: string }
+  | { kind: "wrongZone"; zone: LocalizedText };
+
+const T = {
+  id: {
+    title: "Salon Hijab Cantik",
+    subtitle: "Jawab soal dulu untuk dapat token, lalu dandani sahabatmu!",
+    studioAria: "Studio salon dan sahabat untuk didandani",
+    photoCaption: "Masya Allah, cantik sekali! 📸",
+    photoText: "Masya Allah, cantik sekali!",
+    pendingText: (zone: string) => `Sekarang ketuk ${zone} untuk memakai! (1 token)`,
+    randomBtn: "Acak Cantik (2 token)",
+    photoBtn: "Foto Cantikku",
+    againBtn: "Dandan Lagi",
+    clearBtn: "Hapus",
+    tokenUnit: "Token",
+    earnLabel: "Jawab untuk dapat Token",
+    rewardLabel: "+1 Token",
+    hints: {
+      start: "Pilih alat, pilih warna, lalu ketuk bagian tubuhnya!",
+      noTokens: "Token habis — jawab dulu untuk dapat token!",
+      applied: "Berhasil dipakai! Cantik sekali",
+      headExplain: "Bagian kepala untuk alat Hijab atau Aksesori — pilih salah satu alat itu dulu ya",
+      randomNeed: "Acak Cantik butuh 2 token — jawab dua soal dulu yuk!",
+      randomDone: "Tadaaa! Gaya acak yang cantik!",
+    } satisfies Record<HintKey, string>,
+    toolPicked: (name: string) => `Alat ${name} dipilih — sekarang pilih warnanya di bawah`,
+    wrongZone: (zone: string) => `Hampir! Untuk alat ini, ketuk ${zone} ya`,
+  },
+  en: {
+    title: "Pretty Hijab Salon",
+    subtitle: "Answer questions to get tokens, then dress up your friend!",
+    studioAria: "Salon studio and a friend to dress up",
+    photoCaption: "Masha Allah, so pretty! 📸",
+    photoText: "Masha Allah, so pretty!",
+    pendingText: (zone: string) => `Now tap ${zone} to put it on! (1 token)`,
+    randomBtn: "Pretty Random (2 tokens)",
+    photoBtn: "My Pretty Photo",
+    againBtn: "Dress Up Again",
+    clearBtn: "Clear",
+    tokenUnit: "Token",
+    earnLabel: "Answer to get a Token",
+    rewardLabel: "+1 Token",
+    hints: {
+      start: "Pick a tool, pick a color, then tap the body part!",
+      noTokens: "Out of tokens — answer a question to get a token!",
+      applied: "It's on! So pretty",
+      headExplain: "The head is for the Hijab or Accessory tool — pick one of those tools first",
+      randomNeed: "Pretty Random needs 2 tokens — answer two questions first!",
+      randomDone: "Ta-da! A pretty random style!",
+    } satisfies Record<HintKey, string>,
+    toolPicked: (name: string) => `${name} tool picked — now choose a color below`,
+    wrongZone: (zone: string) => `Almost! For this tool, tap ${zone}`,
+  },
+  ja: {
+    title: "かわいいヒジャーブサロン",
+    subtitle: "もんだいに答えてトークンをもらい、お友だちをドレスアップしよう！",
+    studioAria: "サロンのスタジオとお友だち",
+    photoCaption: "マシャアッラー、とってもかわいい！📸",
+    photoText: "マシャアッラー、とってもかわいい！",
+    pendingText: (zone: string) => `${zone}をタップしてつけよう！（1トークン）`,
+    randomBtn: "かわいいランダム（2トークン）",
+    photoBtn: "かわいい写真",
+    againBtn: "もっとドレスアップ",
+    clearBtn: "けす",
+    tokenUnit: "トークン",
+    earnLabel: "答えてトークンゲット",
+    rewardLabel: "+1 トークン",
+    hints: {
+      start: "道具をえらび、色をえらび、体をタップしてね！",
+      noTokens: "トークンがないよ — もんだいに答えてトークンをもらおう！",
+      applied: "つけたよ！とってもかわいい",
+      headExplain: "頭はヒジャブかアクセサリーの道具だよ — まずその道具をえらんでね",
+      randomNeed: "かわいいランダムは2トークンいるよ — 2問答えてね！",
+      randomDone: "じゃーん！かわいいランダムスタイル！",
+    } satisfies Record<HintKey, string>,
+    toolPicked: (name: string) => `${name}をえらんだよ — 下から色をえらんでね`,
+    wrongZone: (zone: string) => `おしい！この道具は${zone}をタップしてね`,
+  },
+} as const;
+
+interface HintDict {
+  hints: Record<HintKey, string>;
+  toolPicked: (name: string) => string;
+  wrongZone: (zone: string) => string;
+}
+
+function hintText(h: HintState, t: HintDict, locale: "id" | "en" | "ja"): string {
+  switch (h.kind) {
+    case "toolPicked": return t.toolPicked(h.name);
+    case "wrongZone": return t.wrongZone(h.zone[locale]);
+    default: return t.hints[h.kind];
+  }
+}
 
 const DEFAULT_LOOK: Look = { blush: "#FFB7D5", lip: "#FF7D9C", shadow: null, hijab: 0, hijabPattern: "plain", dress: 0, acc: "bow" };
 const SAVE_KEY = "belajarngaji:v2:salon";
@@ -110,6 +220,8 @@ function Accessory({ id }: { id: string }) {
 }
 
 export function SalonGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
   const [tokens, setTokens] = useState(0);
   const [earnOpen, setEarnOpen] = useState(false);
@@ -118,7 +230,7 @@ export function SalonGame() {
   const [pattern, setPattern] = useState<Pattern>("plain");
   const [spark, setSpark] = useState<{ x: number; y: number; k: number } | null>(null);
   const [photo, setPhoto] = useState(false);
-  const [hint, setHint] = useState("Pilih alat, pilih warna, lalu ketuk bagian tubuhnya!");
+  const [hint, setHint] = useState<HintState>({ kind: "start" });
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -146,9 +258,9 @@ export function SalonGame() {
   };
 
   const tapZone = (zone: Tool, x: number, y: number) => {
-    if (pending === null) { setTool(zone); setHint(`Alat ${TOOLS.find((t) => t.id === zone)?.name} dipilih — sekarang pilih warnanya di bawah`); return; }
-    if (zone !== tool) { setHint(`Hampir! Untuk alat ini, ketuk ${ZONE_FOR[tool]} ya`); return; }
-    if (tokens < 1) { setEarnOpen(true); setHint("Token habis — jawab dulu untuk dapat token!"); return; }
+    if (pending === null) { setTool(zone); setHint({ kind: "toolPicked", name: TOOLS.find((x) => x.id === zone)?.name[locale] ?? "" }); return; }
+    if (zone !== tool) { setHint({ kind: "wrongZone", zone: ZONE_FOR[tool] }); return; }
+    if (tokens < 1) { setEarnOpen(true); setHint({ kind: "noTokens" }); return; }
     setTokens((t) => t - 1);
     setLook((l) => {
       const n = { ...l };
@@ -162,7 +274,7 @@ export function SalonGame() {
     });
     setPending(null);
     burst(x, y);
-    setHint("Berhasil dipakai! Cantik sekali");
+    setHint({ kind: "applied" });
   };
 
   /* The head is one shared zone for two tools: it resolves to the ACTIVE
@@ -171,7 +283,7 @@ export function SalonGame() {
      (or, via tapZone, points her to the right body part). */
   const tapHead = (x: number, y: number) => {
     if (tool === "hijab" || tool === "acc") { tapZone(tool, x, y); return; }
-    if (pending === null) { setHint("Bagian kepala untuk alat Hijab atau Aksesori — pilih salah satu alat itu dulu ya"); return; }
+    if (pending === null) { setHint({ kind: "headExplain" }); return; }
     // Another tool is armed: route through tapZone with a deliberately
     // different zone so she gets the "ketuk <bagian yang benar>" hint
     // instead of applying makeup to the wrong place.
@@ -179,7 +291,7 @@ export function SalonGame() {
   };
 
   const randomize = () => {
-    if (tokens < 2) { setEarnOpen(true); setHint("Acak Cantik butuh 2 token — jawab dua soal dulu yuk!"); return; }
+    if (tokens < 2) { setEarnOpen(true); setHint({ kind: "randomNeed" }); return; }
     setTokens((t) => t - 2);
     setLook({
       blush: BLUSH[Math.floor(Math.random() * BLUSH.length)],
@@ -191,7 +303,7 @@ export function SalonGame() {
       acc: ACCS[1 + Math.floor(Math.random() * (ACCS.length - 1))].id,
     });
     burst(200, 200);
-    setHint("Tadaaa! Gaya acak yang cantik!");
+    setHint({ kind: "randomDone" });
   };
 
   const takePhoto = () => {
@@ -209,17 +321,17 @@ export function SalonGame() {
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Salon Hijab Cantik</h1>
-          <p className="text-base font-semibold text-sky-900/70">Jawab soal dulu untuk dapat token, lalu dandani sahabatmu!</p>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
+          <p className="text-base font-semibold text-sky-900/70">{t.subtitle}</p>
         </div>
       </section>
 
-      <TokenBar balance={tokens} unit="Token" earnLabel="Jawab untuk dapat Token" onEarnClick={() => setEarnOpen(true)} />
+      <TokenBar balance={tokens} unit={t.tokenUnit} earnLabel={t.earnLabel} onEarnClick={() => setEarnOpen(true)} />
 
       {/* STUDIO */}
       <div className={`card-cloud overflow-hidden p-2 ${photo ? "ring-8 ring-white" : ""}`}>
         <div className="mx-auto w-full max-w-[420px]">
-        <svg viewBox="0 0 400 540" className="block h-auto w-full select-none" role="application" aria-label="Studio salon dan sahabat untuk didandani">
+        <svg viewBox="0 0 400 540" className="block h-auto w-full select-none" role="application" aria-label={t.studioAria}>
           <defs>
             <linearGradient id="studioBg" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#FFE9F4" /><stop offset="60%" stopColor="#EFF9FF" /><stop offset="100%" stopColor="#D6F0FF" />
@@ -349,16 +461,16 @@ export function SalonGame() {
             <g pointerEvents="none">
               <rect x="7" y="7" width="386" height="526" fill="none" stroke="#FFFFFF" strokeWidth="14" />
               <rect x="7" y="440" width="386" height="93" fill="#FFFFFF" />
-              <text x="200" y="482" textAnchor="middle" fontSize="19" fontWeight="800" fill="#E7548F">Masya Allah, cantik sekali! 📸</text>
-              <text x="200" y="512" textAnchor="middle" fontSize="14" fontWeight="700" fill="#7EC8F7">— Salon Hijab Cantik —</text>
+              <text x="200" y="482" textAnchor="middle" fontSize="19" fontWeight="800" fill="#E7548F">{t.photoCaption}</text>
+              <text x="200" y="512" textAnchor="middle" fontSize="14" fontWeight="700" fill="#7EC8F7">— {t.title} —</text>
             </g>
           )}
         </svg>
         </div>
-        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">Masya Allah, cantik sekali!</p>}
+        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">{t.photoText}</p>}
       </div>
 
-      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hint}</p>
+      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hintText(hint, t, locale)}</p>
 
       {/* tools */}
       <div className="card-cloud p-4">
@@ -366,7 +478,7 @@ export function SalonGame() {
           {TOOLS.map((t) => (
             <button key={t.id} type="button" onClick={() => { setTool(t.id); setPending(null); }}
               className={`min-h-12 whitespace-nowrap rounded-full border-[3px] px-5 text-base font-extrabold shadow transition active:scale-95 ${tool === t.id ? "border-pink-400 bg-pink-100 text-pink-700" : "border-white bg-sky-100 text-sky-800"}`}>
-              {t.name}
+              {t.name[locale]}
             </button>
           ))}
         </div>
@@ -383,35 +495,35 @@ export function SalonGame() {
             <ClearBtn active={pending === "none"} onClick={() => setPending("none")} />
           </>)}
           {tool === "hijab" && (<>
-            {HIJABS.map((c, i) => (<Swatch key={c.name} color={c.main} label={c.name} active={pending === i} onClick={() => setPending(i)} />))}
+            {HIJABS.map((c, i) => (<Swatch key={c.main} color={c.main} label={c.name[locale]} active={pending === i} onClick={() => setPending(i)} />))}
             <span className="mx-1 h-8 w-0.5 rounded bg-sky-100" />
             {(["plain", "polka", "stripe"] as Pattern[]).map((pt) => (
               <button key={pt} type="button" onClick={() => setPattern(pt)}
                 className={`min-h-12 rounded-full border-[3px] px-4 text-base font-extrabold active:scale-95 ${pattern === pt ? "border-sky-400 bg-sky-100 text-sky-800" : "border-white bg-white text-sky-700 shadow"}`}>
-                {pt === "plain" ? "Polos" : pt === "polka" ? "Polkadot" : "Garis"}
+                {PATTERNS[pt][locale]}
               </button>
             ))}
           </>)}
-          {tool === "dress" && DRESSES.map((c, i) => (<Swatch key={c.name} color={c.main} label={c.name} active={pending === i} onClick={() => setPending(i)} />))}
+          {tool === "dress" && DRESSES.map((c, i) => (<Swatch key={c.main} color={c.main} label={c.name[locale]} active={pending === i} onClick={() => setPending(i)} />))}
           {tool === "acc" && ACCS.map((a) => (
             <button key={a.id} type="button" onClick={() => setPending(a.id)}
               className={`min-h-12 rounded-full border-[3px] px-4 text-base font-extrabold active:scale-95 ${pending === a.id ? "border-pink-400 bg-pink-100 text-pink-700" : "border-white bg-sky-50 text-sky-800 shadow"}`}>
-              {a.name}
+              {a.name[locale]}
             </button>
           ))}
         </div>
         {pending !== null && (
-          <p className="mt-3 text-base font-extrabold text-pink-500">Sekarang ketuk {ZONE_FOR[tool]} untuk memakai! (1 token)</p>
+          <p className="mt-3 text-base font-extrabold text-pink-500">{t.pendingText(ZONE_FOR[tool][locale])}</p>
         )}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <button type="button" onClick={randomize} className="btn-candy btn-candy-white flex-1">Acak Cantik (2 token)</button>
-        <button type="button" onClick={takePhoto} className="btn-candy flex-1">Foto Cantikku</button>
+        <button type="button" onClick={randomize} className="btn-candy btn-candy-white flex-1">{t.randomBtn}</button>
+        <button type="button" onClick={takePhoto} className="btn-candy flex-1">{t.photoBtn}</button>
       </div>
-      {photo && <button type="button" onClick={() => setPhoto(false)} className="btn-candy btn-candy-white">Dandan Lagi</button>}
+      {photo && <button type="button" onClick={() => setPhoto(false)} className="btn-candy btn-candy-white">{t.againBtn}</button>}
 
-      <EarnSheet open={earnOpen} rewardLabel="+1 Token" onEarn={() => setTokens((t) => t + 1)} onClose={() => setEarnOpen(false)} />
+      <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setTokens((v) => v + 1)} onClose={() => setEarnOpen(false)} />
     </div>
   );
 }
@@ -426,10 +538,11 @@ function Swatch({ color, label, active, onClick }: { color: string; label?: stri
   );
 }
 function ClearBtn({ active, onClick }: { active: boolean; onClick: () => void }) {
+  const { locale } = useLocale();
   return (
     <button type="button" onClick={onClick}
       className={`min-h-12 rounded-full border-[3px] px-4 text-base font-extrabold active:scale-95 ${active ? "border-sky-500 bg-sky-100 text-sky-800" : "border-white bg-white text-sky-700 shadow"}`}>
-      Hapus
+      {T[locale].clearBtn}
     </button>
   );
 }

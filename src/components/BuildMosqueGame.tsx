@@ -6,6 +6,8 @@ import { EarnSheet, TokenBar } from "@/components/EarnSheet";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
+import { useLocale } from "@/components/LocaleProvider";
+import type { LocalizedText } from "@/data/prophets";
 
 /* Bangun Masjid Blok v2 — isometric 3D-style builder.
    SVG cubes with 3 shaded faces, stackable on an 8x6 baseplate.
@@ -49,13 +51,121 @@ function stackTop(stack: Piece[]): number {
 }
 const COST: Record<PieceType, number> = { cube: 1, door: 2, window: 2, dome: 3, minaret: 3, crescent: 2 };
 const COLORS = ["#7EC8F7", "#FFB7D5", "#7ED8B2", "#B79CFF", "#FFD66E", "#FFFFFF"];
-const SPECIALS: { type: PieceType; name: string; color: string }[] = [
-  { type: "dome", name: "Kubah", color: "#3FBFB2" },
-  { type: "minaret", name: "Menara", color: "#FFFFFF" },
-  { type: "door", name: "Pintu", color: "#FFF6E8" },
-  { type: "window", name: "Jendela", color: "#EAF7FF" },
-  { type: "crescent", name: "Bulan Sabit", color: "#FFD66E" },
+const SPECIALS: { type: PieceType; name: LocalizedText; color: string }[] = [
+  { type: "dome", name: { id: "Kubah", en: "Dome", ja: "ドーム" }, color: "#3FBFB2" },
+  { type: "minaret", name: { id: "Menara", en: "Minaret", ja: "ミナレット" }, color: "#FFFFFF" },
+  { type: "door", name: { id: "Pintu", en: "Door", ja: "ドア" }, color: "#FFF6E8" },
+  { type: "window", name: { id: "Jendela", en: "Window", ja: "窓" }, color: "#EAF7FF" },
+  { type: "crescent", name: { id: "Bulan Sabit", en: "Crescent Moon", ja: "三日月" }, color: "#FFD66E" },
 ];
+
+type HintKey = "start" | "erased" | "tooTall" | "crescentFirst" | "celebrate" | "cleared";
+type HintState = { kind: HintKey } | { kind: "notEnough"; cost: number };
+
+const T = {
+  id: {
+    title: "Bangun Masjid Blok",
+    subtitle: "Jawab soal dulu, dapat +5 blok, lalu susun masjid 3D-mu!",
+    challengeLine: "Tantangan: bangun 1 kubah, 2 menara, dan 1 pintu!",
+    pillDome: "Kubah",
+    pillMinaret: (n: number) => `Menara ${n}/2`,
+    pillDoor: "Pintu",
+    doneChip: "Masjid Selesai!",
+    boardAria: "Papan isometrik untuk membangun masjid",
+    tileTitle: (x: number, y: number) => `Ubin ${x},${y}`,
+    colorTitle: "Blok Warna",
+    costOne: "(1 blok)",
+    specialsTitle: "Potongan Istimewa",
+    costLabel: (n: number) => `${n} blok`,
+    eraserName: "Penghapus",
+    freeLabel: "gratis",
+    celebrateBtn: "Rayakan Masjidku",
+    clearBtn: "Bersihkan Papan",
+    tokenUnit: "Blok",
+    earnLabel: "Jawab untuk dapat +5 Blok",
+    rewardLabel: "+5 Blok",
+    hints: {
+      start: "Jawab soal untuk dapat +5 blok, lalu ketuk ubin untuk membangun!",
+      erased: "Potongan teratas dihapus",
+      tooTall: "Sudah tinggi sekali! Coba ubin lain ya",
+      crescentFirst: "Bulan sabit ditaruh di atas bangunan — bangun dulu di bawahnya ya",
+      celebrate: "Masya Allah! Masjidmu selesai — ada kubah, dua menara, dan pintu!",
+      cleared: "Papan dibersihkan — ayo bangun lagi!",
+    } satisfies Record<HintKey, string>,
+    notEnough: (cost: number) => `Blok kurang! Potongan ini butuh ${cost} blok — jawab soal dulu yuk`,
+  },
+  en: {
+    title: "Build a Block Mosque",
+    subtitle: "Answer questions, get +5 blocks, then build your 3D mosque!",
+    challengeLine: "Challenge: build 1 dome, 2 minarets, and 1 door!",
+    pillDome: "Dome",
+    pillMinaret: (n: number) => `Minarets ${n}/2`,
+    pillDoor: "Door",
+    doneChip: "Mosque Finished!",
+    boardAria: "Isometric board for building a mosque",
+    tileTitle: (x: number, y: number) => `Tile ${x},${y}`,
+    colorTitle: "Color Blocks",
+    costOne: "(1 block)",
+    specialsTitle: "Special Pieces",
+    costLabel: (n: number) => `${n} blocks`,
+    eraserName: "Eraser",
+    freeLabel: "free",
+    celebrateBtn: "Celebrate My Mosque",
+    clearBtn: "Clear the Board",
+    tokenUnit: "Blocks",
+    earnLabel: "Answer to get +5 Blocks",
+    rewardLabel: "+5 Blocks",
+    hints: {
+      start: "Answer a question to get +5 blocks, then tap a tile to build!",
+      erased: "Top piece removed",
+      tooTall: "That's very tall already! Try another tile",
+      crescentFirst: "The crescent goes on top of a building — build something under it first",
+      celebrate: "Masha Allah! Your mosque is finished — it has a dome, two minarets, and a door!",
+      cleared: "Board cleared — let's build again!",
+    } satisfies Record<HintKey, string>,
+    notEnough: (cost: number) => `Not enough blocks! This piece needs ${cost} blocks — answer a question first`,
+  },
+  ja: {
+    title: "ブロックモスク作り",
+    subtitle: "もんだいに答えて+5ブロックもらい、3Dモスクを建てよう！",
+    challengeLine: "チャレンジ：ドーム1つ、ミナレット2つ、ドア1つを建てよう！",
+    pillDome: "ドーム",
+    pillMinaret: (n: number) => `ミナレット ${n}/2`,
+    pillDoor: "ドア",
+    doneChip: "モスク完成！",
+    boardAria: "モスクを建てるボード",
+    tileTitle: (x: number, y: number) => `タイル ${x},${y}`,
+    colorTitle: "カラーブロック",
+    costOne: "(1ブロック)",
+    specialsTitle: "特別なピース",
+    costLabel: (n: number) => `${n}ブロック`,
+    eraserName: "消しゴム",
+    freeLabel: "無料",
+    celebrateBtn: "モスクをお祝い",
+    clearBtn: "ボードをきれいに",
+    tokenUnit: "ブロック",
+    earnLabel: "答えて+5ブロック",
+    rewardLabel: "+5 ブロック",
+    hints: {
+      start: "もんだいに答えて+5ブロックもらい、タイルをタップして建てよう！",
+      erased: "一番上のピースを消したよ",
+      tooTall: "もうすごく高いよ！ほかのタイルにしてね",
+      crescentFirst: "三日月は建物の上に置くよ — まず下を建ててね",
+      celebrate: "マシャアッラー！モスクが完成 — ドームと2つのミナレットとドアがあるよ！",
+      cleared: "ボードをきれいにしたよ — また建てよう！",
+    } satisfies Record<HintKey, string>,
+    notEnough: (cost: number) => `ブロックが足りない！このピースは${cost}ブロックいるよ — まずもんだいに答えてね`,
+  },
+} as const;
+
+interface HintDict {
+  hints: Record<HintKey, string>;
+  notEnough: (cost: number) => string;
+}
+
+function hintText(h: HintState, t: HintDict): string {
+  return h.kind === "notEnough" ? t.notEnough(h.cost) : t.hints[h.kind];
+}
 
 const SAVE_KEY = "belajarngaji:v2:mosque";
 
@@ -126,12 +236,14 @@ function PieceArt({ piece, cx, bottomY }: { piece: Piece; cx: number; bottomY: n
 }
 
 export function BuildMosqueGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [stacks, setStacks] = useState<Record<string, Piece[]>>({});
   const [blocks, setBlocks] = useState(0);
   const [earnOpen, setEarnOpen] = useState(false);
   const [sel, setSel] = useState<{ type: PieceType; color: string }>({ type: "cube", color: COLORS[0] });
   const [eraser, setEraser] = useState(false);
-  const [hint, setHint] = useState("Jawab soal untuk dapat +5 blok, lalu ketuk ubin untuk membangun!");
+  const [hint, setHint] = useState<HintState>({ kind: "start" });
   const [celebrated, setCelebrated] = useState(false);
   const loaded = useRef(false);
 
@@ -162,7 +274,7 @@ export function BuildMosqueGame() {
     if (challengeDone && !celebrated) {
       setCelebrated(true);
       confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#3FBFB2", "#ffffff"] });
-      setHint("Masya Allah! Masjidmu selesai — ada kubah, dua menara, dan pintu!");
+      setHint({ kind: "celebrate" });
     }
     if (!challengeDone) setCelebrated(false);
   }, [challengeDone, celebrated]);
@@ -173,14 +285,14 @@ export function BuildMosqueGame() {
     if (eraser) {
       if (stack.length === 0) return;
       setStacks((s) => ({ ...s, [k]: stack.slice(0, -1) }));
-      setHint("Potongan teratas dihapus");
+      setHint({ kind: "erased" });
       return;
     }
     const nextStack = [...stack, { type: sel.type, color: sel.color }];
-    if (stack.length >= 6 || stackTop(nextStack) > MAX_TOP) { setHint("Sudah tinggi sekali! Coba ubin lain ya"); return; }
-    if (sel.type === "crescent" && stack.length === 0) { setHint("Bulan sabit ditaruh di atas bangunan — bangun dulu di bawahnya ya"); return; }
+    if (stack.length >= 6 || stackTop(nextStack) > MAX_TOP) { setHint({ kind: "tooTall" }); return; }
+    if (sel.type === "crescent" && stack.length === 0) { setHint({ kind: "crescentFirst" }); return; }
     const cost = COST[sel.type];
-    if (blocks < cost) { setEarnOpen(true); setHint(`Blok kurang! Potongan ini butuh ${cost} blok — jawab soal dulu yuk`); return; }
+    if (blocks < cost) { setEarnOpen(true); setHint({ kind: "notEnough", cost }); return; }
     setBlocks((b) => b - cost);
     setStacks((s) => ({ ...s, [k]: [...stack, { type: sel.type, color: sel.color }] }));
   };
@@ -198,27 +310,27 @@ export function BuildMosqueGame() {
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Bangun Masjid Blok</h1>
-          <p className="text-base font-semibold text-sky-900/70">Jawab soal dulu, dapat +5 blok, lalu susun masjid 3D-mu!</p>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
+          <p className="text-base font-semibold text-sky-900/70">{t.subtitle}</p>
         </div>
       </section>
 
-      <TokenBar balance={blocks} unit="Blok" earnLabel="Jawab untuk dapat +5 Blok" onEarnClick={() => setEarnOpen(true)} />
+      <TokenBar balance={blocks} unit={t.tokenUnit} earnLabel={t.earnLabel} onEarnClick={() => setEarnOpen(true)} />
 
       {/* challenge — the goal, stated in one sentence before playing */}
       <p className="text-center text-lg font-extrabold text-sky-800">
-        Tantangan: bangun 1 kubah, 2 menara, dan 1 pintu!
+        {t.challengeLine}
       </p>
       <div className="flex flex-wrap gap-2">
-        <ChallengePill done={counts.dome >= 1} label="Kubah" />
-        <ChallengePill done={counts.minaret >= 2} label={`Menara ${Math.min(2, counts.minaret)}/2`} />
-        <ChallengePill done={counts.door >= 1} label="Pintu" />
-        {challengeDone && <span className="chip-token">Masjid Selesai!</span>}
+        <ChallengePill done={counts.dome >= 1} label={t.pillDome} />
+        <ChallengePill done={counts.minaret >= 2} label={t.pillMinaret(Math.min(2, counts.minaret))} />
+        <ChallengePill done={counts.door >= 1} label={t.pillDoor} />
+        {challengeDone && <span className="chip-token">{t.doneChip}</span>}
       </div>
 
       {/* ISO SCENE */}
       <div className="card-cloud overflow-hidden p-2">
-        <svg viewBox="0 0 640 520" className="block h-auto w-full select-none" role="application" aria-label="Papan isometrik untuk membangun masjid">
+        <svg viewBox="0 0 640 520" className="block h-auto w-full select-none" role="application" aria-label={t.boardAria}>
           <defs>
             <linearGradient id="isoSky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#8ED6FF" /><stop offset="70%" stopColor="#EAF7FF" /><stop offset="100%" stopColor="#FFF3F8" />
@@ -267,18 +379,18 @@ export function BuildMosqueGame() {
             return (
               <polygon key={`c${x}-${y}`} points={`${px},${cy - TH / 2} ${px + TW / 2},${cy} ${px},${cy + TH / 2} ${px - TW / 2},${cy}`}
                 fill="transparent" style={{ cursor: "pointer" }} onClick={() => tapTile(x, y)}>
-                <title>{`Ubin ${x + 1},${y + 1}`}</title>
+                <title>{t.tileTitle(x + 1, y + 1)}</title>
               </polygon>
             );
           })}
         </svg>
       </div>
 
-      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hint}</p>
+      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hintText(hint, t)}</p>
 
       {/* palette */}
       <div className="card-cloud p-4">
-        <p className="text-base font-extrabold text-sky-800">Blok Warna <span className="font-bold text-pink-500">(1 blok)</span></p>
+        <p className="text-base font-extrabold text-sky-800">{t.colorTitle} <span className="font-bold text-pink-500">{t.costOne}</span></p>
         <div className="tray-scroll no-scrollbar">
           {COLORS.map((c) => (
             <button key={c} type="button" onClick={() => { setSel({ type: "cube", color: c }); setEraser(false); }}
@@ -287,14 +399,14 @@ export function BuildMosqueGame() {
             </button>
           ))}
         </div>
-        <p className="mt-1 text-base font-extrabold text-sky-800">Potongan Istimewa</p>
+        <p className="mt-1 text-base font-extrabold text-sky-800">{t.specialsTitle}</p>
         <div className="tray-scroll no-scrollbar">
           {SPECIALS.map((sp) => (
             <button key={sp.type} type="button" onClick={() => { setSel({ type: sp.type, color: sp.color }); setEraser(false); }}
               className={`flex w-24 flex-col items-center rounded-3xl border-[3px] bg-sky-50 p-1.5 shadow-sm transition active:scale-95 ${!eraser && sel.type === sp.type ? "border-pink-400 ring-4 ring-pink-200" : "border-white"}`}>
               <svg viewBox="-34 -78 68 96" className="h-14 w-14" aria-hidden="true"><PieceArt piece={{ type: sp.type, color: sp.color }} cx={0} bottomY={14} /></svg>
-              <span className="text-[13px] font-extrabold leading-tight text-sky-900">{sp.name}</span>
-              <span className="text-[12px] font-bold text-pink-500">{COST[sp.type]} blok</span>
+              <span className="text-[13px] font-extrabold leading-tight text-sky-900">{sp.name[locale]}</span>
+              <span className="text-[12px] font-bold text-pink-500">{t.costLabel(COST[sp.type])}</span>
             </button>
           ))}
           <button type="button" onClick={() => setEraser(true)}
@@ -303,8 +415,8 @@ export function BuildMosqueGame() {
               <path d="M-12,10 L4,-8 a5,5 0 0,1 7,0 l3,3 a5,5 0 0,1 0,7 L2,10 Z" fill="#FFB7D5" stroke="#E7548F" strokeWidth="2.4" />
               <line x1="-14" y1="14" x2="16" y2="14" stroke="#E7548F" strokeWidth="3" strokeLinecap="round" />
             </svg>
-            <span className="text-[13px] font-extrabold text-sky-900">Penghapus</span>
-            <span className="text-[12px] font-bold text-sky-500">gratis</span>
+            <span className="text-[13px] font-extrabold text-sky-900">{t.eraserName}</span>
+            <span className="text-[12px] font-bold text-sky-500">{t.freeLabel}</span>
           </button>
         </div>
       </div>
@@ -312,15 +424,15 @@ export function BuildMosqueGame() {
       <div className="flex flex-col gap-3 sm:flex-row">
         <button type="button" className="btn-candy flex-1"
           onClick={() => confetti({ particleCount: 160, spread: 110, origin: { y: 0.45 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#3FBFB2"] })}>
-          Rayakan Masjidku
+          {t.celebrateBtn}
         </button>
         <button type="button" className="btn-candy btn-candy-white flex-1"
-          onClick={() => { setStacks({}); setHint("Papan dibersihkan — ayo bangun lagi!"); }}>
-          Bersihkan Papan
+          onClick={() => { setStacks({}); setHint({ kind: "cleared" }); }}>
+          {t.clearBtn}
         </button>
       </div>
 
-      <EarnSheet open={earnOpen} rewardLabel="+5 Blok" onEarn={() => setBlocks((b) => b + 5)} onClose={() => setEarnOpen(false)} />
+      <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setBlocks((b) => b + 5)} onClose={() => setEarnOpen(false)} />
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { EarnSheet, TokenBar } from "@/components/EarnSheet";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
+import { useLocale } from "@/components/LocaleProvider";
+import type { LocalizedText } from "@/data/prophets";
 
 /* Dekorasi Kamar Ngaji v2 — perspective room, hand-drawn SVG furniture,
    pointer-drag decorating. Answer-first: 1 token per new item / wallpaper. */
@@ -13,28 +15,120 @@ import { SurahGate } from "@/components/SurahGate";
 type Kind = "sajjadah" | "rehal" | "lamp" | "shelf" | "frame" | "plant" | "teddy" | "cushion" | "table" | "lights";
 
 interface Placed { uid: number; kind: Kind; x: number; y: number }
-interface WallDef { name: string; a: string; b: string }
+interface WallDef { name: LocalizedText; a: string; b: string }
 
 const WALLS: WallDef[] = [
-  { name: "Langit", a: "#D6F0FF", b: "#AEE3FF" },
-  { name: "Permen", a: "#FFE3F0", b: "#FFC7DE" },
-  { name: "Mint", a: "#DFF9EC", b: "#B7EDD2" },
-  { name: "Lilac", a: "#EFE7FF", b: "#D9C8FF" },
-  { name: "Krim", a: "#FFF6DC", b: "#FFE9A8" },
+  { name: { id: "Langit", en: "Sky", ja: "そら" }, a: "#D6F0FF", b: "#AEE3FF" },
+  { name: { id: "Permen", en: "Candy", ja: "キャンディ" }, a: "#FFE3F0", b: "#FFC7DE" },
+  { name: { id: "Mint", en: "Mint", ja: "ミント" }, a: "#DFF9EC", b: "#B7EDD2" },
+  { name: { id: "Lilac", en: "Lilac", ja: "ライラック" }, a: "#EFE7FF", b: "#D9C8FF" },
+  { name: { id: "Krim", en: "Cream", ja: "クリーム" }, a: "#FFF6DC", b: "#FFE9A8" },
 ];
 
-const ITEMS: { kind: Kind; name: string; s: number }[] = [
-  { kind: "sajjadah", name: "Sajjadah", s: 1.25 },
-  { kind: "rehal", name: "Rehal & Qur'an", s: 1 },
-  { kind: "lamp", name: "Lampu Bulan", s: 1 },
-  { kind: "shelf", name: "Rak Buku", s: 1 },
-  { kind: "frame", name: "Kaligrafi", s: 1 },
-  { kind: "plant", name: "Tanaman", s: 1 },
-  { kind: "teddy", name: "Boneka Beruang", s: 1 },
-  { kind: "cushion", name: "Bantal Awan", s: 1 },
-  { kind: "table", name: "Meja Bunga", s: 1 },
-  { kind: "lights", name: "Lampu Bintang", s: 1.15 },
+const ITEMS: { kind: Kind; name: LocalizedText; s: number }[] = [
+  { kind: "sajjadah", name: { id: "Sajjadah", en: "Prayer Mat", ja: "お祈りマット" }, s: 1.25 },
+  { kind: "rehal", name: { id: "Rehal & Qur'an", en: "Rehal & Qur'an", ja: "レハール＆クルアーン" }, s: 1 },
+  { kind: "lamp", name: { id: "Lampu Bulan", en: "Moon Lamp", ja: "月のランプ" }, s: 1 },
+  { kind: "shelf", name: { id: "Rak Buku", en: "Bookshelf", ja: "本棚" }, s: 1 },
+  { kind: "frame", name: { id: "Kaligrafi", en: "Calligraphy", ja: "カリグラフィー" }, s: 1 },
+  { kind: "plant", name: { id: "Tanaman", en: "Plant", ja: "植物" }, s: 1 },
+  { kind: "teddy", name: { id: "Boneka Beruang", en: "Teddy Bear", ja: "くまのぬいぐるみ" }, s: 1 },
+  { kind: "cushion", name: { id: "Bantal Awan", en: "Cloud Pillow", ja: "雲のクッション" }, s: 1 },
+  { kind: "table", name: { id: "Meja Bunga", en: "Flower Table", ja: "お花テーブル" }, s: 1 },
+  { kind: "lights", name: { id: "Lampu Bintang", en: "Star Lights", ja: "星のライト" }, s: 1.15 },
 ];
+
+type HintKey = "needToken" | "armed" | "placed" | "deleted" | "selected" | "wallNeedToken";
+
+const T = {
+  id: {
+    title: "Dekorasi Kamar Ngaji",
+    subtitle: "Jawab soal dulu, dapat token, lalu hias kamarmu sesukamu!",
+    roomAria: "Kamar untuk didekorasi",
+    trash: "Buang",
+    armedBanner: (name: string) => `Ketuk tempat untuk menaruh ${name}`,
+    selectedLabel: (name: string) => `${name} dipilih`,
+    doneBtn: "Selesai",
+    wallTitle: "Warna Dinding",
+    tokenOne: "(1 token)",
+    itemsTitle: "Pilih Barang",
+    tokenPerItem: "(1 token per barang)",
+    trayHint: "Seret barang untuk memindah - seret ke awan sampah untuk membuang",
+    finishBtn: "Selesai — Lihat Kamar Cantikku",
+    doneTitle: "Masya Allah, kamarnya cantik sekali!",
+    doneText: "Kamar ini tersimpan otomatis. Besok bisa dihias lagi!",
+    againBtn: "Hias Lagi",
+    tokenUnit: "Token",
+    earnLabel: "Jawab untuk dapat Token",
+    rewardLabel: "+1 Token",
+    hints: {
+      needToken: "Jawab dulu untuk dapat token ya!",
+      armed: "Sekarang ketuk tempat di kamar untuk menaruhnya",
+      placed: "Cantik! Seret barangnya kalau mau dipindah",
+      deleted: "Sudah dibuang",
+      selected: "Barang dipilih. Ketuk Buang untuk membuangnya, atau seret untuk memindah.",
+      wallNeedToken: "Ganti warna dinding butuh 1 token — jawab dulu yuk!",
+    } satisfies Record<HintKey, string>,
+  },
+  en: {
+    title: "Decorate My Prayer Room",
+    subtitle: "Answer questions, get tokens, then decorate your room however you like!",
+    roomAria: "Room to decorate",
+    trash: "Trash",
+    armedBanner: (name: string) => `Tap a spot to place the ${name}`,
+    selectedLabel: (name: string) => `${name} selected`,
+    doneBtn: "Done",
+    wallTitle: "Wall Color",
+    tokenOne: "(1 token)",
+    itemsTitle: "Pick an Item",
+    tokenPerItem: "(1 token per item)",
+    trayHint: "Drag an item to move it - drag it to the trash cloud to throw it away",
+    finishBtn: "Done — See My Pretty Room",
+    doneTitle: "Masha Allah, your room is so pretty!",
+    doneText: "This room is saved automatically. You can decorate again tomorrow!",
+    againBtn: "Decorate Again",
+    tokenUnit: "Token",
+    earnLabel: "Answer to get a Token",
+    rewardLabel: "+1 Token",
+    hints: {
+      needToken: "Answer a question first to get a token!",
+      armed: "Now tap a spot in the room to place it",
+      placed: "Pretty! Drag the item if you want to move it",
+      deleted: "Thrown away",
+      selected: "Item selected. Tap Trash to throw it away, or drag to move it.",
+      wallNeedToken: "Changing the wall color needs 1 token — answer a question first!",
+    } satisfies Record<HintKey, string>,
+  },
+  ja: {
+    title: "お祈りの部屋かざり",
+    subtitle: "もんだいに答えてトークンをもらい、好きなように部屋をかざろう！",
+    roomAria: "かざる部屋",
+    trash: "捨てる",
+    armedBanner: (name: string) => `${name}を置くところをタップしてね`,
+    selectedLabel: (name: string) => `${name}をえらんだよ`,
+    doneBtn: "できた",
+    wallTitle: "壁の色",
+    tokenOne: "(1トークン)",
+    itemsTitle: "アイテムをえらぶ",
+    tokenPerItem: "(1トークンで1つ)",
+    trayHint: "ドラッグで移動、いらないものはゴミ箱の雲へドラッグ",
+    finishBtn: "できた — かわいい部屋を見て",
+    doneTitle: "マシャアッラー、とってもかわいい部屋！",
+    doneText: "この部屋は自動で保存されるよ。明日もかざれるよ！",
+    againBtn: "もっとかざる",
+    tokenUnit: "トークン",
+    earnLabel: "答えてトークンゲット",
+    rewardLabel: "+1 トークン",
+    hints: {
+      needToken: "まずもんだいに答えてトークンをもらおう！",
+      armed: "部屋の置きたいところをタップしてね",
+      placed: "かわいい！動かしたいときはドラッグしてね",
+      deleted: "捨てたよ",
+      selected: "アイテムをえらんだよ。「捨てる」をタップで捨てて、ドラッグで動かせるよ。",
+      wallNeedToken: "壁の色を変えるには1トークンいるよ — まず答えてね！",
+    } satisfies Record<HintKey, string>,
+  },
+} as const;
 
 const STARTER: Placed[] = [
   { uid: 1, kind: "teddy", x: 400, y: 500 },
@@ -204,6 +298,8 @@ function ItemArt({ kind }: { kind: Kind }) {
 }
 
 export function DecorateGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [items, setItems] = useState<Placed[]>(STARTER);
   const [wall, setWall] = useState(0);
   const [tokens, setTokens] = useState(0);
@@ -213,7 +309,7 @@ export function DecorateGame() {
   const [selectedUid, setSelectedUid] = useState<number | null>(null);
   const [poof, setPoof] = useState<{ x: number; y: number; k: number } | null>(null);
   const [done, setDone] = useState(false);
-  const [hint, setHint] = useState("");
+  const [hint, setHint] = useState<HintKey | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<{ uid: number; dx: number; dy: number; downX: number; downY: number; moved: boolean } | null>(null);
   /* Guards so ONE tray tap can never produce TWO items: a room tap only
@@ -249,11 +345,11 @@ export function DecorateGame() {
   const tapTray = (kind: Kind) => {
     // Selecting ONLY arms the item — nothing is placed and no token is
     // spent until she taps the room (see onRoomDown).
-    if (tokens < 1) { setEarnOpen(true); setHint("Jawab dulu untuk dapat token ya!"); return; }
+    if (tokens < 1) { setEarnOpen(true); setHint("needToken"); return; }
     armedAt.current = Date.now();
     setArmed(kind);
     setSelectedUid(null);
-    setHint("Sekarang ketuk tempat di kamar untuk menaruhnya");
+    setHint("armed");
   };
 
   const onRoomDown = (e: React.PointerEvent) => {
@@ -268,7 +364,7 @@ export function DecorateGame() {
     setItems((it) => [...it, { uid: ++uidSeq, kind, x: pt.x, y: pt.y }]);
     setTokens((t) => t - 1);
     setArmed(null);
-    setHint("Cantik! Seret barangnya kalau mau dipindah");
+    setHint("placed");
   };
 
   const onItemDown = (e: React.PointerEvent, it: Placed) => {
@@ -298,7 +394,7 @@ export function DecorateGame() {
       setPoof({ x: at?.x ?? it.x, y: (at?.y ?? it.y) - 40, k: Date.now() });
       window.setTimeout(() => setPoof(null), 550);
     }
-    setHint("Sudah dibuang");
+    setHint("deleted");
   };
 
   const onUp = () => {
@@ -312,7 +408,7 @@ export function DecorateGame() {
       } else if (it && !d.moved) {
         // A simple tap on an item selects it (shows the Buang button).
         setSelectedUid(d.uid);
-        setHint("Barang dipilih. Ketuk Buang untuk membuangnya, atau seret untuk memindah.");
+        setHint("selected");
       }
     }
     dragRef.current = null;
@@ -321,7 +417,7 @@ export function DecorateGame() {
 
   const applyWall = (i: number) => {
     if (i === wall) return;
-    if (tokens < 1) { setEarnOpen(true); setHint("Ganti warna dinding butuh 1 token — jawab dulu yuk!"); return; }
+    if (tokens < 1) { setEarnOpen(true); setHint("wallNeedToken"); return; }
     setWall(i); setTokens((t) => t - 1);
   };
 
@@ -339,12 +435,12 @@ export function DecorateGame() {
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Dekorasi Kamar Ngaji</h1>
-          <p className="text-base font-semibold text-sky-900/70">Jawab soal dulu, dapat token, lalu hias kamarmu sesukamu!</p>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
+          <p className="text-base font-semibold text-sky-900/70">{t.subtitle}</p>
         </div>
       </section>
 
-      <TokenBar balance={tokens} unit="Token" earnLabel="Jawab untuk dapat Token" onEarnClick={() => setEarnOpen(true)} />
+      <TokenBar balance={tokens} unit={t.tokenUnit} earnLabel={t.earnLabel} onEarnClick={() => setEarnOpen(true)} />
 
       <div className="card-cloud overflow-hidden p-2">
         <svg
@@ -352,7 +448,7 @@ export function DecorateGame() {
           viewBox="0 0 800 560"
           className="block h-auto w-full touch-none select-none"
           role="application"
-          aria-label="Kamar untuk didekorasi"
+          aria-label={t.roomAria}
           onPointerDown={onRoomDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -421,7 +517,7 @@ export function DecorateGame() {
             <rect x={TRASH.x1 - 716} y={TRASH.y1 - 478} width={TRASH.x2 - TRASH.x1} height={TRASH.y2 - TRASH.y1} fill={dragUid !== null ? "#FF8FBF" : "transparent"} opacity="0.10" rx="18" />
             <circle r="40" fill="#FFE3F0" stroke="#FF8FBF" strokeWidth="3" strokeDasharray="7 6" />
             <path d="M-15,-14 h30 M-10,-14 v18 a6,6 0 0,0 6,6 h8 a6,6 0 0,0 6,-6 v-18 M-5,-21 h10 v5 h-10 Z M-5,-6 v12 M5,-6 v12" fill="none" stroke="#E7548F" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-            <text y="62" textAnchor="middle" fontSize="19" fontWeight="800" fill="#E7548F">🗑 Buang</text>
+            <text y="62" textAnchor="middle" fontSize="19" fontWeight="800" fill="#E7548F">🗑 {t.trash}</text>
           </g>
           {poof && (
             <g key={poof.k} transform={`translate(${poof.x} ${poof.y})`} className="pop-place" pointerEvents="none">
@@ -433,7 +529,7 @@ export function DecorateGame() {
           )}
           {armed && (
             <text x="400" y="36" textAnchor="middle" fontSize="21" fontWeight="800" fill="#2F7FC4">
-              Ketuk tempat untuk menaruh {ITEMS.find((d) => d.kind === armed)?.name}
+              {t.armedBanner(ITEMS.find((d) => d.kind === armed)?.name[locale] ?? "")}
             </text>
           )}
         </svg>
@@ -442,58 +538,58 @@ export function DecorateGame() {
       {selectedUid !== null && (
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="text-base font-extrabold text-sky-800">
-            {ITEMS.find((d) => d.kind === items.find((i) => i.uid === selectedUid)?.kind)?.name} dipilih
+            {t.selectedLabel(ITEMS.find((d) => d.kind === items.find((i) => i.uid === selectedUid)?.kind)?.name[locale] ?? "")}
           </span>
           <button type="button" className="btn-candy min-h-12 px-6" style={{ background: "#FF8FBF" }}
             onClick={() => deleteItem(selectedUid)}>
-            🗑 Buang
+            🗑 {t.trash}
           </button>
           <button type="button" className="btn-candy btn-candy-white min-h-12 px-5" onClick={() => setSelectedUid(null)}>
-            Selesai
+            {t.doneBtn}
           </button>
         </div>
       )}
 
-      {hint && <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hint}</p>}
+      {hint && <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{t.hints[hint]}</p>}
 
       <div className="card-cloud p-4">
-        <p className="text-base font-extrabold text-sky-800">Warna Dinding <span className="font-bold text-pink-500">(1 token)</span></p>
+        <p className="text-base font-extrabold text-sky-800">{t.wallTitle} <span className="font-bold text-pink-500">{t.tokenOne}</span></p>
         <div className="mt-2 flex flex-wrap gap-2">
           {WALLS.map((wd, i) => (
-            <button key={wd.name} type="button" onClick={() => applyWall(i)}
+            <button key={wd.name.id} type="button" onClick={() => applyWall(i)}
               className={`min-h-12 flex-1 rounded-full border-[3px] px-3 text-base font-extrabold text-sky-950 shadow transition active:scale-95 ${i === wall ? "border-sky-400 ring-4 ring-sky-200" : "border-white"}`}
               style={{ background: `linear-gradient(135deg, ${wd.a}, ${wd.b})` }}>
-              {wd.name}
+              {wd.name[locale]}
             </button>
           ))}
         </div>
       </div>
 
       <div className="card-cloud p-4">
-        <p className="text-base font-extrabold text-sky-800">Pilih Barang <span className="font-bold text-pink-500">(1 token per barang)</span></p>
+        <p className="text-base font-extrabold text-sky-800">{t.itemsTitle} <span className="font-bold text-pink-500">{t.tokenPerItem}</span></p>
         <div className="tray-scroll no-scrollbar">
           {ITEMS.map((d) => (
             <button key={d.kind} type="button" onClick={() => tapTray(d.kind)}
               className={`flex w-24 flex-col items-center gap-1 rounded-3xl border-[3px] bg-sky-50 p-2 pt-1 shadow-sm transition active:scale-95 ${armed === d.kind ? "border-pink-400 ring-4 ring-pink-200" : "border-white"}`}>
               <svg viewBox="-95 -150 190 160" className="h-16 w-20" aria-hidden="true"><g transform="scale(0.82)"><ItemArt kind={d.kind} /></g></svg>
-              <span className="text-center text-[13px] font-extrabold leading-tight text-sky-900">{d.name}</span>
+              <span className="text-center text-[13px] font-extrabold leading-tight text-sky-900">{d.name[locale]}</span>
             </button>
           ))}
         </div>
-        <p className="text-sm font-semibold text-sky-900/60">Seret barang untuk memindah - seret ke awan sampah untuk membuang</p>
+        <p className="text-sm font-semibold text-sky-900/60">{t.trayHint}</p>
       </div>
 
-      <button type="button" onClick={finish} className="btn-candy w-full">Selesai — Lihat Kamar Cantikku</button>
+      <button type="button" onClick={finish} className="btn-candy w-full">{t.finishBtn}</button>
 
       {done && (
         <div className="card-cloud p-5 text-center">
-          <p className="text-2xl font-extrabold text-sky-700">Masya Allah, kamarnya cantik sekali!</p>
-          <p className="mt-1 text-base font-semibold text-sky-900/70">Kamar ini tersimpan otomatis. Besok bisa dihias lagi!</p>
-          <button type="button" onClick={() => setDone(false)} className="btn-candy btn-candy-white mt-3">Hias Lagi</button>
+          <p className="text-2xl font-extrabold text-sky-700">{t.doneTitle}</p>
+          <p className="mt-1 text-base font-semibold text-sky-900/70">{t.doneText}</p>
+          <button type="button" onClick={() => setDone(false)} className="btn-candy btn-candy-white mt-3">{t.againBtn}</button>
         </div>
       )}
 
-      <EarnSheet open={earnOpen} rewardLabel="+1 Token" onEarn={() => setTokens((t) => t + 1)} onClose={() => setEarnOpen(false)} />
+      <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setTokens((v) => v + 1)} onClose={() => setEarnOpen(false)} />
     </div>
   );
 }

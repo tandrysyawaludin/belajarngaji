@@ -4,11 +4,63 @@ import { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
+import { useLocale } from "@/components/LocaleProvider";
 import { HIJAIYAH } from "@/components/KidQuestion";
 
 /* Kartu Pasangan Hijaiyah — a memory-pairs clone (cf. "Pasangan Lucu
    Anak-Anak" on games.co.id): one simple action, tap a cloud card to flip
    it. The letters themselves are the learning — no token gate. */
+
+const T = {
+  id: {
+    title: "Kartu Pasangan Hijaiyah",
+    subtitle: "Ketuk kartu awan untuk membaliknya — temukan dua huruf yang sama!",
+    pairs: (f: number, p: number) => `Pasangan: ${f}/${p}`,
+    tries: (n: number) => `Percobaan: ${n}`,
+    best: (n: number) => `Terbaik: ${n} percobaan`,
+    shuffle: "Acak Ulang",
+    closedCard: "Kartu tertutup",
+    letterAria: (name: string) => `Huruf ${name}`,
+    winTitle: "Masya Allah, semua pasangan ketemu!",
+    winDetail: (n: number) => `Selesai dalam ${n} percobaan.`,
+    nextLevel: (n: number) => `Naik Level: ${n} Pasangan`,
+    playAgain: "Main Lagi",
+    statusOne: "Satu terbuka! Cari pasangannya…",
+    statusStart: "Ketuk satu kartu untuk mulai.",
+  },
+  en: {
+    title: "Hijaiyah Pair Cards",
+    subtitle: "Tap a cloud card to flip it — find two letters that are the same!",
+    pairs: (f: number, p: number) => `Pairs: ${f}/${p}`,
+    tries: (n: number) => `Tries: ${n}`,
+    best: (n: number) => `Best: ${n} tries`,
+    shuffle: "Shuffle Again",
+    closedCard: "Closed card",
+    letterAria: (name: string) => `Letter ${name}`,
+    winTitle: "Masha Allah, you found all the pairs!",
+    winDetail: (n: number) => `Finished in ${n} tries.`,
+    nextLevel: (n: number) => `Level Up: ${n} Pairs`,
+    playAgain: "Play Again",
+    statusOne: "One is open! Find its pair…",
+    statusStart: "Tap a card to start.",
+  },
+  ja: {
+    title: "ヒジャイヤ ペアカード",
+    subtitle: "雲のカードをタップしてめくろう — 同じ文字を2枚見つけてね！",
+    pairs: (f: number, p: number) => `ペア: ${f}/${p}`,
+    tries: (n: number) => `チャレンジ: ${n}回`,
+    best: (n: number) => `ベスト: ${n}回`,
+    shuffle: "シャッフル",
+    closedCard: "閉じたカード",
+    letterAria: (name: string) => `文字 ${name}`,
+    winTitle: "マシャアッラー、ペアが全部そろった！",
+    winDetail: (n: number) => `${n}回でできたよ。`,
+    nextLevel: (n: number) => `レベルアップ: ${n}ペア`,
+    playAgain: "もう一度あそぶ",
+    statusOne: "1枚開いたよ！ペアをさがして…",
+    statusStart: "カードをタップしてはじめよう。",
+  },
+} as const;
 
 const LETTERS = [
   ...HIJAIYAH,
@@ -52,6 +104,8 @@ function loadBest(): Record<string, number> {
 }
 
 export function MemoryGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [pairs, setPairs] = useState(6);
   const [deck, setDeck] = useState<Card[]>([]);
   const [open, setOpen] = useState<number[]>([]); // uids currently face-up, unmatched
@@ -138,23 +192,23 @@ export function MemoryGame() {
           <CloudPuppy size={64} />
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Kartu Pasangan Hijaiyah</h1>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
           <p className="text-base font-semibold text-sky-900/70">
-            Ketuk kartu awan untuk membaliknya — temukan dua huruf yang sama!
+            {t.subtitle}
           </p>
         </div>
       </section>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="chip-token">Pasangan: {found}/{pairs}</span>
-        <span className="chip-token">Percobaan: {tries}</span>
-        {bestThis !== undefined && <span className="chip-token">Terbaik: {bestThis} percobaan</span>}
+        <span className="chip-token">{t.pairs(found, pairs)}</span>
+        <span className="chip-token">{t.tries(tries)}</span>
+        {bestThis !== undefined && <span className="chip-token">{t.best(bestThis)}</span>}
         <button
           type="button"
           className="btn-candy btn-candy-white ml-auto min-h-12 px-5"
           onClick={() => start(pairs)}
         >
-          Acak Ulang
+          {t.shuffle}
         </button>
       </div>
 
@@ -168,7 +222,7 @@ export function MemoryGame() {
                 key={card.uid}
                 type="button"
                 onClick={() => tap(card)}
-                aria-label={faceUp ? `Huruf ${L.name}` : "Kartu tertutup"}
+                aria-label={faceUp ? t.letterAria(L.name) : t.closedCard}
                 className="flip-scene aspect-[3/4] min-h-14 w-full"
               >
                 <span className={`flip-inner block ${faceUp ? "is-flipped" : ""}`}>
@@ -218,9 +272,9 @@ export function MemoryGame() {
             <span className={stars >= 2 ? "text-amber-400" : "text-sky-200"}>★</span>
             <span className={stars >= 3 ? "text-amber-400" : "text-sky-200"}>★</span>
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-sky-700">Masya Allah, semua pasangan ketemu!</p>
+          <p className="mt-1 text-2xl font-extrabold text-sky-700">{t.winTitle}</p>
           <p className="mt-1 text-base font-semibold text-sky-900/70">
-            Selesai dalam {tries} percobaan.
+            {t.winDetail(tries)}
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {pairs < 8 && (
@@ -229,7 +283,7 @@ export function MemoryGame() {
                 className="btn-candy btn-candy-pink min-h-12 px-6"
                 onClick={() => start(8)}
               >
-                Naik Level: 8 Pasangan
+                {t.nextLevel(8)}
               </button>
             )}
             <button
@@ -237,15 +291,13 @@ export function MemoryGame() {
               className="btn-candy min-h-12 px-6"
               onClick={() => start(pairs)}
             >
-              Main Lagi
+              {t.playAgain}
             </button>
           </div>
         </div>
       ) : (
         <p className="text-center text-base font-bold text-sky-700" aria-live="polite">
-          {open.length === 1
-            ? "Satu terbuka! Cari pasangannya…"
-            : "Ketuk satu kartu untuk mulai."}
+          {open.length === 1 ? t.statusOne : t.statusStart}
         </p>
       )}
     </div>

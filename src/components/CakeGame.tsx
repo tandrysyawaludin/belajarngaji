@@ -6,18 +6,100 @@ import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
 import { EarnSheet, TokenBar } from "@/components/EarnSheet";
+import { useLocale } from "@/components/LocaleProvider";
+import type { LocalizedText } from "@/data/prophets";
 
 const KEY = "belajarngaji:v2:kue";
 const FROST = ["#FF8FBF", "#7EC8F7", "#FFD66E", "#B18CFF", "#3FBFB2", "#FFF6EC", "#FF6B6B", "#8CE8C3"];
-const TOPS = [
-  { id: "stroberi", name: "Stroberi" },
-  { id: "ceri", name: "Ceri" },
-  { id: "krim", name: "Krim Putar" },
-  { id: "lilin", name: "Lilin" },
-  { id: "bunga", name: "Bunga Gula" },
-  { id: "cokelat", name: "Bola Cokelat" },
-] as const;
-type TopId = (typeof TOPS)[number]["id"];
+type TopId = "stroberi" | "ceri" | "krim" | "lilin" | "bunga" | "cokelat";
+const TOPS: { id: TopId; name: LocalizedText }[] = [
+  { id: "stroberi", name: { id: "Stroberi", en: "Strawberry", ja: "いちご" } },
+  { id: "ceri", name: { id: "Ceri", en: "Cherry", ja: "さくらんぼ" } },
+  { id: "krim", name: { id: "Krim Putar", en: "Whipped Cream", ja: "ホイップクリーム" } },
+  { id: "lilin", name: { id: "Lilin", en: "Candle", ja: "ろうそく" } },
+  { id: "bunga", name: { id: "Bunga Gula", en: "Sugar Flower", ja: "お砂糖のお花" } },
+  { id: "cokelat", name: { id: "Bola Cokelat", en: "Chocolate Ball", ja: "チョコボール" } },
+];
+
+type HintKey = "start" | "noTokens" | "frostDone" | "drizzleAlready" | "drizzleDone" | "missCake" | "topDone" | "earned" | "newCake";
+
+const T = {
+  id: {
+    title: "Dekorasi Kue Cantik",
+    subtitle: "Jawab soal dulu untuk dapat token, lalu hias kue lapis impianmu!",
+    cakeAria: "Kue lapis untuk dihias",
+    photoText: "Masya Allah, kuenya cantik sekali!",
+    tabs: { frost: "Warna Krim", top: "Topping", drizzle: "Siram Cokelat" } satisfies Record<"frost" | "top" | "drizzle", string>,
+    frostAria: (hex: string) => `Krim ${hex}`,
+    drizzleText: "Ketuk lapisan kue untuk menyiram cokelat leleh di atasnya (1 token per lapisan).",
+    photoBtn: "Foto Kueku",
+    newBtn: "Kue Baru",
+    tokenUnit: "Token",
+    earnLabel: "Jawab untuk dapat Token",
+    rewardLabel: "+1 Token Bintang",
+    hints: {
+      start: "Pilih krim di bawah, lalu ketuk lapisan kue untuk mewarnainya!",
+      noTokens: "Tokennya habis — jawab soal dulu yuk untuk dapat token!",
+      frostDone: "Cantik! Lapisan kuenya berubah warna.",
+      drizzleAlready: "Lapisan itu sudah ada siraman cokelatnya.",
+      drizzleDone: "Nyam! Siraman cokelat ditambahkan.",
+      missCake: "Ups, itu di luar kue! Ketuk di badan lapisannya ya untuk menaruh topping.",
+      topDone: "Topping terpasang! Kuenya makin cantik.",
+      earned: "Token didapat! Yuk hias kuenya.",
+      newCake: "Kue baru! Yuk hias lagi dari awal.",
+    } satisfies Record<HintKey, string>,
+  },
+  en: {
+    title: "Decorate a Pretty Cake",
+    subtitle: "Answer questions to get tokens, then decorate your dream layer cake!",
+    cakeAria: "Layer cake to decorate",
+    photoText: "Masha Allah, your cake is so pretty!",
+    tabs: { frost: "Frosting Color", top: "Toppings", drizzle: "Chocolate Drizzle" } satisfies Record<"frost" | "top" | "drizzle", string>,
+    frostAria: (hex: string) => `Frosting ${hex}`,
+    drizzleText: "Tap a cake layer to pour melted chocolate on it (1 token per layer).",
+    photoBtn: "Photo of My Cake",
+    newBtn: "New Cake",
+    tokenUnit: "Token",
+    earnLabel: "Answer to get a Token",
+    rewardLabel: "+1 Star Token",
+    hints: {
+      start: "Pick frosting below, then tap a cake layer to color it!",
+      noTokens: "Out of tokens — answer a question to get more tokens!",
+      frostDone: "Pretty! The cake layer changed color.",
+      drizzleAlready: "That layer already has chocolate drizzle.",
+      drizzleDone: "Yum! Chocolate drizzle added.",
+      missCake: "Oops, that's outside the cake! Tap on a layer to place the topping.",
+      topDone: "Topping placed! The cake is getting prettier.",
+      earned: "You got a token! Let's decorate the cake.",
+      newCake: "New cake! Let's decorate from the start.",
+    } satisfies Record<HintKey, string>,
+  },
+  ja: {
+    title: "かわいいケーキかざり",
+    subtitle: "もんだいに答えてトークンをもらい、夢の重ねケーキをかざろう！",
+    cakeAria: "かざる重ねケーキ",
+    photoText: "マシャアッラー、とってもかわいいケーキ！",
+    tabs: { frost: "クリームの色", top: "トッピング", drizzle: "チョコがけ" } satisfies Record<"frost" | "top" | "drizzle", string>,
+    frostAria: (hex: string) => `クリーム ${hex}`,
+    drizzleText: "ケーキの段をタップしてチョコをかけよう（1段1トークン）。",
+    photoBtn: "ケーキの写真",
+    newBtn: "新しいケーキ",
+    tokenUnit: "トークン",
+    earnLabel: "答えてトークンゲット",
+    rewardLabel: "+1 星トークン",
+    hints: {
+      start: "下からクリームをえらんで、ケーキの段をタップしてぬろう！",
+      noTokens: "トークンがないよ — もんだいに答えてトークンをもらおう！",
+      frostDone: "かわいい！ケーキの段の色が変わったよ。",
+      drizzleAlready: "その段はもうチョコがかかっているよ。",
+      drizzleDone: "おいしそう！チョコをかけたよ。",
+      missCake: "おっと、ケーキの外だよ！段をタップしてトッピングを置いてね。",
+      topDone: "トッピングを置いたよ！ケーキがもっときれいに。",
+      earned: "トークンゲット！ケーキをかざろう。",
+      newCake: "新しいケーキ！はじめからかざろう。",
+    } satisfies Record<HintKey, string>,
+  },
+} as const;
 interface Top { id: number; type: TopId; x: number; y: number }
 type Arm = { kind: "frost"; color: string } | { kind: "top"; type: TopId } | { kind: "drizzle" } | null;
 
@@ -46,6 +128,8 @@ function ToppingArt({ type }: { type: TopId }) {
 }
 
 export function CakeGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [tokens, setTokens] = useState(0);
   const [layers, setLayers] = useState<string[]>(["#FFF6EC", "#FFD3E8", "#BFE6FF"]);
   const [drizzle, setDrizzle] = useState<boolean[]>([false, false, false]);
@@ -54,7 +138,7 @@ export function CakeGame() {
   const [arm, setArm] = useState<Arm>({ kind: "frost", color: FROST[0] });
   const [earnOpen, setEarnOpen] = useState(false);
   const [photo, setPhoto] = useState(false);
-  const [hint, setHint] = useState("Pilih krim di bawah, lalu ketuk lapisan kue untuk mewarnainya!");
+  const [hint, setHint] = useState<HintKey>("start");
   const svgRef = useRef<SVGSVGElement>(null);
   const idRef = useRef(1);
 
@@ -75,7 +159,7 @@ export function CakeGame() {
   }, [layers, drizzle, tops, tokens]);
 
   const spend = (n: number): boolean => {
-    if (tokens < n) { setEarnOpen(true); setHint("Tokennya habis — jawab soal dulu yuk untuk dapat token!"); return false; }
+    if (tokens < n) { setEarnOpen(true); setHint("noTokens"); return false; }
     setTokens((v) => v - n); return true;
   };
 
@@ -84,12 +168,12 @@ export function CakeGame() {
     if (arm.kind === "frost") {
       if (!spend(1)) return;
       setLayers((ls) => ls.map((c, j) => (j === i ? arm.color : c)));
-      setHint("Cantik! Lapisan kuenya berubah warna.");
+      setHint("frostDone");
     } else if (arm.kind === "drizzle") {
-      if (drizzle[i]) { setHint("Lapisan itu sudah ada siraman cokelatnya."); return; }
+      if (drizzle[i]) { setHint("drizzleAlready"); return; }
       if (!spend(1)) return;
       setDrizzle((d) => d.map((v, j) => (j === i ? true : v)));
-      setHint("Nyam! Siraman cokelat ditambahkan.");
+      setHint("drizzleDone");
     }
   };
 
@@ -102,11 +186,11 @@ export function CakeGame() {
     // THAT layer — no more hunting for a thin strip above it. A tap that
     // genuinely misses the cake always shows the hint (never silent).
     const li = LAYERS.findIndex((L) => y >= L.y && y <= L.y + L.h && x >= L.x && x <= L.x + L.w);
-    if (li < 0) { setHint("Ups, itu di luar kue! Ketuk di badan lapisannya ya untuk menaruh topping."); return; }
+    if (li < 0) { setHint("missCake"); return; }
     if (!spend(1)) return;
     const L = LAYERS[li];
     setTops((ts) => [...ts, { id: idRef.current++, type: (arm as { type: TopId }).type, x: Math.max(L.x + 26, Math.min(L.x + L.w - 26, x)), y: Math.max(L.y + 16, Math.min(L.y + L.h - 8, y)) }]);
-    setHint("Topping terpasang! Kuenya makin cantik.");
+    setHint("topDone");
   };
 
   const takePhoto = () => {
@@ -121,16 +205,16 @@ export function CakeGame() {
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Dekorasi Kue Cantik</h1>
-          <p className="text-base font-semibold text-sky-900/70">Jawab soal dulu untuk dapat token, lalu hias kue lapis impianmu!</p>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
+          <p className="text-base font-semibold text-sky-900/70">{t.subtitle}</p>
         </div>
       </section>
 
-      <TokenBar balance={tokens} unit="Token" earnLabel="Jawab untuk dapat Token" onEarnClick={() => setEarnOpen(true)} />
+      <TokenBar balance={tokens} unit={t.tokenUnit} earnLabel={t.earnLabel} onEarnClick={() => setEarnOpen(true)} />
 
       <div className={`card-cloud overflow-hidden p-2 ${photo ? "ring-8 ring-white" : ""}`} onPointerUp={(e) => { if (svgRef.current && svgRef.current.contains(e.target as Node)) return; tapCake(e); }}>
         <div className="mx-auto w-full max-w-[430px]">
-          <svg ref={svgRef} viewBox="0 0 400 460" className="block h-auto w-full select-none" role="application" aria-label="Kue lapis untuk dihias" onPointerUp={tapCake}>
+          <svg ref={svgRef} viewBox="0 0 400 460" className="block h-auto w-full select-none" role="application" aria-label={t.cakeAria} onPointerUp={tapCake}>
             <defs>
               <linearGradient id="patBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FFF3E2" /><stop offset="55%" stopColor="#EFF9FF" /><stop offset="100%" stopColor="#FFE9F4" /></linearGradient>
             </defs>
@@ -155,22 +239,22 @@ export function CakeGame() {
             {tops.map((t) => (<g key={t.id} transform={`translate(${t.x} ${t.y}) scale(1.6)`} className="pop-place"><ToppingArt type={t.type} /></g>))}
           </svg>
         </div>
-        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">Masya Allah, kuenya cantik sekali!</p>}
+        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">{t.photoText}</p>}
       </div>
 
-      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hint}</p>
+      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{t.hints[hint]}</p>
 
       <div className="card-cloud p-4">
         <div className="mb-3 flex flex-wrap gap-2">
-          {([["frost", "Warna Krim"], ["top", "Topping"], ["drizzle", "Siram Cokelat"]] as const).map(([id, name]) => (
+          {(["frost", "top", "drizzle"] as const).map((id) => { const name = t.tabs[id]; return (
             <button key={id} type="button" onClick={() => { setTab(id); setArm(id === "frost" ? { kind: "frost", color: FROST[0] } : id === "drizzle" ? { kind: "drizzle" } : { kind: "top", type: "stroberi" }); }}
               className={`min-h-12 rounded-full border-[3px] px-5 text-base font-extrabold shadow transition active:scale-95 ${tab === id ? "border-pink-400 bg-pink-100 text-pink-700" : "border-white bg-sky-100 text-sky-800"}`}>{name}</button>
-          ))}
+          ); })}
         </div>
         {tab === "frost" && (
           <div className="tray-scroll">
             {FROST.map((c) => (
-              <button key={c} type="button" aria-label={`Krim ${c}`} onClick={() => setArm({ kind: "frost", color: c })}
+              <button key={c} type="button" aria-label={t.frostAria(c)} onClick={() => setArm({ kind: "frost", color: c })}
                 className={`h-14 w-14 shrink-0 rounded-full border-4 shadow transition active:scale-90 ${arm?.kind === "frost" && arm.color === c ? "border-pink-400 scale-110" : "border-white"}`} style={{ background: `linear-gradient(160deg, #ffffff88, transparent), ${c}` }} />
             ))}
           </div>
@@ -181,19 +265,19 @@ export function CakeGame() {
               <button key={t.id} type="button" onClick={() => setArm({ kind: "top", type: t.id })}
                 className={`flex min-h-14 shrink-0 flex-col items-center gap-1 rounded-3xl border-[3px] px-4 py-2 shadow transition active:scale-95 ${arm?.kind === "top" && arm.type === t.id ? "border-pink-400 bg-pink-50" : "border-white bg-sky-50"}`}>
                 <svg viewBox="-29 -32 58 58" className="h-11 w-11"><g transform="scale(1.6)"><ToppingArt type={t.id} /></g></svg>
-                <span className="text-xs font-extrabold text-sky-800">{t.name}</span>
+                <span className="text-xs font-extrabold text-sky-800">{t.name[locale]}</span>
               </button>
             ))}
           </div>
         )}
-        {tab === "drizzle" && <p className="text-base font-semibold text-sky-900/70">Ketuk lapisan kue untuk menyiram cokelat leleh di atasnya (1 token per lapisan).</p>}
+        {tab === "drizzle" && <p className="text-base font-semibold text-sky-900/70">{t.drizzleText}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className="btn-candy btn-candy-pink min-h-12 px-6" onClick={takePhoto}>Foto Kueku</button>
-          <button type="button" className="btn-candy btn-candy-white min-h-12 px-6" onClick={() => { setTops([]); setDrizzle([false, false, false]); setPhoto(false); setHint("Kue baru! Yuk hias lagi dari awal."); }}>Kue Baru</button>
+          <button type="button" className="btn-candy btn-candy-pink min-h-12 px-6" onClick={takePhoto}>{t.photoBtn}</button>
+          <button type="button" className="btn-candy btn-candy-white min-h-12 px-6" onClick={() => { setTops([]); setDrizzle([false, false, false]); setPhoto(false); setHint("newCake"); }}>{t.newBtn}</button>
         </div>
       </div>
 
-      <EarnSheet open={earnOpen} rewardLabel="+1 Token Bintang" onEarn={() => { setTokens((v) => v + 1); setHint("Token didapat! Yuk hias kuenya."); }} onClose={() => setEarnOpen(false)} />
+      <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => { setTokens((v) => v + 1); setHint("earned"); }} onClose={() => setEarnOpen(false)} />
     </div>
   );
 }

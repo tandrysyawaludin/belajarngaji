@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
+import { useLocale } from "@/components/LocaleProvider";
+import type { Locale } from "@/data/prophets";
 
 /* Sambung Huruf Sama — a kid-simplified connect-pairs clone (cf. "Butterfly
    Kyodai 2" on games.co.id): tap one tile, tap another tile with the SAME
@@ -62,19 +64,104 @@ function makeBoard(): number[] {
   return shuffle(LETTERS.flatMap((_, i) => [i, i]));
 }
 
-function fmt(sec: number): string {
+function fmt(sec: number, locale: Locale): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
-  return m > 0 ? `${m}:${String(s).padStart(2, "0")}` : `${s} detik`;
+  if (m > 0) return `${m}:${String(s).padStart(2, "0")}`;
+  return locale === "en" ? `${s} sec` : locale === "ja" ? `${s}秒` : `${s} detik`;
+}
+
+const T = {
+  id: {
+    title: "Sambung Huruf Sama",
+    subtitle: "Ketuk dua ubin dengan huruf hijaiyah yang sama — keduanya hilang!",
+    pairs: (f: number, total: number) => `Pasangan: ${f}/${total}`,
+    time: (v: string) => `Waktu: ${v}`,
+    shuffle: "Acak Ulang",
+    tileAria: (name: string) => `Ubin huruf ${name}`,
+    winTitle: "Masya Allah, papannya bersih!",
+    winDetail: (total: number, time: string) => `Semua ${total} pasangan hilang dalam ${time}.`,
+    playAgain: "Main Lagi",
+    statusStart: "Ketuk satu ubin untuk mulai.",
+    statusPicked: (name: string) => `Huruf ${name} dipilih — cari kembarannya!`,
+    statusCancelled: "Pilihan dibatalkan. Ketuk satu ubin untuk memilih huruf.",
+    statusMatched: (name: string, left: number) => `Betul! Pasangan huruf ${name} ketemu! Masih ${left} pasangan lagi.`,
+    statusAllFound: "Semua pasangan ketemu!",
+    statusWrong: (tapped: string, wanted: string) => `Itu huruf ${tapped}, bukan pasangan ${wanted}. Coba cari yang sama!`,
+  },
+  en: {
+    title: "Connect the Same Letter",
+    subtitle: "Tap two tiles with the same hijaiyah letter — both disappear!",
+    pairs: (f: number, total: number) => `Pairs: ${f}/${total}`,
+    time: (v: string) => `Time: ${v}`,
+    shuffle: "Shuffle Again",
+    tileAria: (name: string) => `Letter tile ${name}`,
+    winTitle: "Masha Allah, the board is clear!",
+    winDetail: (total: number, time: string) => `All ${total} pairs disappeared in ${time}.`,
+    playAgain: "Play Again",
+    statusStart: "Tap a tile to start.",
+    statusPicked: (name: string) => `Letter ${name} picked — find its twin!`,
+    statusCancelled: "Pick cancelled. Tap a tile to choose a letter.",
+    statusMatched: (name: string, left: number) => `Correct! You found the pair for letter ${name}! ${left} pairs left.`,
+    statusAllFound: "All pairs found!",
+    statusWrong: (tapped: string, wanted: string) => `That's letter ${tapped}, not the pair for ${wanted}. Try to find the same one!`,
+  },
+  ja: {
+    title: "同じ文字をつなごう",
+    subtitle: "同じヒジャイヤ文字のタイルを2つタップすると、消えるよ！",
+    pairs: (f: number, total: number) => `ペア: ${f}/${total}`,
+    time: (v: string) => `時間: ${v}`,
+    shuffle: "シャッフル",
+    tileAria: (name: string) => `文字タイル ${name}`,
+    winTitle: "マシャアッラー、ボードが空っぽになった！",
+    winDetail: (total: number, time: string) => `${total}ペア全部が${time}で消えたよ。`,
+    playAgain: "もう一度あそぶ",
+    statusStart: "タイルをタップしてはじめよう。",
+    statusPicked: (name: string) => `文字 ${name} をえらんだよ — ペアをさがして！`,
+    statusCancelled: "えらぶのをやめたよ。タイルをタップして文字をえらぼう。",
+    statusMatched: (name: string, left: number) => `せいかい！文字 ${name} のペアが見つかった！あと${left}ペア。`,
+    statusAllFound: "ペアが全部見つかった！",
+    statusWrong: (tapped: string, wanted: string) => `それは文字 ${tapped}。${wanted} のペアじゃないよ。同じものをさがして！`,
+  },
+} as const;
+
+type Status =
+  | { kind: "start" }
+  | { kind: "picked"; name: string }
+  | { kind: "cancelled" }
+  | { kind: "matched"; name: string; left: number }
+  | { kind: "allFound" }
+  | { kind: "wrong"; tapped: string; wanted: string };
+
+interface StatusDict {
+  statusStart: string;
+  statusPicked: (name: string) => string;
+  statusCancelled: string;
+  statusMatched: (name: string, left: number) => string;
+  statusAllFound: string;
+  statusWrong: (tapped: string, wanted: string) => string;
+}
+
+function statusText(st: Status, t: StatusDict): string {
+  switch (st.kind) {
+    case "start": return t.statusStart;
+    case "picked": return t.statusPicked(st.name);
+    case "cancelled": return t.statusCancelled;
+    case "matched": return t.statusMatched(st.name, st.left);
+    case "allFound": return t.statusAllFound;
+    case "wrong": return t.statusWrong(st.tapped, st.wanted);
+  }
 }
 
 export function ConnectGame() {
+  const { locale } = useLocale();
+  const t = T[locale];
   const [board, setBoard] = useState<number[]>([]);
   const [cleared, setCleared] = useState<boolean[]>([]);
   const [sel, setSel] = useState<number | null>(null);
   const [popped, setPopped] = useState<number[]>([]);
   const [shakePair, setShakePair] = useState<number[]>([]);
-  const [status, setStatus] = useState("Ketuk satu ubin untuk mulai.");
+  const [status, setStatus] = useState<Status>({ kind: "start" });
   const [found, setFound] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [won, setWon] = useState(false);
@@ -94,7 +181,7 @@ export function ConnectGame() {
     setSel(null);
     setPopped([]);
     setShakePair([]);
-    setStatus("Ketuk satu ubin untuk mulai.");
+    setStatus({ kind: "start" });
     setFound(0);
     setSeconds(0);
     setWon(false);
@@ -111,12 +198,12 @@ export function ConnectGame() {
     if (won || cleared[idx]) return;
     if (sel === null) {
       setSel(idx);
-      setStatus(`Huruf ${LETTERS[board[idx]].name} dipilih — cari kembarannya!`);
+      setStatus({ kind: "picked", name: LETTERS[board[idx]].name });
       return;
     }
     if (sel === idx) {
       setSel(null);
-      setStatus("Pilihan dibatalkan. Ketuk satu ubin untuk memilih huruf.");
+      setStatus({ kind: "cancelled" });
       return;
     }
     if (board[sel] === board[idx]) {
@@ -131,8 +218,8 @@ export function ConnectGame() {
       setFound(nf);
       setStatus(
         nf === PAIRS
-          ? "Semua pasangan ketemu!"
-          : `Betul! Pasangan huruf ${LETTERS[board[idx]].name} ketemu! Masih ${PAIRS - nf} pasangan lagi.`,
+          ? { kind: "allFound" }
+          : { kind: "matched", name: LETTERS[board[idx]].name, left: PAIRS - nf },
       );
       if (nf === PAIRS) {
         setWon(true);
@@ -149,9 +236,7 @@ export function ConnectGame() {
       // next tap starts a fresh pick (never silently swap the selection).
       setShakePair([sel, idx]);
       window.setTimeout(() => setShakePair([]), 480);
-      setStatus(
-        `Itu huruf ${LETTERS[board[idx]].name}, bukan pasangan ${LETTERS[board[sel]].name}. Coba cari yang sama!`,
-      );
+      setStatus({ kind: "wrong", tapped: LETTERS[board[idx]].name, wanted: LETTERS[board[sel]].name });
       setSel(null);
     }
   };
@@ -164,22 +249,22 @@ export function ConnectGame() {
           <CloudPuppy size={64} />
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold text-sky-700">Sambung Huruf Sama</h1>
+          <h1 className="text-2xl font-extrabold text-sky-700">{t.title}</h1>
           <p className="text-base font-semibold text-sky-900/70">
-            Ketuk dua ubin dengan huruf hijaiyah yang sama — keduanya hilang!
+            {t.subtitle}
           </p>
         </div>
       </section>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="chip-token">Pasangan: {found}/{PAIRS}</span>
-        <span className="chip-token">Waktu: {fmt(seconds)}</span>
+        <span className="chip-token">{t.pairs(found, PAIRS)}</span>
+        <span className="chip-token">{t.time(fmt(seconds, locale))}</span>
         <button
           type="button"
           className="btn-candy btn-candy-white ml-auto min-h-12 px-5"
           onClick={start}
         >
-          Acak Ulang
+          {t.shuffle}
         </button>
       </div>
 
@@ -208,7 +293,7 @@ export function ConnectGame() {
                 key={idx}
                 type="button"
                 onClick={() => tap(idx)}
-                aria-label={`Ubin huruf ${L.name}`}
+                aria-label={t.tileAria(L.name)}
                 className={`grid aspect-square place-items-center rounded-xl shadow-sm ring-2 transition active:scale-95 ${TILE_COLORS[letter]} ${
                   sel === idx ? "z-10 scale-110 ring-4 ring-sky-500" : ""
                 } ${shakePair.includes(idx) ? "shake-x" : ""} ${popped.includes(idx) ? "pop-place z-10 ring-amber-300" : ""}`}
@@ -227,17 +312,17 @@ export function ConnectGame() {
 
       {won ? (
         <div className="card-cloud pop-place p-5 text-center">
-          <p className="text-2xl font-extrabold text-sky-700">Masya Allah, papannya bersih!</p>
+          <p className="text-2xl font-extrabold text-sky-700">{t.winTitle}</p>
           <p className="mt-1 text-base font-semibold text-sky-900/70">
-            Semua {PAIRS} pasangan hilang dalam {fmt(seconds)}.
+            {t.winDetail(PAIRS, fmt(seconds, locale))}
           </p>
           <button type="button" className="btn-candy btn-candy-pink mt-4 min-h-12 px-6" onClick={start}>
-            Main Lagi
+            {t.playAgain}
           </button>
         </div>
       ) : (
         <p className="text-center text-base font-bold text-sky-700" aria-live="polite">
-          {status}
+          {statusText(status, t)}
         </p>
       )}
     </div>
