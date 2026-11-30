@@ -104,7 +104,20 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!pathname) return;
     const title = localizedTitle(pathname, strings, locale);
-    if (title) document.title = title;
+    if (!title) return;
+    const apply = () => {
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    // Next re-applies the server (Indonesian) metadata title when the RSC
+    // payload lands, which can race this effect — re-assert on head changes.
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => observer.disconnect();
   }, [pathname, strings, locale]);
 
   const setLocale = useCallback((next: Locale) => writeLocale(next), []);
