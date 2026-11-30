@@ -3,7 +3,9 @@
 import Link from "next/link";
 import type { IqraCell, IqraPage, IqraRow } from "@/lib/iqra";
 import { PrintButton } from "@/components/PrintButton";
-import { useStrings } from "@/components/LocaleProvider";
+import { useLocale, useStrings } from "@/components/LocaleProvider";
+import type { Locale } from "@/lib/i18n";
+import { iqraPageL10n, iqraText } from "@/lib/iqra-l10n";
 
 interface IqraWorkbookPageProps {
   page: IqraPage;
@@ -40,7 +42,7 @@ function IqraCellText({ cell }: { cell: IqraCell }) {
   );
 }
 
-function IqraRowContent({ row }: { row: IqraRow }) {
+function IqraRowContent({ row, locale }: { row: IqraRow; locale: Locale }) {
   if ("kind" in row) {
     if (row.kind === "split-note") {
       return (
@@ -51,7 +53,7 @@ function IqraRowContent({ row }: { row: IqraRow }) {
             ))}
           </div>
           <p className="rounded-2xl border-2 border-stone-700 bg-white/70 px-3 py-2 text-center text-sm font-extrabold text-stone-900 sm:text-base">
-            {row.text}
+            {iqraText(row.text, locale)}
           </p>
           <div className="grid gap-2 text-center">
             {row.right.map((cell, index) => (
@@ -93,7 +95,7 @@ function IqraRowContent({ row }: { row: IqraRow }) {
             </div>
           )}
           <p className="rounded-2xl border-2 border-stone-700 bg-white/70 px-3 py-2 text-center text-sm font-extrabold text-stone-950 sm:text-base">
-            {row.text}
+            {iqraText(row.text, locale)}
           </p>
           {row.target && (
             <div
@@ -136,7 +138,7 @@ function IqraRowContent({ row }: { row: IqraRow }) {
                     {entry.sign}
                   </span>
                   <span className="px-3 py-2 text-center text-sm font-extrabold sm:text-base">
-                    {entry.text}
+                    {iqraText(entry.text, locale)}
                   </span>
                 </div>
               ))}
@@ -155,7 +157,7 @@ function IqraRowContent({ row }: { row: IqraRow }) {
               : "text-stone-900"
           }`}
         >
-          {row.text}
+          {iqraText(row.text, locale)}
         </p>
       </div>
     );
@@ -176,10 +178,15 @@ function IqraRowContent({ row }: { row: IqraRow }) {
 
 export function IqraWorkbookPage({ page }: IqraWorkbookPageProps) {
   const strings = useStrings();
-  const hasHeader = page.showBismillah || page.title || page.subtitle;
+  const { locale } = useLocale();
+  const l10n = iqraPageL10n(page.jilid, page.page, locale);
+  const title = l10n?.title ?? page.title;
+  const subtitle = l10n?.subtitle ?? page.subtitle;
+  const footerNote = l10n?.footerNote ?? page.footerNote;
+  const hasHeader = page.showBismillah || title || subtitle;
   const hasEbtaChecklistHeader =
-    page.title === "EBTA" && page.subtitle.includes("•");
-  const ebtaChecklistLines = page.subtitle.split("\n");
+    title === "EBTA" && subtitle.includes("•");
+  const ebtaChecklistLines = subtitle.split("\n");
 
   return (
     <div className="printable-root flex flex-col gap-6">
@@ -230,7 +237,7 @@ export function IqraWorkbookPage({ page }: IqraWorkbookPageProps) {
               {hasEbtaChecklistHeader ? (
                 <div className="mt-1 grid grid-cols-[0.45fr_1fr] items-center gap-4 text-left">
                   <div className="rounded-xl border-2 border-stone-800 px-2 py-4 text-center text-4xl font-black leading-none sm:text-6xl">
-                    {page.title}
+                    {title}
                   </div>
                   <div className="text-sm font-extrabold leading-snug sm:text-base">
                     {ebtaChecklistLines.map((line, index) => (
@@ -238,16 +245,16 @@ export function IqraWorkbookPage({ page }: IqraWorkbookPageProps) {
                     ))}
                   </div>
                 </div>
-              ) : page.title ? (
+              ) : title ? (
                 <p
                   className={`${page.showBismillah ? "mt-3" : ""} text-3xl font-extrabold uppercase leading-tight sm:text-5xl`}
                 >
-                  {page.title}
+                  {title}
                 </p>
               ) : null}
-              {page.subtitle && !hasEbtaChecklistHeader && (
+              {subtitle && !hasEbtaChecklistHeader && (
                 <p className="mt-1 text-sm font-extrabold uppercase sm:text-base">
-                  {page.subtitle}
+                  {subtitle}
                 </p>
               )}
             </header>
@@ -255,12 +262,12 @@ export function IqraWorkbookPage({ page }: IqraWorkbookPageProps) {
 
           <div className="divide-y-2 divide-stone-700">
             {page.rows.map((row, rowIndex) => (
-              <IqraRowContent key={rowIndex} row={row} />
+              <IqraRowContent key={rowIndex} row={row} locale={locale} />
             ))}
           </div>
-          {page.footerNote && (
+          {footerNote && (
             <footer className="border-t-2 border-stone-700 px-4 py-3 text-center text-sm font-extrabold uppercase sm:text-base">
-              • {page.footerNote}
+              • {footerNote}
             </footer>
           )}
         </div>

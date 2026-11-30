@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { IqraPage } from "@/lib/iqra";
 import { useLocale, useStrings } from "@/components/LocaleProvider";
+import { iqraPageL10n } from "@/lib/iqra-l10n";
 
 const T = {
   id: {
@@ -59,7 +60,7 @@ export function IqraJilidMenu({ jilid, pages }: IqraJilidMenuProps) {
               {strings.iqraPage} {page.page}
             </h2>
             <p className="mt-3 text-base font-semibold text-slate-700">
-              {page.title || t.defaultPageTitle}
+              {iqraPageL10n(jilid, page.page, locale)?.title || page.title || t.defaultPageTitle}
             </p>
           </Link>
         ))}
