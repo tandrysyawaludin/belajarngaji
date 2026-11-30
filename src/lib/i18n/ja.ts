@@ -8,7 +8,7 @@ export const ja: Strings = {
   seoHomeBlurb:
     "子ども向けの無料クルアーン学習プラットフォーム。翻訳付きで読み、イクラの文字練習、楽しい教育ゲームができます。",
   seoSurahListBlurb:
-    "114スーラのアラビア語、インドネシア語訳、音読付き。クルアーンを学ぶ子どもにぴったりです。",
+    "アラビア語テキスト、日本語訳、音声朗読付きの全114章。クルアーンを学ぶ子どもにぴったりです。",
   seoIqraBlurb:
     "イクラ1〜6巻を無料でオンライン学習。初心者向けのアラビア文字と読み方の練習。",
   seoGamesBlurb:
@@ -39,7 +39,7 @@ export const ja: Strings = {
   homeIntro:
     "かわいい仲間と一緒にクルアーンを学ぼう。下から活動を選んでね。",
   cardSurahTitle: "クルアーン",
-  cardSurahDesc: "アラビア語とインドネシア語訳を読もう。",
+  cardSurahDesc: "アラビア語の本文と日本語訳で読もう。",
   cardGamesTitle: "ゲーム",
   cardGamesDesc: "クイズ、マッチング、節ゲーム、バーガー屋さん、秘密の箱など楽しい学習。",
   gamesIntro: "好きなゲームを選んで遊びながら学ぼう！",

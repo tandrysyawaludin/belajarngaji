@@ -1,6 +1,8 @@
 // Thin wrapper around fawazahmed0/quran-api, served via jsDelivr.
 // Docs: https://github.com/fawazahmed0/quran-api
 
+import type { Locale } from "@/lib/i18n";
+
 const PRIMARY = "https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1";
 // Some networks block jsDelivr; the README also recommends a statically.io fallback.
 const FALLBACK = "https://cdn.statically.io/gh/fawazahmed0/quran-api/1";
@@ -12,6 +14,15 @@ const FALLBACK = "https://cdn.statically.io/gh/fawazahmed0/quran-api/1";
 // producing "tofu" squares.
 export const ARABIC_EDITION = "ara-quranacademy";
 export const INDONESIAN_EDITION = "ind-indonesianislam";
+
+// Verse-translation edition per UI locale: Indonesian (Kemenag), English
+// (Mustafa Khattab, The Clear Quran — simple, kid-friendly English), and
+// Japanese (Ryoichi Mita).
+export const TRANSLATION_EDITIONS: Record<Locale, string> = {
+  id: "ind-indonesianislam",
+  en: "eng-mustafakhattaba",
+  ja: "jpn-ryoichimita",
+};
 
 export interface ApiVerse {
   chapter: number;
@@ -56,16 +67,19 @@ export interface MergedVerse {
   translation: string;
 }
 
-export async function fetchSurahWithTranslation(chapter: number): Promise<MergedVerse[]> {
-  const [arabic, indonesian] = await Promise.all([
+export async function fetchSurahWithTranslation(
+  chapter: number,
+  locale: Locale = "id",
+): Promise<MergedVerse[]> {
+  const [arabic, translated] = await Promise.all([
     fetchEdition(ARABIC_EDITION, chapter),
-    fetchEdition(INDONESIAN_EDITION, chapter),
+    fetchEdition(TRANSLATION_EDITIONS[locale], chapter),
   ]);
-  const indMap = new Map(indonesian.map((v) => [v.verse, v.text]));
+  const translationMap = new Map(translated.map((v) => [v.verse, v.text]));
   return arabic.map((a) => ({
     verse: a.verse,
     arabic: a.text,
-    translation: indMap.get(a.verse) ?? "",
+    translation: translationMap.get(a.verse) ?? "",
   }));
 }
 

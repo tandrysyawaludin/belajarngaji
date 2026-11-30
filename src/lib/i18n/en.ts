@@ -8,7 +8,7 @@ export const en: Strings = {
   seoHomeBlurb:
     "A free online Qur'an learning platform for children. Read with translation, practice Iqra Arabic letters, and enjoy fun Islamic educational games.",
   seoSurahListBlurb:
-    "All 114 surahs with Arabic text, Indonesian translation, and recitation audio. Perfect for kids learning to read the Qur'an.",
+    "All 114 surahs with Arabic text, English translation, and recitation audio. Perfect for kids learning to read the Qur'an.",
   seoIqraBlurb:
     "Free online Iqra lessons volumes 1–6. Practice Arabic letters and reading basics for young learners.",
   seoGamesBlurb:
@@ -39,7 +39,7 @@ export const en: Strings = {
   homeIntro:
     "Let's learn the Qur'an with cute friends. Pick an activity below.",
   cardSurahTitle: "Qur'an",
-  cardSurahDesc: "Read Arabic text with Indonesian meaning.",
+  cardSurahDesc: "Read the Arabic text with a clear English translation.",
   cardGamesTitle: "Games",
   cardGamesDesc: "Quizzes, matching, verse games, burger chef, secret boxes, and more Qur'an fun.",
   gamesIntro: "Pick your favorite game and learn while playing!",

@@ -1,10 +1,11 @@
 import { fetchSurahWithTranslation } from "@/lib/quran";
 import { getSurah } from "@/data/surahs";
+import { isLocale, type Locale } from "@/lib/i18n";
 
 export const runtime = "nodejs";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -16,10 +17,12 @@ export async function GET(
   if (!meta) {
     return Response.json({ error: "not found" }, { status: 404 });
   }
+  const langParam = new URL(request.url).searchParams.get("lang") ?? "id";
+  const lang: Locale = isLocale(langParam) ? langParam : "id";
   try {
-    const verses = await fetchSurahWithTranslation(chapter);
+    const verses = await fetchSurahWithTranslation(chapter, lang);
     return Response.json(
-      { meta, verses },
+      { meta, verses, lang },
       {
         headers: {
           "Cache-Control":

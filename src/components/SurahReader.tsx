@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Surah } from "@/data/surahs";
+import type { Locale } from "@/lib/i18n";
 import { useLocale, useStrings } from "@/components/LocaleProvider";
 import { PrintButton } from "@/components/PrintButton";
 import { SurahAudio } from "@/components/SurahAudio";
@@ -13,6 +15,13 @@ interface Verse {
   arabic: string;
   translation?: string;
 }
+
+// Caption naming the translation edition actually on screen, per locale.
+const TRANSLATION_SOURCE: Record<Locale, string> = {
+  id: "Terjemahan: Kementerian Agama RI",
+  en: "Translation: Mustafa Khattab (The Clear Quran)",
+  ja: "翻訳：三田了一",
+};
 
 export function SurahReader({
   surah,
@@ -27,6 +36,49 @@ export function SurahReader({
 }) {
   const strings = useStrings();
   const { locale } = useLocale();
+
+  // The server renders Indonesian verses. When the UI locale is en/ja, fetch
+  // that locale's translation from the API route and swap ONLY the
+  // translation text (matched by verse number; the server Arabic stays).
+  // While loading — or if the fetch fails — the Indonesian text stays.
+  const [swap, setSwap] = useState<{ locale: Locale; verses: Verse[] } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!verses || locale === "id") return;
+    let cancelled = false;
+    fetch(`/api/surah/${surah.number}?lang=${locale}`)
+      .then((res) =>
+        res.ok ? res.json() : Promise.reject(new Error("fetch failed")),
+      )
+      .then(
+        (data: { verses?: { verse: number; translation?: string }[] }) => {
+          if (cancelled || !data.verses) return;
+          const byVerse = new Map(
+            data.verses.map((v) => [v.verse, v.translation ?? ""]),
+          );
+          setSwap({
+            locale,
+            verses: verses.map((v) => ({
+              ...v,
+              translation: byVerse.get(v.verse) ?? v.translation,
+            })),
+          });
+        },
+      )
+      .catch(() => {
+        // Keep the Indonesian server verses silently.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [locale, surah.number, verses]);
+
+  const displayVerses =
+    verses && swap && swap.locale === locale ? swap.verses : verses;
+  const displayLocale: Locale =
+    swap && swap.locale === locale ? locale : "id";
+
   const meaning =
     locale === "en"
       ? surah.meaningEn
@@ -84,7 +136,15 @@ export function SurahReader({
         </section>
       )}
 
-      {verses && <SurahVerses surahNumber={surah.number} verses={verses} />}
+      {displayVerses && (
+        <SurahVerses surahNumber={surah.number} verses={displayVerses} />
+      )}
+
+      {displayVerses && (
+        <p className="text-center text-xs font-semibold text-sky-900/50">
+          {TRANSLATION_SOURCE[displayLocale]}
+        </p>
+      )}
     </div>
   );
 }
