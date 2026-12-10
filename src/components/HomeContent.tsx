@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useStrings } from "@/components/LocaleProvider";
 import { CloudPuppy } from "@/components/CloudPuppy";
+import { DailyMission } from "@/components/DailyMission";
 
 const cards = [
   { href: "/surah", titleKey: "cardSurahTitle" as const, descKey: "cardSurahDesc" as const, bg: "from-sky-300 to-blue-400", emoji: "📖" },
@@ -33,6 +34,8 @@ export function HomeContent() {
           </div>
         </div>
       </section>
+
+      <DailyMission />
 
       <section className="rounded-3xl bg-white/90 p-5 shadow-md ring-4 ring-sky-100">
         <h2 className="text-xl font-extrabold text-sky-700">{strings.homeSectionTitle}</h2>
