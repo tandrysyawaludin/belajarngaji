@@ -15,41 +15,65 @@ import { GAME_CARD_DEFS } from "@/lib/games";
 
 const STORAGE_KEY = "belajarngaji:daily-mission:v1";
 
+// Each day earns a different collectible sticker (deterministic by date, so
+// the album always shows the same sticker for the same day).
+const STICKERS = ["⭐", "🌙", "☁️", "🌈", "🎀", "🍓", "🧁"] as const;
+
+function stickerFor(day: string): string {
+  const n = Math.floor(
+    Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10))) /
+      86_400_000,
+  );
+  return STICKERS[((n % STICKERS.length) + STICKERS.length) % STICKERS.length];
+}
+
 const T = {
   id: {
     title: "Misi Hari Ini dari Awan",
-    intro: (game: string) => `Hari ini Awan memilih: ${game}. Main sebentar, lalu kumpulkan stiker bintangmu!`,
+    intro: (game: string) => `Hari ini Awan memilih: ${game}. Main sebentar, lalu kumpulkan stiker barumu!`,
     play: "▶ Mulai Misi",
     playAgain: "▶ Main Lagi",
     collect: "⭐ Aku Sudah Selesai! Ambil Stiker",
-    collected: "Hebat! Stiker bintang hari ini sudah terkumpul. Sampai jumpa di misi besok!",
+    collected: "Hebat! Stiker hari ini sudah terkumpul. Sampai jumpa di misi besok!",
     listen: "🔊 Dengarkan",
     speaking: "⏸ Sedang dibacakan… ketuk untuk berhenti",
     weekLabel: "Stiker 7 hari terakhir",
+    album: "📖 Album Stikerku",
+    albumCount: (n: number) => `Kamu sudah mengumpulkan ${n} stiker. Terus semangat!`,
+    albumEmpty: "Belum ada stiker. Selesaikan misi hari ini untuk stiker pertamamu!",
+    stickerOn: (d: string) => `Stiker tanggal ${d}`,
     speechLang: "id-ID",
   },
   en: {
     title: "Today's Mission from Awan",
-    intro: (game: string) => `Today Awan picked: ${game}. Play for a little while, then collect your star sticker!`,
+    intro: (game: string) => `Today Awan picked: ${game}. Play for a little while, then collect your new sticker!`,
     play: "▶ Start Mission",
     playAgain: "▶ Play Again",
     collect: "⭐ I Finished! Collect My Sticker",
-    collected: "Great job! Today's star sticker is collected. See you at tomorrow's mission!",
+    collected: "Great job! Today's sticker is collected. See you at tomorrow's mission!",
     listen: "🔊 Listen",
     speaking: "⏸ Reading aloud… tap to stop",
     weekLabel: "Stickers from the last 7 days",
+    album: "📖 My Sticker Album",
+    albumCount: (n: number) => `You have collected ${n} sticker${n === 1 ? "" : "s"}. Keep going!`,
+    albumEmpty: "No stickers yet. Finish today's mission for your first sticker!",
+    stickerOn: (d: string) => `Sticker from ${d}`,
     speechLang: "en-US",
   },
   ja: {
     title: "今日のあわんミッション",
-    intro: (game: string) => `今日あわんが選んだのは「${game}」。少し遊んで、星シールをもらおう！`,
+    intro: (game: string) => `今日あわんが選んだのは「${game}」。少し遊んで、新しいシールをもらおう！`,
     play: "▶ ミッション開始",
     playAgain: "▶ もう一度あそぶ",
     collect: "⭐ おわったよ！シールをもらう",
-    collected: "すごい！今日の星シールをゲット。明日のミッションで会おうね！",
+    collected: "すごい！今日のシールをゲット。明日のミッションで会おうね！",
     listen: "🔊 きいてみる",
     speaking: "⏸ よんでいるよ… とめるにはタップ",
     weekLabel: "この7日間のシール",
+    album: "📖 わたしのシール帳",
+    albumCount: (n: number) => `シールを${n}まい集めたよ。その調子！`,
+    albumEmpty: "まだシールがないよ。今日のミッションで最初のシールをもらおう！",
+    stickerOn: (d: string) => `${d}のシール`,
     speechLang: "ja-JP",
   },
 } as const;
@@ -98,6 +122,7 @@ export function DailyMission() {
   const [today, setToday] = useState<string | null>(null);
   const [state, setState] = useState<MissionState>({ pending: null, stickers: [] });
   const [speaking, setSpeaking] = useState(false);
+  const [albumOpen, setAlbumOpen] = useState(false);
 
   useEffect(() => {
     setToday(dayKey(new Date()));
@@ -158,14 +183,16 @@ export function DailyMission() {
       return;
     }
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(`${t.title}. ${t.intro(gameTitle)}`);
+    const u = new SpeechSynthesisUtterance(
+      `${t.title}. ${t.intro(gameTitle)} ${t.albumCount(state.stickers.length)}`,
+    );
     u.lang = t.speechLang;
     u.rate = 0.95;
     u.onend = () => setSpeaking(false);
     u.onerror = () => setSpeaking(false);
     synth.speak(u);
     setSpeaking(true);
-  }, [gameTitle, speaking, t]);
+  }, [gameTitle, speaking, state.stickers.length, t]);
 
   const last7 =
     today === null
@@ -234,10 +261,44 @@ export function DailyMission() {
                     : "bg-white/60 ring-sky-100"
                 }`}
               >
-                {state.stickers.includes(day) ? "⭐" : "☁️"}
+                {state.stickers.includes(day) ? stickerFor(day) : "☁️"}
               </span>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setAlbumOpen((v) => !v)}
+            aria-expanded={albumOpen}
+            className="mt-4 inline-flex min-h-12 items-center rounded-full bg-white/80 px-5 py-3 text-base font-extrabold text-sky-700 shadow ring-2 ring-sky-100 transition active:scale-95"
+          >
+            {t.album} ({state.stickers.length})
+          </button>
+
+          {albumOpen && (
+            <div className="mt-3 rounded-3xl bg-white/70 p-4 ring-2 ring-sky-100">
+              <p className="text-base font-bold text-sky-900/80">
+                {state.stickers.length === 0
+                  ? t.albumEmpty
+                  : t.albumCount(state.stickers.length)}
+              </p>
+              {state.stickers.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[...state.stickers].reverse().map((day) => (
+                    <span
+                      key={day}
+                      role="img"
+                      aria-label={t.stickerOn(day)}
+                      title={day}
+                      className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-100 text-2xl ring-2 ring-amber-200"
+                    >
+                      {stickerFor(day)}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </>
       )}
     </section>
