@@ -12,7 +12,7 @@ import type { LocalizedText } from "@/data/prophets";
 /* Dekorasi Kamar Ngaji v2 — perspective room, hand-drawn SVG furniture,
    pointer-drag decorating. Answer-first: 1 token per new item / wallpaper. */
 
-type Kind = "sajjadah" | "rehal" | "lamp" | "shelf" | "frame" | "plant" | "teddy" | "cushion" | "table" | "lights";
+type Kind = "sajjadah" | "rehal" | "lamp" | "shelf" | "frame" | "plant" | "teddy" | "cushion" | "table" | "lights" | "snow" | "scarfcloud";
 
 interface Placed { uid: number; kind: Kind; x: number; y: number }
 interface WallDef { name: LocalizedText; a: string; b: string }
@@ -23,6 +23,7 @@ const WALLS: WallDef[] = [
   { name: { id: "Mint", en: "Mint", ja: "ミント" }, a: "#DFF9EC", b: "#B7EDD2" },
   { name: { id: "Lilac", en: "Lilac", ja: "ライラック" }, a: "#EFE7FF", b: "#D9C8FF" },
   { name: { id: "Krim", en: "Cream", ja: "クリーム" }, a: "#FFF6DC", b: "#FFE9A8" },
+  { name: { id: "Malam Salju", en: "Snowy Night", ja: "ゆきの夜" }, a: "#3D5A99", b: "#7FA8D9" },
 ];
 
 const ITEMS: { kind: Kind; name: LocalizedText; s: number }[] = [
@@ -36,6 +37,8 @@ const ITEMS: { kind: Kind; name: LocalizedText; s: number }[] = [
   { kind: "cushion", name: { id: "Bantal Awan", en: "Cloud Pillow", ja: "雲のクッション" }, s: 1 },
   { kind: "table", name: { id: "Meja Bunga", en: "Flower Table", ja: "お花テーブル" }, s: 1 },
   { kind: "lights", name: { id: "Lampu Bintang", en: "Star Lights", ja: "星のライト" }, s: 1.15 },
+  { kind: "snow", name: { id: "Gantungan Salju", en: "Snowflake Garland", ja: "雪のガーランド" }, s: 1.15 },
+  { kind: "scarfcloud", name: { id: "Awan Bersyal", en: "Scarf Cloud", ja: "マフラーの雲" }, s: 1 },
 ];
 
 type HintKey = "needToken" | "armed" | "placed" | "deleted" | "selected" | "wallNeedToken";
@@ -150,6 +153,8 @@ const ART: Record<Kind, { l: number; r: number; t: number; b: number }> = {
   cushion: { l: 66, r: 66, t: 54, b: 8 },
   table: { l: 52, r: 52, t: 96, b: 2 },
   lights: { l: 90, r: 90, t: 78, b: 0 },
+  snow: { l: 90, r: 90, t: 84, b: 0 },
+  scarfcloud: { l: 62, r: 62, t: 62, b: 8 },
 };
 
 const ROOM_W = 800, ROOM_H = 560;
@@ -292,6 +297,41 @@ function ItemArt({ kind }: { kind: Kind }) {
               </g>
             );
           })}
+        </g>
+      );
+    case "snow":
+      return (
+        <g>
+          <path d="M-90,-80 Q0,-50 90,-80" fill="none" stroke="#7FA8D9" strokeWidth="3" />
+          {[-68, -34, 0, 34, 68].map((x, i) => {
+            const y = -52 - Math.abs(x) * 0.14;
+            const r = 13 - (i % 2) * 3;
+            return (
+              <g key={i} stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round">
+                <line x1={x} y1={y - 16} x2={x} y2={y - r} stroke="#7FA8D9" strokeWidth="2.4" />
+                {[0, 60, 120].map((a) => {
+                  const rad = (a * Math.PI) / 180;
+                  return <line key={a} x1={x - r * Math.cos(rad)} y1={y - r * Math.sin(rad)} x2={x + r * Math.cos(rad)} y2={y + r * Math.sin(rad)} />;
+                })}
+                <circle cx={x} cy={y} r="3" fill="#BFE6FF" stroke="none" />
+              </g>
+            );
+          })}
+          <path d="M-52,-84 l2.6,5.6 5.6,2.6 -5.6,2.6 -2.6,5.6 -2.6,-5.6 -5.6,-2.6 5.6,-2.6 Z" fill="#FFD66E" className="sparkle" />
+          <path d="M52,-84 l2.6,5.6 5.6,2.6 -5.6,2.6 -2.6,5.6 -2.6,-5.6 -5.6,-2.6 5.6,-2.6 Z" fill="#FFD66E" className="sparkle" />
+        </g>
+      );
+    case "scarfcloud":
+      return (
+        <g>
+          <path d="M-44,-6 a22,22 0 0,1 4,-42 a26,26 0 0,1 46,-10 a22,22 0 0,1 24,22 a20,20 0 0,1 -10,30 l-56,0 a20,20 0 0,1 -8,-20 Z" fill="#FFFFFF" stroke="#BFE6FF" strokeWidth="4" transform="translate(-8 6)" />
+          <circle cx="-18" cy="-30" r="3.4" fill="#23405E" /><circle cx="12" cy="-30" r="3.4" fill="#23405E" />
+          <path d="M-8,-20 q5,5 10,0" stroke="#23405E" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <ellipse cx="-30" cy="-22" rx="6" ry="4" fill="#FFB7D5" /><ellipse cx="24" cy="-22" rx="6" ry="4" fill="#FFB7D5" />
+          <path d="M-34,-12 Q-2,-2 30,-12 L30,-2 Q-2,8 -34,-2 Z" fill="#FF8FBF" />
+          <path d="M18,-4 l4,26 l14,-2 l-6,-24 Z" fill="#FF8FBF" />
+          <path d="M23,20 l1,7 M30,19 l2,7 M36,18 l3,6" stroke="#E7548F" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="-2" cy="-8" r="3" fill="#FFE3F0" /><circle cx="-20" cy="-9" r="2.4" fill="#FFE3F0" />
         </g>
       );
   }
