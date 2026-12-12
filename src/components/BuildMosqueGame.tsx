@@ -9,152 +9,186 @@ import { SurahGate } from "@/components/SurahGate";
 import { useLocale } from "@/components/LocaleProvider";
 import type { LocalizedText } from "@/data/prophets";
 
-/* Bangun Masjid Blok v2 — isometric 3D-style builder.
-   SVG cubes with 3 shaded faces, stackable on an 8x6 baseplate.
-   Answer-first: correct answer = +5 blocks; cubes cost 1, specials 2-3. */
+/* Bangun Masjid Blok — simple voxel builder.
+   A small grass island, a Minecraft-style hotbar (original art/textures),
+   tap-to-place / tap-to-break, rotate view, and undo. Answer-first:
+   a correct answer earns +10 blocks; placing spends them, breaking refunds. */
 
 type PieceType = "cube" | "dome" | "crescent" | "door" | "window" | "minaret";
 interface Piece { type: PieceType; color: string }
+interface Snapshot { stacks: Record<string, Piece[]>; blocks: number }
 
 const COLS = 8, ROWS = 6;
-const TW = 58, TH = 29, CH = 26;
-const OX = 320, OY = 148;
+const TW = 58, TH = 29, CH = 32;
+const OX = 320, OY = 176;
 
-/* Stacking geometry — derived from how Cube actually draws. A cube's top
-   face centre sits CH above its bottomY, and the NEXT piece's bottom face
-   centre sits FACE_H/2 above its own bottomY (FACE_H = its top-face
-   diamond height = its width / 2). So the next piece's bottomY must be:
-     prevBottomY - TOP_OFF[prev] + FACE_H[next] / 2
-   The old code stepped by the full drawn height (CH) instead, leaving a
-   FACE_H/2 = TH/2 (14.5px) sky gap between stacked cubes — they floated.
-   TOP_OFF = distance from a piece's bottomY to the centre of the surface
-   the next piece rests on. */
-const TOP_OFF: Record<PieceType, number> = { cube: CH, door: CH, window: CH, dome: CH + 34, minaret: 58, crescent: 12 };
-const FACE_H: Record<PieceType, number> = { cube: TW / 2, door: TW / 2, window: TW / 2, dome: TW / 2, crescent: TW / 2, minaret: 16 };
-const MAX_TOP = 150;
+/* Stacking geometry: a piece's top resting surface sits TOP_OFF above its
+   bottomY; the next piece's bottom face centre sits FACE_H/2 above its own
+   bottomY, so each level steps by TOP_OFF[prev] - FACE_H[next]/2. */
+const TOP_OFF: Record<PieceType, number> = { cube: CH, door: CH, window: CH, dome: CH + 38, minaret: 72, crescent: 14 };
+const FACE_H: Record<PieceType, number> = { cube: TW / 2, door: TW / 2, window: TW / 2, dome: TW / 2, crescent: TW / 2, minaret: 18 };
 
-/** Cumulative bottomY offsets (from the tile centre) for a stack. */
 function stackOffsets(stack: Piece[]): number[] {
   const out: number[] = [];
   let cur = 0;
   stack.forEach((p, i) => {
-    if (i > 0) cur += TOP_OFF[stack[i - 1].type] - FACE_H[p.type] / 2;
+    if (i > 0) {
+      cur += TOP_OFF[stack[i - 1].type] - FACE_H[p.type] / 2;
+      // A crescent sits on the finial, above the dome/minaret roofline.
+      if (p.type === "crescent" && stack[i - 1].type === "dome") cur += 18;
+      if (p.type === "crescent" && stack[i - 1].type === "minaret") cur += 22;
+    }
     out.push(cur);
   });
   return out;
 }
-/** Height of the stack's resting surface (top face centre) above the tile. */
 function stackTop(stack: Piece[]): number {
   if (stack.length === 0) return 0;
   const offs = stackOffsets(stack);
   return offs[offs.length - 1] + TOP_OFF[stack[stack.length - 1].type];
 }
+
 const COST: Record<PieceType, number> = { cube: 1, door: 2, window: 2, dome: 3, minaret: 3, crescent: 2 };
-const COLORS = ["#7EC8F7", "#FFB7D5", "#7ED8B2", "#B79CFF", "#FFD66E", "#FFFFFF"];
+
+type Texture = "grass" | "brick" | "smooth" | "tile" | "wool" | "planks" | "gold" | "speckle";
+interface Material { id: string; name: LocalizedText; color: string; texture: Texture }
+const MATERIALS: Material[] = [
+  { id: "grass", name: { id: "Blok Rumput", en: "Grass Block", ja: "草ブロック" }, color: "#67C74D", texture: "grass" },
+  { id: "sandstone", name: { id: "Batu Pasir", en: "Sandstone", ja: "砂岩" }, color: "#E7D29A", texture: "brick" },
+  { id: "quartz", name: { id: "Batu Putih", en: "White Stone", ja: "白い石" }, color: "#FFFFFF", texture: "smooth" },
+  { id: "teal", name: { id: "Ubin Toska", en: "Teal Tile", ja: "青緑タイル" }, color: "#35B8A8", texture: "tile" },
+  { id: "wool", name: { id: "Wol Pink", en: "Pink Wool", ja: "ピンクの羊毛" }, color: "#FFB7D5", texture: "wool" },
+  { id: "wood", name: { id: "Papan Kayu", en: "Wood Planks", ja: "木の板" }, color: "#B07A45", texture: "planks" },
+  { id: "gold", name: { id: "Blok Emas", en: "Gold Block", ja: "金ブロック" }, color: "#FFD66E", texture: "gold" },
+];
 const SPECIALS: { type: PieceType; name: LocalizedText; color: string }[] = [
-  { type: "dome", name: { id: "Kubah", en: "Dome", ja: "ドーム" }, color: "#3FBFB2" },
+  { type: "dome", name: { id: "Kubah", en: "Dome", ja: "ドーム" }, color: "#35B8A8" },
   { type: "minaret", name: { id: "Menara", en: "Minaret", ja: "ミナレット" }, color: "#FFFFFF" },
-  { type: "door", name: { id: "Pintu", en: "Door", ja: "ドア" }, color: "#FFF6E8" },
-  { type: "window", name: { id: "Jendela", en: "Window", ja: "窓" }, color: "#EAF7FF" },
+  { type: "door", name: { id: "Pintu", en: "Door", ja: "ドア" }, color: "#E7D29A" },
+  { type: "window", name: { id: "Jendela", en: "Window", ja: "窓" }, color: "#FFFFFF" },
   { type: "crescent", name: { id: "Bulan Sabit", en: "Crescent Moon", ja: "三日月" }, color: "#FFD66E" },
 ];
 
-type HintKey = "start" | "erased" | "tooTall" | "crescentFirst" | "celebrate" | "cleared";
+type HintKey = "start" | "placed" | "broke" | "tooTall" | "crescentFirst" | "topOnly" | "celebrate" | "cleared" | "rotated" | "undo" | "noUndo";
 type HintState = { kind: HintKey } | { kind: "notEnough"; cost: number };
 
 const T = {
   id: {
     title: "Bangun Masjid Blok",
-    subtitle: "Jawab soal dulu, dapat +5 blok, lalu susun masjid 3D-mu!",
+    subtitle: "Jawab soal, dapat +10 blok, lalu bangun masjid kotakmu — ketuk, tumpuk, putar!",
     challengeLine: "Tantangan: bangun 1 kubah, 2 menara, dan 1 pintu!",
     pillDome: "Kubah",
     pillMinaret: (n: number) => `Menara ${n}/2`,
     pillDoor: "Pintu",
     doneChip: "Masjid Selesai!",
-    boardAria: "Papan isometrik untuk membangun masjid",
-    tileTitle: (x: number, y: number) => `Ubin ${x},${y}`,
-    colorTitle: "Blok Warna",
-    costOne: "(1 blok)",
-    specialsTitle: "Potongan Istimewa",
+    boardAria: "Pulau rumput untuk membangun masjid dari blok",
+    tileTitle: (x: number, y: number) => `Kotak ${x},${y}`,
+    hotbarTitle: "Kotak Blok",
+    placeMode: "Pasang",
+    breakMode: "Hancurkan",
+    undoBtn: "Urungkan",
+    rotateLeft: "Putar kiri",
+    rotateRight: "Putar kanan",
     costLabel: (n: number) => `${n} blok`,
-    eraserName: "Penghapus",
-    freeLabel: "gratis",
+    eraserName: "Hancurkan",
+    freeLabel: "kembali",
     celebrateBtn: "Rayakan Masjidku",
-    clearBtn: "Bersihkan Papan",
+    clearBtn: "Bersihkan Pulau",
     tokenUnit: "Blok",
-    earnLabel: "Jawab untuk dapat +5 Blok",
-    rewardLabel: "+5 Blok",
+    earnLabel: "Jawab untuk dapat +10 Blok",
+    rewardLabel: "+10 Blok",
     hints: {
-      start: "Jawab soal untuk dapat +5 blok, lalu ketuk ubin untuk membangun!",
-      erased: "Potongan teratas dihapus",
-      tooTall: "Sudah tinggi sekali! Coba ubin lain ya",
+      start: "Jawab soal untuk dapat +10 blok, pilih blok di kotak bawah, lalu ketuk rumput untuk memasang!",
+      placed: "Blok terpasang! Ketuk di atasnya untuk menumpuk lebih tinggi",
+      broke: "Blok dihancurkan dan kembali ke kantongmu",
+      tooTall: "Sudah tinggi sekali! Coba kotak lain atau putar kameranya",
       crescentFirst: "Bulan sabit ditaruh di atas bangunan — bangun dulu di bawahnya ya",
+      topOnly: "Bulan sabit itu paling atas — tidak bisa ditumpuk lagi ya",
       celebrate: "Masya Allah! Masjidmu selesai — ada kubah, dua menara, dan pintu!",
-      cleared: "Papan dibersihkan — ayo bangun lagi!",
+      cleared: "Pulau dibersihkan — ayo bangun lagi!",
+      rotated: "Kamera diputar — sekarang sisi lain yang terlihat",
+      undo: "Langkah terakhir diurungkan",
+      noUndo: "Belum ada langkah untuk diurungkan",
     } satisfies Record<HintKey, string>,
-    notEnough: (cost: number) => `Blok kurang! Potongan ini butuh ${cost} blok — jawab soal dulu yuk`,
+    notEnough: (cost: number) => `Blok kurang! Ini butuh ${cost} blok — jawab soal dulu yuk`,
   },
   en: {
     title: "Build a Block Mosque",
-    subtitle: "Answer questions, get +5 blocks, then build your 3D mosque!",
+    subtitle: "Answer questions, get +10 blocks, then build your blocky mosque — tap, stack, rotate!",
     challengeLine: "Challenge: build 1 dome, 2 minarets, and 1 door!",
     pillDome: "Dome",
     pillMinaret: (n: number) => `Minarets ${n}/2`,
     pillDoor: "Door",
     doneChip: "Mosque Finished!",
-    boardAria: "Isometric board for building a mosque",
-    tileTitle: (x: number, y: number) => `Tile ${x},${y}`,
-    colorTitle: "Color Blocks",
-    costOne: "(1 block)",
-    specialsTitle: "Special Pieces",
+    boardAria: "Grass island for building a mosque from blocks",
+    tileTitle: (x: number, y: number) => `Square ${x},${y}`,
+    hotbarTitle: "Block Bar",
+    placeMode: "Place",
+    breakMode: "Break",
+    undoBtn: "Undo",
+    rotateLeft: "Rotate left",
+    rotateRight: "Rotate right",
     costLabel: (n: number) => `${n} blocks`,
-    eraserName: "Eraser",
-    freeLabel: "free",
+    eraserName: "Break",
+    freeLabel: "refund",
     celebrateBtn: "Celebrate My Mosque",
-    clearBtn: "Clear the Board",
+    clearBtn: "Clear the Island",
     tokenUnit: "Blocks",
-    earnLabel: "Answer to get +5 Blocks",
-    rewardLabel: "+5 Blocks",
+    earnLabel: "Answer to get +10 Blocks",
+    rewardLabel: "+10 Blocks",
     hints: {
-      start: "Answer a question to get +5 blocks, then tap a tile to build!",
-      erased: "Top piece removed",
-      tooTall: "That's very tall already! Try another tile",
+      start: "Answer a question to get +10 blocks, pick a block below, then tap the grass to place it!",
+      placed: "Block placed! Tap on top of it to stack higher",
+      broke: "Block broken and returned to your bag",
+      tooTall: "That's very tall already! Try another square or rotate the camera",
       crescentFirst: "The crescent goes on top of a building — build something under it first",
+      topOnly: "The crescent is the very top — nothing can stack on it",
       celebrate: "Masha Allah! Your mosque is finished — it has a dome, two minarets, and a door!",
-      cleared: "Board cleared — let's build again!",
+      cleared: "Island cleared — let's build again!",
+      rotated: "Camera rotated — now you can see the other side",
+      undo: "Last step undone",
+      noUndo: "Nothing to undo yet",
     } satisfies Record<HintKey, string>,
-    notEnough: (cost: number) => `Not enough blocks! This piece needs ${cost} blocks — answer a question first`,
+    notEnough: (cost: number) => `Not enough blocks! This needs ${cost} blocks — answer a question first`,
   },
   ja: {
     title: "ブロックモスク作り",
-    subtitle: "もんだいに答えて+5ブロックもらい、3Dモスクを建てよう！",
+    subtitle: "もんだいに答えて+10ブロックもらい、四角いモスクを建てよう — タップ、積む、回す！",
     challengeLine: "チャレンジ：ドーム1つ、ミナレット2つ、ドア1つを建てよう！",
     pillDome: "ドーム",
     pillMinaret: (n: number) => `ミナレット ${n}/2`,
     pillDoor: "ドア",
     doneChip: "モスク完成！",
-    boardAria: "モスクを建てるボード",
-    tileTitle: (x: number, y: number) => `タイル ${x},${y}`,
-    colorTitle: "カラーブロック",
-    costOne: "(1ブロック)",
-    specialsTitle: "特別なピース",
+    boardAria: "ブロックでモスクを建てる草の島",
+    tileTitle: (x: number, y: number) => `マス ${x},${y}`,
+    hotbarTitle: "ブロックバー",
+    placeMode: "置く",
+    breakMode: "こわす",
+    undoBtn: "もどす",
+    rotateLeft: "左に回す",
+    rotateRight: "右に回す",
     costLabel: (n: number) => `${n}ブロック`,
-    eraserName: "消しゴム",
-    freeLabel: "無料",
+    eraserName: "こわす",
+    freeLabel: "もどる",
     celebrateBtn: "モスクをお祝い",
-    clearBtn: "ボードをきれいに",
+    clearBtn: "島をきれいに",
     tokenUnit: "ブロック",
-    earnLabel: "答えて+5ブロック",
-    rewardLabel: "+5 ブロック",
+    earnLabel: "答えて+10ブロック",
+    rewardLabel: "+10 ブロック",
     hints: {
-      start: "もんだいに答えて+5ブロックもらい、タイルをタップして建てよう！",
-      erased: "一番上のピースを消したよ",
-      tooTall: "もうすごく高いよ！ほかのタイルにしてね",
+      start: "もんだいに答えて+10ブロックもらい、下でブロックを選んで、草をタップして置こう！",
+      placed: "ブロックを置いたよ！上をタップするともっと積めるよ",
+      broke: "ブロックをこわして、かばんにもどったよ",
+      tooTall: "もうすごく高いよ！ほかのマスにするか、カメラを回してね",
       crescentFirst: "三日月は建物の上に置くよ — まず下を建ててね",
+      topOnly: "三日月が一番上だよ — その上には積めないよ",
       celebrate: "マシャアッラー！モスクが完成 — ドームと2つのミナレットとドアがあるよ！",
-      cleared: "ボードをきれいにしたよ — また建てよう！",
+      cleared: "島をきれいにしたよ — また建てよう！",
+      rotated: "カメラを回したよ — 反対側が見えるね",
+      undo: "最後のステップをもどしたよ",
+      noUndo: "まだもどすステップがないよ",
     } satisfies Record<HintKey, string>,
-    notEnough: (cost: number) => `ブロックが足りない！このピースは${cost}ブロックいるよ — まずもんだいに答えてね`,
+    notEnough: (cost: number) => `ブロックが足りない！これは${cost}ブロックいるよ — まずもんだいに答えてね`,
   },
 } as const;
 
@@ -162,7 +196,6 @@ interface HintDict {
   hints: Record<HintKey, string>;
   notEnough: (cost: number) => string;
 }
-
 function hintText(h: HintState, t: HintDict): string {
   return h.kind === "notEnough" ? t.notEnough(h.cost) : t.hints[h.kind];
 }
@@ -176,22 +209,114 @@ function shade(hex: string, f: number): string {
   const b = Math.min(255, Math.max(0, Math.round((n & 255) * f)));
   return `rgb(${r},${g},${b})`;
 }
-const proj = (x: number, y: number) => ({ px: OX + (x - y) * (TW / 2), py: OY + (x + y) * (TH / 2) });
 const key = (x: number, y: number) => `${x},${y}`;
 
-/** One isometric cube. (cx, bottomY) = centre of its bottom diamond. */
-function Cube({ cx, bottomY, w = TW, h = CH, color }: { cx: number; bottomY: number; w?: number; h?: number; color: string }) {
+/* Camera rotation: display coordinates for each of the 4 view angles. */
+function toDisplay(x: number, y: number, rot: number): { dx: number; dy: number } {
+  switch (rot % 4) {
+    case 1: return { dx: ROWS - 1 - y, dy: x };
+    case 2: return { dx: COLS - 1 - x, dy: ROWS - 1 - y };
+    case 3: return { dx: y, dy: COLS - 1 - x };
+    default: return { dx: x, dy: y };
+  }
+}
+const projDisplay = (dx: number, dy: number) => ({ px: OX + (dx - dy) * (TW / 2), py: OY + (dx + dy) * (TH / 2) });
+function proj(x: number, y: number, rot: number) {
+  const { dx, dy } = toDisplay(x, y, rot);
+  return projDisplay(dx, dy);
+}
+
+function textureFor(color: string): Texture {
+  return MATERIALS.find((m) => m.color === color)?.texture ?? "speckle";
+}
+
+/** Point inside a cube side face. u: across (0..1), v: down (0..1). */
+function facePoint(side: "left" | "right", cx: number, bottomY: number, w: number, h: number, u: number, v: number) {
   const th = w / 2, topY = bottomY - h;
+  if (side === "left") {
+    // A top-left, B top-centre, D bottom-left
+    return { x: cx - w / 2 + u * (w / 2), y: topY + u * (th / 2) + v * (h - th / 2) };
+  }
+  // A top-centre, B top-right, D bottom-centre
+  return { x: cx + u * (w / 2), y: topY + th / 2 - u * (th / 2) + v * (h - th / 2) };
+}
+function topPoint(cx: number, bottomY: number, w: number, h: number, u: number, v: number) {
+  const topY = bottomY - h;
+  return { x: cx + (u - v) * (w / 2), y: topY - w / 4 + (u + v) * (w / 4) };
+}
+
+const SPECKLES: [number, number][] = [[0.18, 0.28], [0.44, 0.64], [0.68, 0.34], [0.84, 0.76], [0.3, 0.86], [0.58, 0.52]];
+
+/** One voxel cube with a pixel-ish material texture. (cx, bottomY) = centre of its bottom diamond. */
+function Cube({ cx, bottomY, w = TW, h = CH, color, texture }: { cx: number; bottomY: number; w?: number; h?: number; color: string; texture?: Texture }) {
+  const tex = texture ?? textureFor(color);
+  const th = w / 2, topY = bottomY - h;
+  const isGrass = tex === "grass";
+  const topFill = isGrass ? "#79D95F" : shade(color, 1.16);
+  const leftFill = isGrass ? "#8A5A33" : shade(color, 0.94);
+  const rightFill = isGrass ? "#6E4525" : shade(color, 0.74);
+  const line = isGrass ? "rgba(0,0,0,0.22)" : shade(color, 0.68);
+  const speck = isGrass ? "rgba(0,0,0,0.25)" : shade(color, 0.8);
+
+  const sideDetails = (side: "left" | "right") => {
+    const els: React.ReactNode[] = [];
+    const P = (u: number, v: number) => facePoint(side, cx, bottomY, w, h, u, v);
+    if (tex === "brick" || tex === "tile" || tex === "planks") {
+      const rows = tex === "planks" ? [0.25, 0.5, 0.75] : [0.34, 0.67];
+      rows.forEach((v, i) => {
+        const a = P(0, v), b = P(1, v);
+        els.push(<line key={`r${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={line} strokeWidth="1.6" opacity="0.65" />);
+      });
+      if (tex !== "planks") {
+        const cols = tex === "tile" ? [0.34, 0.67] : [0.5];
+        cols.forEach((u, i) => {
+          const a = P(u, 0), b = P(u, 1);
+          els.push(<line key={`c${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={line} strokeWidth="1.6" opacity="0.55" />);
+        });
+        if (tex === "brick") {
+          [[0.25, 0, 0.34], [0.75, 0, 0.34], [0.5, 0.34, 0.67], [0.25, 0.67, 1], [0.75, 0.67, 1]].forEach(([u, v0, v1], i) => {
+            const a = P(u, v0), b = P(u, v1);
+            els.push(<line key={`b${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={line} strokeWidth="1.6" opacity="0.55" />);
+          });
+        }
+      }
+    }
+    if (tex === "gold") {
+      const pts = [P(0.12, 0.14), P(0.88, 0.14), P(0.88, 0.86), P(0.12, 0.86)];
+      els.push(<polygon key="inset" points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={line} strokeWidth="2" opacity="0.7" />);
+    }
+    if (isGrass) {
+      // green fringe hanging over the dirt
+      const pts = [P(0, 0), P(1, 0), P(1, 0.2), P(0.78, 0.34), P(0.55, 0.2), P(0.32, 0.36), P(0, 0.22)];
+      els.push(<polygon key="fringe" points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill={side === "left" ? "#5FB84A" : "#4CA53B"} />);
+    }
+    SPECKLES.forEach(([u, v], i) => {
+      if (isGrass && v < 0.4) return;
+      const p = P(u, v);
+      els.push(<rect key={`s${i}`} x={p.x - 2} y={p.y - 2} width="4" height="4" fill={speck} opacity={tex === "wool" ? 0.4 : 0.55} />);
+    });
+    return <g key={side}>{els}</g>;
+  };
+
   return (
     <g>
-      <polygon points={`${cx},${topY - th / 2} ${cx + w / 2},${topY} ${cx},${topY + th / 2} ${cx - w / 2},${topY}`} fill={shade(color, 1.18)} stroke="#ffffff" strokeWidth="1" />
-      <polygon points={`${cx - w / 2},${topY} ${cx},${topY + th / 2} ${cx},${bottomY} ${cx - w / 2},${bottomY - th / 2}`} fill={shade(color, 0.92)} stroke="#ffffff" strokeWidth="1" />
-      <polygon points={`${cx + w / 2},${topY} ${cx},${topY + th / 2} ${cx},${bottomY} ${cx + w / 2},${bottomY - th / 2}`} fill={shade(color, 0.72)} stroke="#ffffff" strokeWidth="1" />
-      {/* studs like a toy brick */}
-      <ellipse cx={cx - w / 5} cy={topY - 1} rx={w / 9} ry={w / 16} fill={shade(color, 1.3)} />
-      <ellipse cx={cx + w / 5} cy={topY - 1} rx={w / 9} ry={w / 16} fill={shade(color, 1.3)} />
+      <polygon points={`${cx - w / 2},${topY} ${cx},${topY + th / 2} ${cx},${bottomY} ${cx - w / 2},${bottomY - th / 2}`} fill={leftFill} stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+      <polygon points={`${cx + w / 2},${topY} ${cx},${topY + th / 2} ${cx},${bottomY} ${cx + w / 2},${bottomY - th / 2}`} fill={rightFill} stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+      {sideDetails("left")}
+      {sideDetails("right")}
+      <polygon points={`${cx},${topY - th / 2} ${cx + w / 2},${topY} ${cx},${topY + th / 2} ${cx - w / 2},${topY}`} fill={topFill} stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+      {SPECKLES.slice(0, 4).map(([u, v], i) => {
+        const p = topPoint(cx, bottomY, w, h, u, v);
+        return <rect key={`t${i}`} x={p.x - 2} y={p.y - 1.5} width="4" height="3" fill={isGrass ? "#4CA53B" : shade(color, 0.88)} opacity="0.6" />;
+      })}
     </g>
   );
+}
+
+function archPath(side: "left" | "right", cx: number, bottomY: number, u0: number, u1: number, vTop: number, vBottom: number) {
+  const P = (u: number, v: number) => facePoint(side, cx, bottomY, TW, CH, u, v);
+  const a = P(u0, vBottom), b = P(u0, vTop + 0.18), c = P((u0 + u1) / 2, vTop), d = P(u1, vTop + 0.18), e = P(u1, vBottom);
+  return `M${a.x},${a.y} L${b.x},${b.y} Q${c.x},${c.y - 4} ${d.x},${d.y} L${e.x},${e.y} Z`;
 }
 
 function PieceArt({ piece, cx, bottomY }: { piece: Piece; cx: number; bottomY: number }) {
@@ -199,40 +324,61 @@ function PieceArt({ piece, cx, bottomY }: { piece: Piece; cx: number; bottomY: n
   switch (piece.type) {
     case "cube":
       return <Cube cx={cx} bottomY={bottomY} color={piece.color} />;
-    case "door":
+    case "door": {
+      const knob = facePoint("right", cx, bottomY, TW, CH, 0.62, 0.62);
       return (<g>
-        <Cube cx={cx} bottomY={bottomY} color={piece.color} />
-        <path d={`M${cx - 11},${bottomY - 1} L${cx - 11},${topY + 13} Q${cx},${topY + 2} ${cx + 11},${topY + 13} L${cx + 11},${bottomY - 1} Z`} fill="#9A6B3F" stroke="#7A4E27" strokeWidth="2" />
-        <circle cx={cx + 5} cy={topY + 19} r="2.2" fill="#FFD66E" />
+        <Cube cx={cx} bottomY={bottomY} color={piece.color} texture="brick" />
+        <path d={archPath("right", cx, bottomY, 0.26, 0.74, 0.08, 1)} fill="#8A5A33" stroke="#6E4525" strokeWidth="2.4" />
+        <path d={archPath("right", cx, bottomY, 0.36, 0.64, 0.2, 0.96)} fill="#A9713F" />
+        <circle cx={knob.x} cy={knob.y} r="2.6" fill="#FFD66E" stroke="#B8860B" strokeWidth="1" />
       </g>);
+    }
     case "window":
       return (<g>
-        <Cube cx={cx} bottomY={bottomY} color={piece.color} />
-        <path d={`M${cx - 10},${bottomY - 4} L${cx - 10},${topY + 12} Q${cx},${topY + 3} ${cx + 10},${topY + 12} L${cx + 10},${bottomY - 4} Z`} fill="#7EC8F7" stroke="#E9B949" strokeWidth="2.4" />
-        <line x1={cx} y1={topY + 7} x2={cx} y2={bottomY - 4} stroke="#E9B949" strokeWidth="2" />
+        <Cube cx={cx} bottomY={bottomY} color={piece.color} texture="smooth" />
+        {(["left", "right"] as const).map((side) => {
+          const vLineA = facePoint(side, cx, bottomY, TW, CH, 0.5, 0.16);
+          const vLineB = facePoint(side, cx, bottomY, TW, CH, 0.5, 0.8);
+          const hLineA = facePoint(side, cx, bottomY, TW, CH, 0.28, 0.52);
+          const hLineB = facePoint(side, cx, bottomY, TW, CH, 0.72, 0.52);
+          return (<g key={side}>
+            <path d={archPath(side, cx, bottomY, 0.26, 0.74, 0.1, 0.82)} fill="#9ADCF7" stroke="#E9B949" strokeWidth="2.6" />
+            <line x1={vLineA.x} y1={vLineA.y} x2={vLineB.x} y2={vLineB.y} stroke="#E9B949" strokeWidth="2" />
+            <line x1={hLineA.x} y1={hLineA.y} x2={hLineB.x} y2={hLineB.y} stroke="#E9B949" strokeWidth="2" />
+          </g>);
+        })}
       </g>);
     case "dome":
       return (<g>
-        <Cube cx={cx} bottomY={bottomY} color="#FFFFFF" />
-        <path d={`M${cx - 25},${topY + 2} C${cx - 25},${topY - 24} ${cx - 11},${topY - 33} ${cx},${topY - 35} C${cx + 11},${topY - 33} ${cx + 25},${topY - 24} ${cx + 25},${topY + 2} Z`} fill={piece.color} stroke={shade(piece.color, 0.75)} strokeWidth="2" />
-        <path d={`M${cx - 14},${topY - 20} C${cx - 8},${topY - 27} ${cx - 3},${topY - 30} ${cx},${topY - 31}`} stroke="#ffffff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.65" />
-        <line x1={cx} y1={topY - 35} x2={cx} y2={topY - 44} stroke="#E9B949" strokeWidth="3" />
-        <path d={`M${cx + 5},${topY - 52} a7,7 0 1,0 4,10 a5.6,5.6 0 1,1 -4,-10 Z`} fill="#FFD66E" />
+        <Cube cx={cx} bottomY={bottomY} color="#FFFFFF" texture="smooth" />
+        <path d={`M${cx - 26},${topY + 3} C${cx - 26},${topY - 22} ${cx - 12},${topY - 34} ${cx},${topY - 37} C${cx + 12},${topY - 34} ${cx + 26},${topY - 22} ${cx + 26},${topY + 3} Z`} fill={piece.color} stroke={shade(piece.color, 0.72)} strokeWidth="2" />
+        <path d={`M${cx - 15},${topY - 19} C${cx - 9},${topY - 27} ${cx - 4},${topY - 31} ${cx},${topY - 32}`} stroke="#ffffff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.65" />
+        <line x1={cx} y1={topY - 37} x2={cx} y2={topY - 46} stroke="#E9B949" strokeWidth="3" />
+        <path d={`M${cx + 5},${topY - 55} a7,7 0 1,0 4,10 a5.6,5.6 0 1,1 -4,-10 Z`} fill="#FFD66E" />
       </g>);
     case "minaret":
       return (<g>
-        <Cube cx={cx} bottomY={bottomY} w={32} h={58} color={piece.color} />
-        <ellipse cx={cx} cy={bottomY - 44} rx="20" ry="7" fill="#7EC8F7" stroke="#4A9BD8" strokeWidth="2" />
-        <path d={`M${cx - 12},${bottomY - 48} L${cx},${bottomY - 70} L${cx + 12},${bottomY - 48} Z`} fill="#3FBFB2" stroke="#2A968B" strokeWidth="2" />
-        <path d={`M${cx + 3},${bottomY - 76} a5,5 0 1,0 3,7 a4,4 0 1,1 -3,-7 Z`} fill="#FFD66E" />
-        <path d={`M${cx - 6},${bottomY - 16} L${cx - 6},${bottomY - 24} Q${cx},${bottomY - 28} ${cx + 6},${bottomY - 24} L${cx + 6},${bottomY - 16} Z`} fill="#7EC8F7" />
+        <Cube cx={cx} bottomY={bottomY} w={34} h={58} color={piece.color} texture="smooth" />
+        <Cube cx={cx} bottomY={bottomY - 46} w={50} h={10} color="#7EC8F7" texture="tile" />
+        <path d={`M${cx - 15},${bottomY - 56} L${cx},${bottomY - 82} L${cx + 15},${bottomY - 56} Z`} fill="#35B8A8" stroke="#2A968B" strokeWidth="2" />
+        <path d={`M${cx + 3},${bottomY - 88} a5,5 0 1,0 3,7 a4,4 0 1,1 -3,-7 Z`} fill="#FFD66E" />
+        <path d={`M${cx - 6},${bottomY - 14} L${cx - 6},${bottomY - 23} Q${cx},${bottomY - 27} ${cx + 6},${bottomY - 23} L${cx + 6},${bottomY - 14} Z`} fill="#7EC8F7" stroke="#E9B949" strokeWidth="1.6" />
       </g>);
     case "crescent":
       return (<g>
-        <line x1={cx} y1={bottomY} x2={cx} y2={bottomY - 12} stroke="#E9B949" strokeWidth="3" />
-        <path d={`M${cx + 8},${bottomY - 30} a11,11 0 1,0 6,16 a8.8,8.8 0 1,1 -6,-16 Z`} fill="#FFD66E" stroke="#E9B949" strokeWidth="1.6" />
+        <line x1={cx} y1={bottomY} x2={cx} y2={bottomY - 14} stroke="#E9B949" strokeWidth="3.4" />
+        <path d={`M${cx + 8},${bottomY - 33} a11,11 0 1,0 6,16 a8.8,8.8 0 1,1 -6,-16 Z`} fill="#FFD66E" stroke="#E9B949" strokeWidth="1.6" />
       </g>);
   }
+}
+
+function PickaxeIcon() {
+  return (
+    <svg viewBox="-24 -24 48 48" className="h-11 w-11" aria-hidden="true">
+      <path d="M-4,18 L8,-6" stroke="#8A5A33" strokeWidth="6" strokeLinecap="round" />
+      <path d="M-18,-12 Q0,-22 18,-10 Q8,-12 4,-4 L-2,-8 Q-10,-14 -18,-12 Z" fill="#C7D2DE" stroke="#7C8DA0" strokeWidth="2.4" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 export function BuildMosqueGame() {
@@ -241,8 +387,11 @@ export function BuildMosqueGame() {
   const [stacks, setStacks] = useState<Record<string, Piece[]>>({});
   const [blocks, setBlocks] = useState(0);
   const [earnOpen, setEarnOpen] = useState(false);
-  const [sel, setSel] = useState<{ type: PieceType; color: string }>({ type: "cube", color: COLORS[0] });
+  const [sel, setSel] = useState<{ type: PieceType; color: string }>({ type: "cube", color: MATERIALS[1].color });
   const [eraser, setEraser] = useState(false);
+  const [rot, setRot] = useState(0);
+  const [history, setHistory] = useState<Snapshot[]>([]);
+  const [lastKey, setLastKey] = useState<string | null>(null);
   const [hint, setHint] = useState<HintState>({ kind: "start" });
   const [celebrated, setCelebrated] = useState(false);
   const loaded = useRef(false);
@@ -273,39 +422,84 @@ export function BuildMosqueGame() {
   useEffect(() => {
     if (challengeDone && !celebrated) {
       setCelebrated(true);
-      confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#3FBFB2", "#ffffff"] });
+      confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#35B8A8", "#ffffff"] });
       setHint({ kind: "celebrate" });
     }
     if (!challengeDone) setCelebrated(false);
   }, [challengeDone, celebrated]);
+
+  const pushHistory = () => setHistory((h) => [...h.slice(-19), { stacks, blocks }]);
 
   const tapTile = (x: number, y: number) => {
     const k = key(x, y);
     const stack = stacks[k] ?? [];
     if (eraser) {
       if (stack.length === 0) return;
+      pushHistory();
+      const removed = stack[stack.length - 1];
       setStacks((s) => ({ ...s, [k]: stack.slice(0, -1) }));
-      setHint({ kind: "erased" });
+      setBlocks((b) => b + COST[removed.type]);
+      setLastKey(k);
+      setHint({ kind: "broke" });
       return;
     }
     const nextStack = [...stack, { type: sel.type, color: sel.color }];
-    if (stack.length >= 6 || stackTop(nextStack) > MAX_TOP) { setHint({ kind: "tooTall" }); return; }
+    const { py } = proj(x, y, rot);
+    if (stack.length >= 6 || py - stackTop(nextStack) < 62) { setHint({ kind: "tooTall" }); return; }
     if (sel.type === "crescent" && stack.length === 0) { setHint({ kind: "crescentFirst" }); return; }
+    if (stack[stack.length - 1]?.type === "crescent") { setHint({ kind: "topOnly" }); return; }
     const cost = COST[sel.type];
     if (blocks < cost) { setEarnOpen(true); setHint({ kind: "notEnough", cost }); return; }
+    pushHistory();
     setBlocks((b) => b - cost);
-    setStacks((s) => ({ ...s, [k]: [...stack, { type: sel.type, color: sel.color }] }));
+    setStacks((s) => ({ ...s, [k]: nextStack }));
+    setLastKey(k);
+    setHint({ kind: "placed" });
   };
 
-  const tiles: { x: number; y: number }[] = [];
-  for (let sIdx = 0; sIdx < COLS + ROWS - 1; sIdx++)
-    for (let x = 0; x < COLS; x++) { const y = sIdx - x; if (y >= 0 && y < ROWS) tiles.push({ x, y }); }
+  const undo = () => {
+    const prev = history[history.length - 1];
+    if (!prev) { setHint({ kind: "noUndo" }); return; }
+    setHistory((h) => h.slice(0, -1));
+    setStacks(prev.stacks);
+    setBlocks(prev.blocks);
+    setHint({ kind: "undo" });
+  };
 
-  const plateTop = proj(0, 0), plateRight = proj(COLS - 1, 0), plateBottom = proj(COLS - 1, ROWS - 1), plateLeft = proj(0, ROWS - 1);
+  const rotate = (dir: 1 | -1) => {
+    setRot((r) => (r + dir + 4) % 4);
+    setHint({ kind: "rotated" });
+  };
+
+  const tiles: { x: number; y: number; dx: number; dy: number }[] = [];
+  for (let x = 0; x < COLS; x++)
+    for (let y = 0; y < ROWS; y++) {
+      const { dx, dy } = toDisplay(x, y, rot);
+      tiles.push({ x, y, dx, dy });
+    }
+  tiles.sort((a, b) => a.dx + a.dy - (b.dx + b.dy) || a.dx - b.dx);
+
+  const dCols = rot % 2 === 1 ? ROWS : COLS;
+  const dRows = rot % 2 === 1 ? COLS : ROWS;
+  const plateTop = projDisplay(0, 0), plateRight = projDisplay(dCols - 1, 0);
+  const plateBottom = projDisplay(dCols - 1, dRows - 1), plateLeft = projDisplay(0, dRows - 1);
+  const islandDepth = 40;
+
+  const selectedName = eraser
+    ? t.eraserName
+    : sel.type === "cube"
+      ? (MATERIALS.find((m) => m.color === sel.color)?.name[locale] ?? t.hotbarTitle)
+      : (SPECIALS.find((s) => s.type === sel.type)?.name[locale] ?? t.hotbarTitle);
+  const selectedCost = eraser ? t.freeLabel : t.costLabel(COST[sel.type]);
+
+  const slotClass = (active: boolean) =>
+    `relative flex h-[76px] w-[68px] flex-col items-center justify-center gap-0.5 rounded-xl border-4 shadow-inner transition active:scale-95 ${
+      active ? "border-amber-300 bg-slate-500 ring-4 ring-amber-200/70" : "border-slate-900 bg-slate-600"
+    }`;
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="bangun-masjid" title={{ id: "Bangun Masjid Blok", en: "Build a Block Mosque", ja: "ブロックモスク作り" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat blok", en: "Answer a question to get blocks", ja: "もんだいに答えてブロックをもらおう" } }, { icon: "🧱", text: { id: "Ketuk ubin untuk menaruh. Ketuk lagi untuk menumpuk", en: "Tap a tile to place. Tap again to stack", ja: "タイルをタップして置こう。もう一度タップで積めるよ" } }, { icon: "🕌", text: { id: "Selesaikan tantangan: kubah, menara, pintu!", en: "Finish the challenge: dome, minaret, door!", ja: "チャレンジを完成させよう：ドーム、ミナレット、ドア！" } }]} />
+      <GameGuide gameId="bangun-masjid" title={{ id: "Bangun Masjid Blok", en: "Build a Block Mosque", ja: "ブロックモスク作り" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat +10 blok", en: "Answer a question to get +10 blocks", ja: "もんだいに答えて+10ブロックもらおう" } }, { icon: "🧱", text: { id: "Pilih blok di kotak bawah, ketuk rumput untuk memasang, ketuk lagi untuk menumpuk", en: "Pick a block in the bar below, tap the grass to place, tap again to stack", ja: "下のバーでブロックを選んで、草をタップして置こう。もう一度で積めるよ" } }, { icon: "🕌", text: { id: "Putar kamera dan selesaikan tantangan: kubah, menara, pintu!", en: "Rotate the camera and finish the challenge: dome, minaret, door!", ja: "カメラを回してチャレンジ完成：ドーム、ミナレット、ドア！" } }]} />
       <SurahGate gameId="bangun-masjid" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
@@ -317,10 +511,7 @@ export function BuildMosqueGame() {
 
       <TokenBar balance={blocks} unit={t.tokenUnit} earnLabel={t.earnLabel} onEarnClick={() => setEarnOpen(true)} />
 
-      {/* challenge — the goal, stated in one sentence before playing */}
-      <p className="text-center text-lg font-extrabold text-sky-800">
-        {t.challengeLine}
-      </p>
+      <p className="text-center text-lg font-extrabold text-sky-800">{t.challengeLine}</p>
       <div className="flex flex-wrap gap-2">
         <ChallengePill done={counts.dome >= 1} label={t.pillDome} />
         <ChallengePill done={counts.minaret >= 2} label={t.pillMinaret(Math.min(2, counts.minaret))} />
@@ -328,39 +519,72 @@ export function BuildMosqueGame() {
         {challengeDone && <span className="chip-token">{t.doneChip}</span>}
       </div>
 
-      {/* ISO SCENE */}
-      <div className="card-cloud overflow-hidden p-2">
-        <svg viewBox="0 0 640 520" className="block h-auto w-full select-none" role="application" aria-label={t.boardAria}>
+      {/* VOXEL ISLAND */}
+      <div className="card-cloud relative overflow-hidden p-2">
+        <button type="button" aria-label={t.rotateLeft} onClick={() => rotate(-1)}
+          className="absolute left-3 top-3 z-10 grid h-12 w-12 place-items-center rounded-full border-[3px] border-white bg-white/90 text-2xl font-extrabold text-sky-700 shadow active:scale-95">
+          ⟲
+        </button>
+        <button type="button" aria-label={t.rotateRight} onClick={() => rotate(1)}
+          className="absolute right-3 top-3 z-10 grid h-12 w-12 place-items-center rounded-full border-[3px] border-white bg-white/90 text-2xl font-extrabold text-sky-700 shadow active:scale-95">
+          ⟳
+        </button>
+        <svg viewBox="0 0 640 560" className="block h-auto w-full select-none" role="application" aria-label={t.boardAria}>
           <defs>
-            <linearGradient id="isoSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8ED6FF" /><stop offset="70%" stopColor="#EAF7FF" /><stop offset="100%" stopColor="#FFF3F8" />
+            <linearGradient id="voxelSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#7ED0FF" /><stop offset="65%" stopColor="#DFF4FF" /><stop offset="100%" stopColor="#FFF3F8" />
             </linearGradient>
           </defs>
-          <rect width="640" height="520" fill="url(#isoSky)" />
-          <circle cx="556" cy="62" r="26" fill="#FFD66E" stroke="#F5B81E" strokeWidth="3" />
-          <g className="cloud-drift">
-            <ellipse cx="110" cy="64" rx="42" ry="18" fill="#fff" /><ellipse cx="140" cy="54" rx="28" ry="15" fill="#fff" />
-            <ellipse cx="430" cy="40" rx="34" ry="14" fill="#fff" opacity="0.9" />
+          <rect width="640" height="560" fill="url(#voxelSky)" />
+          {/* square sun + blocky clouds */}
+          <rect x="528" y="34" width="52" height="52" fill="#FFD66E" stroke="#F5B81E" strokeWidth="4" />
+          <g fill="#ffffff" opacity="0.95">
+            <rect x="56" y="52" width="92" height="24" /><rect x="76" y="34" width="52" height="24" />
+            <rect x="392" y="30" width="76" height="20" /><rect x="410" y="16" width="40" height="20" />
+            <rect x="150" y="104" width="64" height="18" opacity="0.8" />
           </g>
-          <path d="M0,470 Q120,430 260,462 T640,452 L640,520 L0,520 Z" fill="#B7EDD2" />
-          <path d="M0,492 Q180,462 360,488 T640,482 L640,520 L0,520 Z" fill="#8FE0B8" />
+          {/* distant blocky hills */}
+          <path d="M0,470 L90,470 L90,430 L180,430 L180,462 L300,462 L300,438 L430,438 L430,466 L540,466 L540,434 L640,434 L640,560 L0,560 Z" fill="#A9E6C3" />
+          <path d="M0,512 L140,512 L140,486 L320,486 L320,508 L480,508 L480,484 L640,484 L640,560 L0,560 Z" fill="#7ED8A8" />
 
-          {/* plate thickness */}
-          <polygon points={`${plateRight.px + TW / 2},${plateRight.py} ${plateBottom.px},${plateBottom.py + TH / 2} ${plateBottom.px},${plateBottom.py + TH / 2 + 18} ${plateRight.px + TW / 2},${plateRight.py + 18}`} fill="#D9A05F" />
-          <polygon points={`${plateLeft.px - TW / 2},${plateLeft.py} ${plateBottom.px},${plateBottom.py + TH / 2} ${plateBottom.px},${plateBottom.py + TH / 2 + 18} ${plateLeft.px - TW / 2},${plateLeft.py + 18}`} fill="#B97F3E" />
-          <polygon points={`${plateTop.px},${plateTop.py - TH / 2} ${plateRight.px + TW / 2},${plateRight.py} ${plateBottom.px},${plateBottom.py + TH / 2} ${plateLeft.px - TW / 2},${plateLeft.py}`} fill="#FFF9EC" />
+          {/* island dirt sides */}
+          <polygon points={`${plateRight.px + TW / 2},${plateRight.py} ${plateBottom.px},${plateBottom.py + TH / 2} ${plateBottom.px},${plateBottom.py + TH / 2 + islandDepth} ${plateRight.px + TW / 2},${plateRight.py + islandDepth}`} fill="#7A4E27" />
+          <polygon points={`${plateLeft.px - TW / 2},${plateLeft.py} ${plateBottom.px},${plateBottom.py + TH / 2} ${plateBottom.px},${plateBottom.py + TH / 2 + islandDepth} ${plateLeft.px - TW / 2},${plateLeft.py + islandDepth}`} fill="#96622F" />
+          {SPECKLES.map(([u, v], i) => (
+            <rect key={`dirt${i}`} x={plateLeft.px + u * (plateBottom.px - plateLeft.px) - 3} y={plateLeft.py + 12 + v * 26} width="6" height="6" fill="rgba(0,0,0,0.25)" />
+          ))}
+          {SPECKLES.map(([u, v], i) => (
+            <rect key={`dirtR${i}`} x={plateBottom.px + u * (plateRight.px - plateBottom.px) - 3} y={plateRight.py + 14 + v * 26} width="6" height="6" fill="rgba(0,0,0,0.3)" />
+          ))}
 
-          {/* tiles */}
+          {/* grass tiles + sand path + suggested mosque footprint */}
           {tiles.map(({ x, y }) => {
-            const { px, py } = proj(x, y);
-            return (<polygon key={`t${x}-${y}`} points={`${px},${py - TH / 2} ${px + TW / 2},${py} ${px},${py + TH / 2} ${px - TW / 2},${py}`} fill={(x + y) % 2 === 0 ? "#FFF3D6" : "#FFE9BC"} stroke="#EBCB8B" strokeWidth="1" />);
+            const { px, py } = proj(x, y, rot);
+            const isPath = (x === 3 || x === 4) && y >= 4;
+            const inFootprint = x >= 2 && x <= 5 && y >= 1 && y <= 3;
+            return (
+              <g key={`t${x}-${y}`}>
+                <polygon
+                  points={`${px},${py - TH / 2} ${px + TW / 2},${py} ${px},${py + TH / 2} ${px - TW / 2},${py}`}
+                  fill={isPath ? ((x + y) % 2 === 0 ? "#E7D29A" : "#DCC284") : (x + y) % 2 === 0 ? "#79D95F" : "#68C94E"}
+                  stroke={inFootprint ? "#ffffff" : "rgba(0,0,0,0.14)"}
+                  strokeWidth={inFootprint ? 2 : 1}
+                  strokeDasharray={inFootprint ? "5 4" : undefined}
+                />
+                {!isPath && (x * 7 + y * 3) % 5 === 0 && (
+                  <g fill="#4CA53B">
+                    <rect x={px - 8} y={py - 3} width="4" height="4" />
+                    <rect x={px + 5} y={py + 2} width="4" height="4" />
+                  </g>
+                )}
+              </g>
+            );
           })}
 
-          {/* stacks back-to-front — each level's bottomY comes from
-              stackOffsets, so every piece sits exactly on the one below */}
+          {/* stacks back-to-front */}
           {tiles.map(({ x, y }) => {
             const stack = stacks[key(x, y)] ?? [];
-            const { px, py } = proj(x, y);
+            const { px, py } = proj(x, y, rot);
             const offs = stackOffsets(stack);
             return (
               <g key={`s${x}-${y}`}>
@@ -371,14 +595,24 @@ export function BuildMosqueGame() {
             );
           })}
 
-          {/* click layer at stack tops */}
+          {/* big tap targets: whole column, front columns win */}
           {tiles.map(({ x, y }) => {
-            const stack = stacks[key(x, y)] ?? [];
-            const { px, py } = proj(x, y);
+            const k = key(x, y);
+            const stack = stacks[k] ?? [];
+            const { px, py } = proj(x, y, rot);
             const cy = py - stackTop(stack);
+            const active = lastKey === k && stack.length > 0;
             return (
-              <polygon key={`c${x}-${y}`} points={`${px},${cy - TH / 2} ${px + TW / 2},${cy} ${px},${cy + TH / 2} ${px - TW / 2},${cy}`}
-                fill="transparent" style={{ cursor: "pointer" }} onClick={() => tapTile(x, y)}>
+              <polygon
+                key={`c${x}-${y}`}
+                points={`${px},${cy - TH / 2} ${px + TW / 2},${cy} ${px + TW / 2},${py} ${px},${py + TH / 2} ${px - TW / 2},${py} ${px - TW / 2},${cy}`}
+                fill={active ? "rgba(255,255,255,0.14)" : "transparent"}
+                stroke={active ? "#ffffff" : "transparent"}
+                strokeWidth={active ? 2.4 : 0}
+                strokeDasharray={active ? "6 4" : undefined}
+                style={{ cursor: "pointer" }}
+                onClick={() => tapTile(x, y)}
+              >
                 <title>{t.tileTitle(x + 1, y + 1)}</title>
               </polygon>
             );
@@ -388,51 +622,67 @@ export function BuildMosqueGame() {
 
       <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hintText(hint, t)}</p>
 
-      {/* palette */}
-      <div className="card-cloud p-4">
-        <p className="text-base font-extrabold text-sky-800">{t.colorTitle} <span className="font-bold text-pink-500">{t.costOne}</span></p>
-        <div className="tray-scroll no-scrollbar">
-          {COLORS.map((c) => (
-            <button key={c} type="button" onClick={() => { setSel({ type: "cube", color: c }); setEraser(false); }}
-              className={`rounded-3xl border-[3px] p-1.5 shadow-sm transition active:scale-95 ${!eraser && sel.type === "cube" && sel.color === c ? "border-sky-500 ring-4 ring-sky-200" : "border-white bg-white"}`}>
-              <svg viewBox="-32 -34 64 68" className="h-14 w-14" aria-hidden="true"><Cube cx={0} bottomY={16} w={52} h={24} color={c} /></svg>
-            </button>
-          ))}
+      {/* mode + undo */}
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setEraser(false)}
+          className={`min-h-12 flex-1 rounded-full border-[3px] text-base font-extrabold shadow transition active:scale-95 ${!eraser ? "border-emerald-300 bg-emerald-400 text-white" : "border-white bg-white/85 text-sky-800"}`}>
+          🧱 {t.placeMode}
+        </button>
+        <button type="button" onClick={() => setEraser(true)}
+          className={`min-h-12 flex-1 rounded-full border-[3px] text-base font-extrabold shadow transition active:scale-95 ${eraser ? "border-rose-300 bg-rose-400 text-white" : "border-white bg-white/85 text-sky-800"}`}>
+          ⛏️ {t.breakMode}
+        </button>
+        <button type="button" onClick={undo}
+          className="min-h-12 flex-1 rounded-full border-[3px] border-white bg-white/85 text-base font-extrabold text-sky-800 shadow transition active:scale-95">
+          ↩️ {t.undoBtn}
+        </button>
+      </div>
+
+      {/* HOTBAR */}
+      <div className="rounded-[1.75rem] bg-slate-800/95 p-3 shadow-lg">
+        <div className="flex items-baseline justify-between gap-2 px-1">
+          <p className="text-base font-extrabold text-white">{t.hotbarTitle}</p>
+          <p className="truncate text-sm font-bold text-amber-200">{selectedName} · {selectedCost}</p>
         </div>
-        <p className="mt-1 text-base font-extrabold text-sky-800">{t.specialsTitle}</p>
         <div className="tray-scroll no-scrollbar">
-          {SPECIALS.map((sp) => (
-            <button key={sp.type} type="button" onClick={() => { setSel({ type: sp.type, color: sp.color }); setEraser(false); }}
-              className={`flex w-24 flex-col items-center rounded-3xl border-[3px] bg-sky-50 p-1.5 shadow-sm transition active:scale-95 ${!eraser && sel.type === sp.type ? "border-pink-400 ring-4 ring-pink-200" : "border-white"}`}>
-              <svg viewBox="-34 -78 68 96" className="h-14 w-14" aria-hidden="true"><PieceArt piece={{ type: sp.type, color: sp.color }} cx={0} bottomY={14} /></svg>
-              <span className="text-[13px] font-extrabold leading-tight text-sky-900">{sp.name[locale]}</span>
-              <span className="text-[12px] font-bold text-pink-500">{t.costLabel(COST[sp.type])}</span>
+          {MATERIALS.map((m) => (
+            <button key={m.id} type="button" aria-label={m.name[locale]}
+              onClick={() => { setSel({ type: "cube", color: m.color }); setEraser(false); }}
+              className={slotClass(!eraser && sel.type === "cube" && sel.color === m.color)}>
+              <svg viewBox="-34 -42 68 78" className="h-11 w-11" aria-hidden="true"><Cube cx={0} bottomY={18} w={52} h={30} color={m.color} texture={m.texture} /></svg>
+              <span className="w-full truncate px-0.5 text-center text-[10px] font-extrabold leading-tight text-white">{m.name[locale]}</span>
+              <span className="absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-amber-900 shadow">1</span>
             </button>
           ))}
-          <button type="button" onClick={() => setEraser(true)}
-            className={`flex w-24 flex-col items-center justify-center rounded-3xl border-[3px] bg-white p-1.5 shadow-sm transition active:scale-95 ${eraser ? "border-rose-400 ring-4 ring-rose-200" : "border-white"}`}>
-            <svg viewBox="-20 -20 40 40" className="h-14 w-14" aria-hidden="true">
-              <path d="M-12,10 L4,-8 a5,5 0 0,1 7,0 l3,3 a5,5 0 0,1 0,7 L2,10 Z" fill="#FFB7D5" stroke="#E7548F" strokeWidth="2.4" />
-              <line x1="-14" y1="14" x2="16" y2="14" stroke="#E7548F" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-            <span className="text-[13px] font-extrabold text-sky-900">{t.eraserName}</span>
-            <span className="text-[12px] font-bold text-sky-500">{t.freeLabel}</span>
+          {SPECIALS.map((sp) => (
+            <button key={sp.type} type="button" aria-label={sp.name[locale]}
+              onClick={() => { setSel({ type: sp.type, color: sp.color }); setEraser(false); }}
+              className={slotClass(!eraser && sel.type === sp.type)}>
+              <svg viewBox="-34 -92 68 112" className="h-11 w-11" aria-hidden="true"><PieceArt piece={{ type: sp.type, color: sp.color }} cx={0} bottomY={16} /></svg>
+              <span className="w-full truncate px-0.5 text-center text-[10px] font-extrabold leading-tight text-white">{sp.name[locale]}</span>
+              <span className="absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-amber-900 shadow">{COST[sp.type]}</span>
+            </button>
+          ))}
+          <button type="button" aria-label={t.eraserName} onClick={() => setEraser(true)} className={slotClass(eraser)}>
+            <PickaxeIcon />
+            <span className="w-full truncate px-0.5 text-center text-[10px] font-extrabold leading-tight text-white">{t.eraserName}</span>
+            <span className="absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-emerald-300 px-1 text-[11px] font-extrabold text-emerald-900 shadow">↩</span>
           </button>
         </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <button type="button" className="btn-candy flex-1"
-          onClick={() => confetti({ particleCount: 160, spread: 110, origin: { y: 0.45 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#3FBFB2"] })}>
+          onClick={() => confetti({ particleCount: 160, spread: 110, origin: { y: 0.45 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#35B8A8"] })}>
           {t.celebrateBtn}
         </button>
         <button type="button" className="btn-candy btn-candy-white flex-1"
-          onClick={() => { setStacks({}); setHint({ kind: "cleared" }); }}>
+          onClick={() => { if (Object.values(stacks).some((s) => s.length > 0)) pushHistory(); setStacks({}); setLastKey(null); setHint({ kind: "cleared" }); }}>
           {t.clearBtn}
         </button>
       </div>
 
-      <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setBlocks((b) => b + 5)} onClose={() => setEarnOpen(false)} />
+      <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setBlocks((b) => b + 10)} onClose={() => setEarnOpen(false)} />
     </div>
   );
 }
