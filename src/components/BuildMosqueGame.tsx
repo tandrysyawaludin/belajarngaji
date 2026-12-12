@@ -493,12 +493,12 @@ export function BuildMosqueGame() {
   const selectedCost = eraser ? t.freeLabel : t.costLabel(COST[sel.type]);
 
   const slotClass = (active: boolean) =>
-    `relative flex h-[76px] w-[68px] flex-col items-center justify-center gap-0.5 rounded-xl border-4 shadow-inner transition active:scale-95 ${
+    `relative flex h-[80px] w-[62px] flex-col items-center justify-center gap-0.5 rounded-xl border-4 shadow-inner transition active:scale-95 ${
       active ? "border-amber-300 bg-slate-500 ring-4 ring-amber-200/70" : "border-slate-900 bg-slate-600"
     }`;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 pb-20">
       <GameGuide gameId="bangun-masjid" title={{ id: "Bangun Masjid Blok", en: "Build a Block Mosque", ja: "ブロックモスク作り" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat +10 blok", en: "Answer a question to get +10 blocks", ja: "もんだいに答えて+10ブロックもらおう" } }, { icon: "🧱", text: { id: "Pilih blok di kotak bawah, ketuk rumput untuk memasang, ketuk lagi untuk menumpuk", en: "Pick a block in the bar below, tap the grass to place, tap again to stack", ja: "下のバーでブロックを選んで、草をタップして置こう。もう一度で積めるよ" } }, { icon: "🕌", text: { id: "Putar kamera dan selesaikan tantangan: kubah, menara, pintu!", en: "Rotate the camera and finish the challenge: dome, minaret, door!", ja: "カメラを回してチャレンジ完成：ドーム、ミナレット、ドア！" } }]} />
       <SurahGate gameId="bangun-masjid" />
       <section className="card-cloud flex items-center gap-3 p-4">
@@ -537,10 +537,10 @@ export function BuildMosqueGame() {
           </defs>
           <rect width="640" height="560" fill="url(#voxelSky)" />
           {/* square sun + blocky clouds */}
-          <rect x="528" y="34" width="52" height="52" fill="#FFD66E" stroke="#F5B81E" strokeWidth="4" />
+          <rect x="484" y="54" width="44" height="44" fill="#FFD66E" stroke="#F5B81E" strokeWidth="4" />
           <g fill="#ffffff" opacity="0.95">
             <rect x="56" y="52" width="92" height="24" /><rect x="76" y="34" width="52" height="24" />
-            <rect x="392" y="30" width="76" height="20" /><rect x="410" y="16" width="40" height="20" />
+            <rect x="338" y="30" width="76" height="20" /><rect x="356" y="16" width="40" height="20" />
             <rect x="150" y="104" width="64" height="18" opacity="0.8" />
           </g>
           {/* distant blocky hills */}
@@ -601,15 +601,11 @@ export function BuildMosqueGame() {
             const stack = stacks[k] ?? [];
             const { px, py } = proj(x, y, rot);
             const cy = py - stackTop(stack);
-            const active = lastKey === k && stack.length > 0;
             return (
               <polygon
                 key={`c${x}-${y}`}
                 points={`${px},${cy - TH / 2} ${px + TW / 2},${cy} ${px + TW / 2},${py} ${px},${py + TH / 2} ${px - TW / 2},${py} ${px - TW / 2},${cy}`}
-                fill={active ? "rgba(255,255,255,0.14)" : "transparent"}
-                stroke={active ? "#ffffff" : "transparent"}
-                strokeWidth={active ? 2.4 : 0}
-                strokeDasharray={active ? "6 4" : undefined}
+                fill="transparent"
                 style={{ cursor: "pointer" }}
                 onClick={() => tapTile(x, y)}
               >
@@ -620,20 +616,20 @@ export function BuildMosqueGame() {
         </svg>
       </div>
 
-      <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hintText(hint, t)}</p>
+      <p className="mx-auto rounded-full bg-white/90 px-4 py-2 text-center text-base font-bold text-sky-800 shadow" aria-live="polite">{hintText(hint, t)}</p>
 
       {/* mode + undo */}
       <div className="flex gap-2">
         <button type="button" onClick={() => setEraser(false)}
-          className={`min-h-12 flex-1 rounded-full border-[3px] text-base font-extrabold shadow transition active:scale-95 ${!eraser ? "border-emerald-300 bg-emerald-400 text-white" : "border-white bg-white/85 text-sky-800"}`}>
+          className={`min-h-12 flex-1 whitespace-nowrap rounded-full border-[3px] px-2 text-sm font-extrabold sm:text-base shadow transition active:scale-95 ${!eraser ? "border-emerald-300 bg-emerald-400 text-white" : "border-white bg-white/85 text-sky-800"}`}>
           🧱 {t.placeMode}
         </button>
         <button type="button" onClick={() => setEraser(true)}
-          className={`min-h-12 flex-1 rounded-full border-[3px] text-base font-extrabold shadow transition active:scale-95 ${eraser ? "border-rose-300 bg-rose-400 text-white" : "border-white bg-white/85 text-sky-800"}`}>
+          className={`min-h-12 flex-1 whitespace-nowrap rounded-full border-[3px] px-2 text-sm font-extrabold sm:text-base shadow transition active:scale-95 ${eraser ? "border-rose-300 bg-rose-400 text-white" : "border-white bg-white/85 text-sky-800"}`}>
           ⛏️ {t.breakMode}
         </button>
         <button type="button" onClick={undo}
-          className="min-h-12 flex-1 rounded-full border-[3px] border-white bg-white/85 text-base font-extrabold text-sky-800 shadow transition active:scale-95">
+          className="min-h-12 flex-1 whitespace-nowrap rounded-full border-[3px] border-white bg-white/85 px-2 text-sm font-extrabold sm:text-base text-sky-800 shadow transition active:scale-95">
           ↩️ {t.undoBtn}
         </button>
       </div>
@@ -644,13 +640,13 @@ export function BuildMosqueGame() {
           <p className="text-base font-extrabold text-white">{t.hotbarTitle}</p>
           <p className="truncate text-sm font-bold text-amber-200">{selectedName} · {selectedCost}</p>
         </div>
-        <div className="tray-scroll no-scrollbar">
+        <div className="tray-scroll no-scrollbar" style={{ gap: 8 }}>
           {MATERIALS.map((m) => (
             <button key={m.id} type="button" aria-label={m.name[locale]}
               onClick={() => { setSel({ type: "cube", color: m.color }); setEraser(false); }}
               className={slotClass(!eraser && sel.type === "cube" && sel.color === m.color)}>
               <svg viewBox="-34 -42 68 78" className="h-11 w-11" aria-hidden="true"><Cube cx={0} bottomY={18} w={52} h={30} color={m.color} texture={m.texture} /></svg>
-              <span className="w-full truncate px-0.5 text-center text-[10px] font-extrabold leading-tight text-white">{m.name[locale]}</span>
+              <span className="flex min-h-[20px] w-full items-start justify-center px-0.5 text-center text-[9px] font-extrabold leading-[1.05] text-white">{m.name[locale]}</span>
               <span className="absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-amber-900 shadow">1</span>
             </button>
           ))}
@@ -659,13 +655,13 @@ export function BuildMosqueGame() {
               onClick={() => { setSel({ type: sp.type, color: sp.color }); setEraser(false); }}
               className={slotClass(!eraser && sel.type === sp.type)}>
               <svg viewBox="-34 -92 68 112" className="h-11 w-11" aria-hidden="true"><PieceArt piece={{ type: sp.type, color: sp.color }} cx={0} bottomY={16} /></svg>
-              <span className="w-full truncate px-0.5 text-center text-[10px] font-extrabold leading-tight text-white">{sp.name[locale]}</span>
+              <span className="flex min-h-[20px] w-full items-start justify-center px-0.5 text-center text-[9px] font-extrabold leading-[1.05] text-white">{sp.name[locale]}</span>
               <span className="absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-amber-900 shadow">{COST[sp.type]}</span>
             </button>
           ))}
           <button type="button" aria-label={t.eraserName} onClick={() => setEraser(true)} className={slotClass(eraser)}>
             <PickaxeIcon />
-            <span className="w-full truncate px-0.5 text-center text-[10px] font-extrabold leading-tight text-white">{t.eraserName}</span>
+            <span className="flex min-h-[20px] w-full items-start justify-center px-0.5 text-center text-[9px] font-extrabold leading-[1.05] text-white">{t.eraserName}</span>
             <span className="absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-emerald-300 px-1 text-[11px] font-extrabold text-emerald-900 shadow">↩</span>
           </button>
         </div>
