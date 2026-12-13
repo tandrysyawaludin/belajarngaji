@@ -1,9 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useStrings } from "@/components/LocaleProvider";
+import { useEffect, useState } from "react";
+import { useLocale, useStrings } from "@/components/LocaleProvider";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { DailyMission } from "@/components/DailyMission";
+
+/**
+ * Awan's winter scarf: tap Awan to dress her up — each tap cycles the scarf
+ * color (last stop: no scarf). Pure SVG, one tiny localStorage value, no
+ * animation added, so it stays light on a phone. Winter-sky only.
+ */
+const SCARF_COLORS = ["#FF8FBF", "#5EB2F2", "#3EC6A7", "#A78BFA", "#FFB84D", null] as const;
+const SCARF_KEY = "belajarngaji:awan-scarf:v1";
+
+const SCARF_T = {
+  id: {
+    hint: "🧣 Ketuk Awan untuk ganti warna syal!",
+    tap: "Ketuk Awan untuk mengganti warna syal musim dinginnya",
+    colors: ["syal merah muda", "syal biru langit", "syal hijau mint", "syal ungu lembut", "syal kuning cerah", "tanpa syal"],
+  },
+  en: {
+    hint: "🧣 Tap Awan to change her scarf color!",
+    tap: "Tap Awan to change her winter scarf color",
+    colors: ["pink scarf", "sky-blue scarf", "mint-green scarf", "soft purple scarf", "sunny yellow scarf", "no scarf"],
+  },
+  ja: {
+    hint: "🧣 アワンをタップしてマフラーの色を変えよう！",
+    tap: "アワンをタップして冬のマフラーの色を変える",
+    colors: ["ピンクのマフラー", "そらいろのマフラー", "ミントグリーンのマフラー", "うすむらさきのマフラー", "きいろのマフラー", "マフラーなし"],
+  },
+} as const;
 
 const cards = [
   { href: "/surah", titleKey: "cardSurahTitle" as const, descKey: "cardSurahDesc" as const, bg: "from-sky-300 to-blue-400", emoji: "📖" },
@@ -16,14 +43,55 @@ const cards = [
 
 export function HomeContent() {
   const strings = useStrings();
+  const { locale } = useLocale();
+  const scarfT = SCARF_T[locale];
+  // Starts on the pink scarf for server + first paint, then restores the
+  // child's last pick after mount (no hydration mismatch).
+  const [scarf, setScarf] = useState(0);
+
+  useEffect(() => {
+    try {
+      const saved = Number(window.localStorage.getItem(SCARF_KEY));
+      if (Number.isInteger(saved) && saved >= 0 && saved < SCARF_COLORS.length) {
+        setScarf(saved);
+      }
+    } catch {
+      /* private mode — the scarf simply starts pink each visit */
+    }
+  }, []);
+
+  const cycleScarf = () => {
+    setScarf((prev) => {
+      const next = (prev + 1) % SCARF_COLORS.length;
+      try {
+        window.localStorage.setItem(SCARF_KEY, String(next));
+      } catch {
+        /* ignore — dress-up still works for this visit */
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="flex flex-col gap-6">
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-200 via-white to-amber-50 p-6 shadow-lg ring-4 ring-white/70 sm:p-8">
         <div className="dotted absolute inset-0 opacity-50" aria-hidden="true" />
         <div className="relative flex flex-col items-center gap-4 sm:flex-row">
-          <div className="floaty">
-            <CloudPuppy size={170} />
+          <div className="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={cycleScarf}
+              aria-label={scarfT.tap}
+              className="floaty rounded-full transition active:scale-95"
+            >
+              <CloudPuppy size={170} scarfColor={SCARF_COLORS[scarf]} />
+            </button>
+            <p className="rounded-full bg-white/80 px-3 py-1 text-sm font-bold text-sky-600 shadow-sm">
+              {scarfT.hint}
+            </p>
+            <span aria-live="polite" className="sr-only">
+              {scarfT.colors[scarf]}
+            </span>
           </div>
           <div className="text-center sm:text-left">
             <p className="text-base font-bold text-sky-500">{strings.homeHello}</p>

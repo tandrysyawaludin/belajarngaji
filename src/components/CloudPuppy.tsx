@@ -11,6 +11,8 @@ const T = {
 interface CloudPuppyProps {
   size?: number;
   className?: string;
+  /** Winter scarf color, or null/undefined for no scarf. */
+  scarfColor?: string | null;
 }
 
 /**
@@ -18,7 +20,7 @@ interface CloudPuppyProps {
  * Smooth inline SVG only: long droopy ears, a sky-blue bow,
  * pink cheeks and a tiny swirl tail. No third-party characters.
  */
-export function CloudPuppy({ size = 120, className = "" }: CloudPuppyProps) {
+export function CloudPuppy({ size = 120, className = "", scarfColor = null }: CloudPuppyProps) {
   const { locale } = useLocale();
   return (
     <svg
@@ -65,6 +67,24 @@ export function CloudPuppy({ size = 120, className = "" }: CloudPuppyProps) {
       <ellipse cx="100" cy="116" rx="6" ry="4.5" fill="#23405E" />
       <path d="M92 126 q8 7 16 0" fill="none" stroke="#23405E" strokeWidth="3.5" strokeLinecap="round" />
       <path d="M100 130 q0 6 -6 6 M100 130 q0 6 6 6" fill="none" stroke="#FF8FBF" strokeWidth="3" strokeLinecap="round" />
+      {/* cozy winter scarf (optional dress-up) */}
+      {scarfColor && (
+        <g>
+          {/* hanging tail */}
+          <g transform="rotate(8 138 152)">
+            <rect x="126" y="148" width="24" height="38" rx="7" fill={scarfColor} />
+            <path d="M126 160h24M126 172h24" stroke="#FFFFFF" strokeWidth="5" opacity="0.75" />
+            <path d="M131 186v7M138 186v7M145 186v7" stroke={scarfColor} strokeWidth="3.5" strokeLinecap="round" />
+          </g>
+          {/* wrap around the neck */}
+          <path d="M50 136 Q100 158 150 136 L150 152 Q100 174 50 152 Z" fill={scarfColor} />
+          <path d="M62 141 Q100 159 138 141" fill="none" stroke="#FFFFFF" strokeWidth="5" opacity="0.75" strokeLinecap="round" />
+          {/* tiny snowflake on the wrap */}
+          <g stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.95">
+            <path d="M82 146v10M77.5 148.5l9 5M86.5 148.5l-9 5" />
+          </g>
+        </g>
+      )}
       {/* sparkles */}
       <path d="M28 42 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#FFD66E" />
       <path d="M172 36 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4 Z" fill="#FFB7D5" />
