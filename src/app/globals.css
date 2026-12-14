@@ -577,6 +577,17 @@ body {
 .sparkle { animation:sparkle-twinkle 1.6s ease-in-out infinite; transform-origin:center; transform-box:fill-box; }
 @keyframes drift { from{transform:translateX(-30px)} to{transform:translateX(30px)} }
 .cloud-drift { animation:drift 9s ease-in-out infinite alternate; }
+/* Gentle snow outside the Dekorasi window (SVG circles, clipped to window) */
+@keyframes snow-fall {
+  0% { transform: translate(0,-10px); opacity: 0; }
+  12% { opacity: .95; }
+  50% { transform: translate(7px,104px); opacity: .95; }
+  100% { transform: translate(-5px,212px); opacity: .1; }
+}
+.snowflake-fall { animation: snow-fall linear infinite; will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) {
+  .snowflake-fall { animation: none; opacity: .85; transform: translateY(var(--snow-y, 60px)); }
+}
 .tray-scroll { display:flex; gap:.65rem; overflow-x:auto; padding:.5rem .25rem .9rem; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
 .tray-scroll > * { scroll-snap-align:start; flex:0 0 auto; }
 .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}

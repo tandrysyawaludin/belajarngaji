@@ -48,6 +48,7 @@ const T = {
     title: "Dekorasi Kamar Ngaji",
     subtitle: "Jawab soal dulu, dapat token, lalu hias kamarmu sesukamu!",
     roomAria: "Kamar untuk didekorasi",
+    snowCaption: "❄ Salju turun pelan-pelan di luar jendela!",
     trash: "Buang",
     armedBanner: (name: string) => `Ketuk tempat untuk menaruh ${name}`,
     selectedLabel: (name: string) => `${name} dipilih`,
@@ -77,6 +78,7 @@ const T = {
     title: "Decorate My Prayer Room",
     subtitle: "Answer questions, get tokens, then decorate your room however you like!",
     roomAria: "Room to decorate",
+    snowCaption: "❄ Snow is falling gently outside the window!",
     trash: "Trash",
     armedBanner: (name: string) => `Tap a spot to place the ${name}`,
     selectedLabel: (name: string) => `${name} selected`,
@@ -106,6 +108,7 @@ const T = {
     title: "お祈りの部屋かざり",
     subtitle: "もんだいに答えてトークンをもらい、好きなように部屋をかざろう！",
     roomAria: "かざる部屋",
+    snowCaption: "❄ 窓の外に雪がふわふわ降っているよ！",
     trash: "捨てる",
     armedBanner: (name: string) => `${name}を置くところをタップしてね`,
     selectedLabel: (name: string) => `${name}をえらんだよ`,
@@ -156,6 +159,18 @@ const ART: Record<Kind, { l: number; r: number; t: number; b: number }> = {
   snow: { l: 90, r: 90, t: 84, b: 0 },
   scarfcloud: { l: 62, r: 62, t: 62, b: 8 },
 };
+
+/* Gentle snow outside the window: [x, radius, fall seconds, delay seconds,
+   static y offset for reduced-motion]. Pure SVG circles + one CSS
+   animation — no images, negligible cost on a phone. */
+const SNOWFLAKES: [number, number, number, number, number][] = [
+  [104, 3.2, 7.5, -1.2, 30], [126, 2.4, 9, -5.4, 120], [148, 3.8, 8.2, -3.1, 70],
+  [168, 2.2, 10, -7.8, 160], [188, 3.4, 7.8, -0.6, 45], [206, 2.6, 9.4, -6.2, 140],
+  [224, 3.6, 8.6, -4.4, 90], [242, 2.3, 10.4, -2.5, 175], [260, 3.1, 7.2, -8.6, 55],
+  [278, 2.7, 9.1, -1.9, 130], [292, 3.5, 8.4, -5.9, 80], [116, 2.5, 9.8, -8.1, 185],
+  [158, 2.9, 8.9, -6.7, 105], [216, 2.4, 10.1, -3.8, 150], [252, 3.3, 7.6, -0.2, 25],
+  [136, 3, 8.1, -4.9, 65], [196, 2.8, 9.6, -2.1, 115], [286, 2.2, 10.6, -7.2, 165],
+];
 
 const ROOM_W = 800, ROOM_H = 560;
 /** Trash zone (SVG coords) — the labelled cloud bin, bottom-right. */
@@ -467,6 +482,10 @@ export function DecorateGame() {
   };
 
   const w = WALLS[wall];
+  /* Snow falls outside the window in winter (Dec–Feb), and any time the
+     "Snowy Night" wall is chosen so the reward is visible year-round. */
+  const month = new Date().getMonth();
+  const snowing = wall === WALLS.length - 1 || month === 11 || month <= 1;
 
   return (
     <div className="flex flex-col gap-4">
@@ -501,8 +520,9 @@ export function DecorateGame() {
               <stop offset="0%" stopColor="#D9A05F" /><stop offset="100%" stopColor="#B97F3E" />
             </linearGradient>
             <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7EC8F7" /><stop offset="100%" stopColor="#EAF7FF" />
+              <stop offset="0%" stopColor={snowing ? "#5B7FB8" : "#7EC8F7"} /><stop offset="100%" stopColor={snowing ? "#DCEBFA" : "#EAF7FF"} />
             </linearGradient>
+            <clipPath id="windowClip"><rect x="92" y="64" width="206" height="200" rx="12" /></clipPath>
           </defs>
 
           <rect x="0" y="0" width="800" height="386" fill="url(#wallGrad)" />
@@ -520,7 +540,20 @@ export function DecorateGame() {
               <ellipse cx="150" cy="110" rx="34" ry="16" fill="#fff" /><ellipse cx="176" cy="102" rx="24" ry="14" fill="#fff" />
               <ellipse cx="248" cy="180" rx="28" ry="13" fill="#fff" opacity="0.9" />
             </g>
-            <circle cx="262" cy="94" r="17" fill="#FFD66E" stroke="#F5B81E" strokeWidth="3" />
+            {snowing ? (
+              <path d="M274,80 a17,17 0 1,0 10,28 a13.5,13.5 0 1,1 -10,-28 Z" fill="#FFF3C4" />
+            ) : (
+              <circle cx="262" cy="94" r="17" fill="#FFD66E" stroke="#F5B81E" strokeWidth="3" />
+            )}
+            {snowing && (
+              <g clipPath="url(#windowClip)" pointerEvents="none" aria-hidden="true">
+                {SNOWFLAKES.map(([x, r, dur, delay, stillY], i) => (
+                  <circle key={i} cx={x} cy="64" r={r} fill="#FFFFFF" className="snowflake-fall"
+                    style={{ animationDuration: `${dur}s`, animationDelay: `${delay}s`, ["--snow-y" as string]: `${stillY}px` } as React.CSSProperties} />
+                ))}
+                <ellipse cx="195" cy="268" rx="112" ry="12" fill="#FFFFFF" opacity="0.9" />
+              </g>
+            )}
             <line x1="195" y1="58" x2="195" y2="270" stroke="#fff" strokeWidth="8" />
             <line x1="86" y1="164" x2="304" y2="164" stroke="#fff" strokeWidth="8" />
             <path d="M78,48 q30,110 6,226 l44,0 q-16,-110 -6,-226 Z" fill="#FFB7D5" opacity="0.95" />
@@ -574,6 +607,8 @@ export function DecorateGame() {
           )}
         </svg>
       </div>
+
+      {snowing && <p className="text-center text-base font-bold text-sky-700">{t.snowCaption}</p>}
 
       {selectedUid !== null && (
         <div className="flex flex-wrap items-center justify-center gap-2">
