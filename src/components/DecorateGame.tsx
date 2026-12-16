@@ -62,6 +62,13 @@ const T = {
     doneTitle: "Masya Allah, kamarnya cantik sekali!",
     doneText: "Kamar ini tersimpan otomatis. Besok bisa dihias lagi!",
     againBtn: "Hias Lagi",
+    saveBtn: "📸 Simpan ke Album Kamarku",
+    savedMsg: "Tersimpan di Album Kamarku! 📸",
+    albumTitle: "📸 Album Kamarku",
+    albumEmpty: "Belum ada foto kamar. Hias kamarmu, ketuk Selesai, lalu simpan fotonya di sini!",
+    albumHint: "Ketuk foto untuk memakai kamar itu lagi.",
+    photoLabel: (n: number) => `Foto kamar ${n}`,
+    deletePhoto: "Hapus foto ini",
     tokenUnit: "Token",
     earnLabel: "Jawab untuk dapat Token",
     rewardLabel: "+1 Token",
@@ -92,6 +99,13 @@ const T = {
     doneTitle: "Masha Allah, your room is so pretty!",
     doneText: "This room is saved automatically. You can decorate again tomorrow!",
     againBtn: "Decorate Again",
+    saveBtn: "📸 Save to My Room Album",
+    savedMsg: "Saved to My Room Album! 📸",
+    albumTitle: "📸 My Room Album",
+    albumEmpty: "No room photos yet. Decorate your room, tap Done, then save its photo here!",
+    albumHint: "Tap a photo to use that room again.",
+    photoLabel: (n: number) => `Room photo ${n}`,
+    deletePhoto: "Delete this photo",
     tokenUnit: "Token",
     earnLabel: "Answer to get a Token",
     rewardLabel: "+1 Token",
@@ -122,6 +136,13 @@ const T = {
     doneTitle: "マシャアッラー、とってもかわいい部屋！",
     doneText: "この部屋は自動で保存されるよ。明日もかざれるよ！",
     againBtn: "もっとかざる",
+    saveBtn: "📸 お部屋アルバムに保存",
+    savedMsg: "お部屋アルバムに保存したよ！📸",
+    albumTitle: "📸 わたしのお部屋アルバム",
+    albumEmpty: "まだ写真がないよ。部屋をかざって「できた」をタップして、写真をここに保存しよう！",
+    albumHint: "写真をタップすると、その部屋をまた使えるよ。",
+    photoLabel: (n: number) => `お部屋の写真 ${n}`,
+    deletePhoto: "この写真を消す",
     tokenUnit: "トークン",
     earnLabel: "答えてトークンゲット",
     rewardLabel: "+1 トークン",
@@ -186,6 +207,9 @@ function clampPos(kind: Kind, x: number, y: number): { x: number; y: number } {
 }
 
 const SAVE_KEY = "belajarngaji:v2:room";
+const ALBUM_KEY = "belajarngaji:v2:room-album";
+const ALBUM_MAX = 3;
+interface RoomSnapshot { id: number; wall: number; items: Placed[] }
 let uidSeq = 100;
 
 /** Hand-drawn furniture. Origin = floor contact point, art goes up (-y). */
@@ -365,6 +389,8 @@ export function DecorateGame() {
   const [poof, setPoof] = useState<{ x: number; y: number; k: number } | null>(null);
   const [done, setDone] = useState(false);
   const [hint, setHint] = useState<HintKey | null>(null);
+  const [album, setAlbum] = useState<RoomSnapshot[] | null>(null);
+  const [savedFlash, setSavedFlash] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<{ uid: number; dx: number; dy: number; downX: number; downY: number; moved: boolean } | null>(null);
   /* Guards so ONE tray tap can never produce TWO items: a room tap only
@@ -384,8 +410,18 @@ export function DecorateGame() {
         if (typeof s.tokens === "number") setTokens(s.tokens);
       }
     } catch { /* ignore */ }
+    try {
+      const rawAlbum = window.localStorage.getItem(ALBUM_KEY);
+      const parsed = rawAlbum ? (JSON.parse(rawAlbum) as RoomSnapshot[]) : [];
+      setAlbum(Array.isArray(parsed) ? parsed.filter((sn) => sn && Array.isArray(sn.items)).slice(0, ALBUM_MAX) : []);
+    } catch { setAlbum([]); }
     loaded.current = true;
   }, []);
+
+  useEffect(() => {
+    if (album === null) return;
+    try { window.localStorage.setItem(ALBUM_KEY, JSON.stringify(album)); } catch { /* ignore */ }
+  }, [album]);
 
   useEffect(() => {
     if (!loaded.current) return;
@@ -479,6 +515,23 @@ export function DecorateGame() {
   const finish = () => {
     confetti({ particleCount: 180, spread: 110, origin: { y: 0.5 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#ffffff"] });
     setDone(true);
+  };
+
+  const saveSnapshot = () => {
+    setAlbum((prev) => [{ id: Date.now(), wall, items: items.map((it) => ({ ...it })) }, ...(prev ?? [])].slice(0, ALBUM_MAX));
+    setSavedFlash(true);
+    window.setTimeout(() => setSavedFlash(false), 2500);
+  };
+
+  const loadSnapshot = (sn: RoomSnapshot) => {
+    const kinds = new Set(ITEMS.map((d) => d.kind));
+    const restored = sn.items.filter((it) => kinds.has(it.kind)).map((it) => ({ ...it, uid: ++uidSeq }));
+    setItems(restored);
+    if (sn.wall >= 0 && sn.wall < WALLS.length) setWall(sn.wall);
+    setSelectedUid(null);
+    setArmed(null);
+    setDone(false);
+    window.scrollTo({ top: 0 });
   };
 
   const w = WALLS[wall];
@@ -660,9 +713,55 @@ export function DecorateGame() {
         <div className="card-cloud p-5 text-center">
           <p className="text-2xl font-extrabold text-sky-700">{t.doneTitle}</p>
           <p className="mt-1 text-base font-semibold text-sky-900/70">{t.doneText}</p>
-          <button type="button" onClick={() => setDone(false)} className="btn-candy btn-candy-white mt-3">{t.againBtn}</button>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={saveSnapshot} className="btn-candy btn-candy-pink min-h-12 px-5">{t.saveBtn}</button>
+            <button type="button" onClick={() => setDone(false)} className="btn-candy btn-candy-white min-h-12 px-5">{t.againBtn}</button>
+          </div>
+          {savedFlash && <p className="mt-2 text-base font-extrabold text-pink-500" aria-live="polite">{t.savedMsg}</p>}
         </div>
       )}
+
+      <section className="card-cloud p-4" aria-label={t.albumTitle}>
+        <p className="text-lg font-extrabold text-sky-800">{t.albumTitle}</p>
+        {album && album.length > 0 ? (
+          <>
+            <p className="mt-1 text-sm font-semibold text-sky-900/60">{t.albumHint}</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {album.map((sn, i) => {
+                const sw = WALLS[sn.wall] ?? WALLS[0];
+                return (
+                  <div key={sn.id} className="relative">
+                    <button type="button" onClick={() => loadSnapshot(sn)} aria-label={t.photoLabel(i + 1)}
+                      className="block w-full overflow-hidden rounded-2xl ring-[3px] ring-white shadow transition active:scale-95">
+                      <svg viewBox="0 0 800 560" className="block h-auto w-full" aria-hidden="true">
+                        <rect x="0" y="0" width="800" height="386" fill={sw.b} />
+                        <rect x="0" y="0" width="800" height="180" fill={sw.a} opacity="0.65" />
+                        <polygon points="0,386 800,386 800,560 0,560" fill="#C98F5A" />
+                        <rect x="86" y="58" width="218" height="212" rx="16" fill="#EAF7FF" stroke="#FFFFFF" strokeWidth="14" />
+                        {[...sn.items].sort((a, b) => a.y - b.y).map((it) => {
+                          const sc = ITEMS.find((d) => d.kind === it.kind)?.s ?? 1;
+                          return (
+                            <g key={it.uid} transform={`translate(${it.x} ${it.y}) scale(${sc})`}>
+                              <ItemArt kind={it.kind} />
+                            </g>
+                          );
+                        })}
+                      </svg>
+                    </button>
+                    <button type="button" aria-label={t.deletePhoto}
+                      onClick={() => setAlbum((prev) => (prev ?? []).filter((x) => x.id !== sn.id))}
+                      className="absolute -right-1 -top-1 grid h-9 w-9 place-items-center rounded-full bg-pink-400 text-base font-extrabold text-white shadow ring-2 ring-white active:scale-90">
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <p className="mt-1 text-base font-semibold text-sky-900/60">{t.albumEmpty}</p>
+        )}
+      </section>
 
       <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setTokens((v) => v + 1)} onClose={() => setEarnOpen(false)} />
     </div>
