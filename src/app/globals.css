@@ -1,28 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  /* Defaults — Dreamy Sky theme so SSR matches the post-paint look. */
-  --background: #eff9ff;
-  --foreground: #23405e;
-  --theme-primary: #5eb2f2;
-  --theme-primary-deep: #2f7fc4;
-  --theme-primary-soft: #d6f0ff;
-  --theme-accent: #ffb7d5;
-  --theme-bg-1: #aee3ff;
-  --theme-bg-2: #eff9ff;
-  --theme-bg-3: #fff3d6;
-  --theme-bg-base: #eff9ff;
+  /* Defaults — Sky Adventure theme so SSR matches the post-paint look. */
+  --background: #f2faf8;
+  --foreground: #1e3a4c;
+  --theme-primary: #2fa8c9;
+  --theme-primary-deep: #17708c;
+  --theme-primary-soft: #d9f2f7;
+  --theme-accent: #ffc94d;
+  --theme-bg-1: #bdebff;
+  --theme-bg-2: #effaf7;
+  --theme-bg-3: #fff0c2;
+  --theme-bg-base: #f2faf8;
 }
 
 html[data-theme="awan"] {
-  --theme-primary: #5eb2f2;
-  --theme-primary-deep: #2f7fc4;
-  --theme-primary-soft: #d6f0ff;
-  --theme-accent: #ffb7d5;
-  --theme-bg-1: #aee3ff;
-  --theme-bg-2: #eff9ff;
-  --theme-bg-3: #fff3d6;
-  --theme-bg-base: #eff9ff;
+  --theme-primary: #2fa8c9;
+  --theme-primary-deep: #17708c;
+  --theme-primary-soft: #d9f2f7;
+  --theme-accent: #ffc94d;
+  --theme-bg-1: #bdebff;
+  --theme-bg-2: #effaf7;
+  --theme-bg-3: #fff0c2;
+  --theme-bg-base: #f2faf8;
 }
 
 /* Per-theme palette overrides. The values are mirrored from
@@ -35,7 +35,7 @@ html[data-theme="nadia"] {
   --theme-accent: #ffa9c4;
   --theme-bg-1: #ffe4ee;
   --theme-bg-2: #ffd6e6;
-  --theme-bg-3: #fff3d6;
+  --theme-bg-3: #fff0c2;
   --theme-bg-base: #fff0f5;
 }
 html[data-theme="sinta"] {
@@ -463,7 +463,7 @@ body {
   color: #7c3aed;
 }
 
-/* Dreamy Sky animations */
+/* Sky Adventure animations */
 @keyframes floaty {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -536,29 +536,29 @@ body {
   display: none;
 }
 
-/* ===== v2 Sanrio-style design system (Dreamy Sky house style) ===== */
+/* ===== House design system (Sky Adventure, for boy or girl) ===== */
 .btn-candy {
   display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
   min-height:52px; padding:.8rem 1.6rem; border-radius:9999px;
   border:3px solid #ffffff;
-  background:linear-gradient(180deg,#AEE3FF 0%,#7EC8F7 55%,#5EB2F2 100%);
+  background:linear-gradient(180deg,#7ED3E8 0%,#2FA8C9 55%,#1E8FB0 100%);
   color:#fff; font-weight:800; font-size:1.05rem; line-height:1.2;
-  text-shadow:0 1px 2px rgba(47,127,196,.45);
-  box-shadow:0 6px 0 #BFE6FF, 0 12px 22px rgba(94,178,242,.35), inset 0 2px 0 rgba(255,255,255,.7);
+  text-shadow:0 1px 2px rgba(23,112,140,.45);
+  box-shadow:0 6px 0 #BDEBFF, 0 12px 22px rgba(47,168,201,.35), inset 0 2px 0 rgba(255,255,255,.7);
   transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
 .btn-candy:hover { filter:brightness(1.05); }
-.btn-candy:active { transform:scale(.95) translateY(3px); box-shadow:0 2px 0 #BFE6FF, 0 6px 12px rgba(94,178,242,.3); }
+.btn-candy:active { transform:scale(.95) translateY(3px); box-shadow:0 2px 0 #BDEBFF, 0 6px 12px rgba(47,168,201,.3); }
 .btn-candy:disabled { opacity:.45; filter:grayscale(.3); pointer-events:none; }
-.btn-candy-pink { background:linear-gradient(180deg,#FFD3E8 0%,#FFB7D5 55%,#FF8FBF 100%); box-shadow:0 6px 0 #FFE3F0, 0 12px 22px rgba(255,143,191,.35), inset 0 2px 0 rgba(255,255,255,.7); text-shadow:0 1px 2px rgba(199,80,138,.4); }
-.btn-candy-pink:active { box-shadow:0 2px 0 #FFE3F0, 0 6px 12px rgba(255,143,191,.3); }
-.btn-candy-white { background:linear-gradient(180deg,#ffffff 0%,#EFF9FF 100%); color:#2F7FC4; text-shadow:none; box-shadow:0 6px 0 #D6F0FF, 0 12px 22px rgba(94,178,242,.22), inset 0 2px 0 #fff; }
+.btn-candy-pink { background:linear-gradient(180deg,#FFE29A 0%,#FFC94D 55%,#F5A623 100%); box-shadow:0 6px 0 #FFF0C2, 0 12px 22px rgba(245,166,35,.35), inset 0 2px 0 rgba(255,255,255,.7); text-shadow:0 1px 2px rgba(160,100,10,.4); }
+.btn-candy-pink:active { box-shadow:0 2px 0 #FFF0C2, 0 6px 12px rgba(245,166,35,.3); }
+.btn-candy-white { background:linear-gradient(180deg,#ffffff 0%,#EFFAF7 100%); color:#17708C; text-shadow:none; box-shadow:0 6px 0 #D9F2F7, 0 12px 22px rgba(47,168,201,.22), inset 0 2px 0 #fff; }
 .card-cloud {
   position:relative; border-radius:2rem; background:rgba(255,255,255,.94);
   border:3px solid #fff;
-  box-shadow:0 10px 30px rgba(94,178,242,.18), 0 3px 0 #D6F0FF;
-  background-image:radial-gradient(rgba(126,200,247,.14) 2px, transparent 2.5px);
+  box-shadow:0 10px 30px rgba(47,168,201,.18), 0 3px 0 #D9F2F7;
+  background-image:radial-gradient(rgba(47,168,201,.14) 2px, transparent 2.5px);
   background-size:22px 22px;
 }
 .chip-token {

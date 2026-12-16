@@ -9,7 +9,7 @@ import { SurahGate } from "@/components/SurahGate";
 import { useLocale } from "@/components/LocaleProvider";
 import type { LocalizedText } from "@/data/prophets";
 
-/* Salon Hijab Cantik v2 — beauty studio, one large layered SVG girl,
+/* Salon Hijab v2 — beauty studio, one large layered SVG girl,
    tool-based makeup: pick tool -> pick colour -> TAP the body part.
    Answer-first: every application costs 1 token. */
 
@@ -85,7 +85,7 @@ type HintState =
 
 const T = {
   id: {
-    title: "Salon Hijab Cantik",
+    title: "Salon Hijab",
     subtitle: "Jawab soal dulu untuk dapat token, lalu dandani sahabatmu!",
     studioAria: "Studio salon dan sahabat untuk didandani",
     photoCaption: "Masya Allah, cantik sekali! 📸",
@@ -110,7 +110,7 @@ const T = {
     wrongZone: (zone: string) => `Hampir! Untuk alat ini, ketuk ${zone} ya`,
   },
   en: {
-    title: "Pretty Hijab Salon",
+    title: "Hijab Salon",
     subtitle: "Answer questions to get tokens, then dress up your friend!",
     studioAria: "Salon studio and a friend to dress up",
     photoCaption: "Masha Allah, so pretty! 📸",
@@ -135,7 +135,7 @@ const T = {
     wrongZone: (zone: string) => `Almost! For this tool, tap ${zone}`,
   },
   ja: {
-    title: "かわいいヒジャーブサロン",
+    title: "ヒジャーブサロン",
     subtitle: "もんだいに答えてトークンをもらい、お友だちをドレスアップしよう！",
     studioAria: "サロンのスタジオとお友だち",
     photoCaption: "マシャアッラー、とってもかわいい！📸",
@@ -316,7 +316,7 @@ export function SalonGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="salon" title={{ id: "Salon Hijab Cantik", en: "Pretty Hijab Salon", ja: "かわいいヒジャーブサロン" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token", en: "Answer a question to get a token", ja: "もんだいに答えてトークンをもらおう" } }, { icon: "💄", text: { id: "Pilih alat dan warna di bawah", en: "Pick a tool and a color below", ja: "下から道具と色をえらぼう" } }, { icon: "👆", text: { id: "Ketuk wajah atau bajunya untuk memakai", en: "Tap her face or dress to put it on", ja: "顔やドレスをタップしてつけよう" } }]} />
+      <GameGuide gameId="salon" title={{ id: "Salon Hijab", en: "Hijab Salon", ja: "ヒジャーブサロン" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token", en: "Answer a question to get a token", ja: "もんだいに答えてトークンをもらおう" } }, { icon: "💄", text: { id: "Pilih alat dan warna di bawah", en: "Pick a tool and a color below", ja: "下から道具と色をえらぼう" } }, { icon: "👆", text: { id: "Ketuk wajah atau bajunya untuk memakai", en: "Tap her face or dress to put it on", ja: "顔やドレスをタップしてつけよう" } }]} />
       <SurahGate gameId="salon" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
@@ -467,7 +467,7 @@ export function SalonGame() {
           )}
         </svg>
         </div>
-        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">{t.photoText}</p>}
+        {photo && <p className="pb-3 text-center text-xl font-extrabold text-teal-600">{t.photoText}</p>}
       </div>
 
       <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{hintText(hint, t, locale)}</p>
@@ -477,7 +477,7 @@ export function SalonGame() {
         <div className="tray-scroll no-scrollbar">
           {TOOLS.map((t) => (
             <button key={t.id} type="button" onClick={() => { setTool(t.id); setPending(null); }}
-              className={`min-h-12 whitespace-nowrap rounded-full border-[3px] px-5 text-base font-extrabold shadow transition active:scale-95 ${tool === t.id ? "border-pink-400 bg-pink-100 text-pink-700" : "border-white bg-sky-100 text-sky-800"}`}>
+              className={`min-h-12 whitespace-nowrap rounded-full border-[3px] px-5 text-base font-extrabold shadow transition active:scale-95 ${tool === t.id ? "border-teal-400 bg-teal-50 text-teal-700" : "border-white bg-sky-100 text-sky-800"}`}>
               {t.name[locale]}
             </button>
           ))}
@@ -507,13 +507,13 @@ export function SalonGame() {
           {tool === "dress" && DRESSES.map((c, i) => (<Swatch key={c.main} color={c.main} label={c.name[locale]} active={pending === i} onClick={() => setPending(i)} />))}
           {tool === "acc" && ACCS.map((a) => (
             <button key={a.id} type="button" onClick={() => setPending(a.id)}
-              className={`min-h-12 rounded-full border-[3px] px-4 text-base font-extrabold active:scale-95 ${pending === a.id ? "border-pink-400 bg-pink-100 text-pink-700" : "border-white bg-sky-50 text-sky-800 shadow"}`}>
+              className={`min-h-12 rounded-full border-[3px] px-4 text-base font-extrabold active:scale-95 ${pending === a.id ? "border-teal-400 bg-teal-50 text-teal-700" : "border-white bg-sky-50 text-sky-800 shadow"}`}>
               {a.name[locale]}
             </button>
           ))}
         </div>
         {pending !== null && (
-          <p className="mt-3 text-base font-extrabold text-pink-500">{t.pendingText(ZONE_FOR[tool][locale])}</p>
+          <p className="mt-3 text-base font-extrabold text-teal-600">{t.pendingText(ZONE_FOR[tool][locale])}</p>
         )}
       </div>
 

@@ -74,7 +74,7 @@ export function EarnSheet({
         particleCount: 110,
         spread: 80,
         origin: { y: 0.7 },
-        colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#ffffff"],
+        colors: ["#2FA8C9", "#3EC6A7", "#FFC94D", "#ffffff"],
       });
       window.setTimeout(() => {
         onEarn();
@@ -104,7 +104,7 @@ export function EarnSheet({
         <p className="text-center text-sm font-extrabold uppercase tracking-widest text-sky-500">
           {t.title}
         </p>
-        <p className="mt-1 text-center text-base font-bold text-pink-400">
+        <p className="mt-1 text-center text-base font-bold text-teal-500">
           {t.correctGet(rewardLabel)}
         </p>
         <p className="mt-3 text-center text-xl font-extrabold leading-snug text-sky-950">
@@ -130,7 +130,7 @@ export function EarnSheet({
           ))}
         </div>
         {wrong && (
-          <p className="mt-3 text-center text-base font-bold text-pink-500">
+          <p className="mt-3 text-center text-base font-bold text-teal-600">
             {t.wrong}
           </p>
         )}

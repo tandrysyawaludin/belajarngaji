@@ -419,7 +419,7 @@ export function ColoringGame() {
             </g>
           )}
         </svg>
-        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">{t.photoText}</p>}
+        {photo && <p className="pb-3 text-center text-xl font-extrabold text-teal-600">{t.photoText}</p>}
       </div>
 
       <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{t.hints[hint]}</p>

@@ -7,35 +7,35 @@ import { CloudPuppy } from "@/components/CloudPuppy";
 import { DailyMission } from "@/components/DailyMission";
 
 /**
- * Awan's winter scarf: tap Awan to dress her up — each tap cycles the scarf
+ * Awan's winter scarf: tap Awan to dress up — each tap cycles the scarf
  * color (last stop: no scarf). Pure SVG, one tiny localStorage value, no
  * animation added, so it stays light on a phone. Winter-sky only.
  */
-const SCARF_COLORS = ["#FF8FBF", "#5EB2F2", "#3EC6A7", "#A78BFA", "#FFB84D", null] as const;
-const SCARF_KEY = "belajarngaji:awan-scarf:v1";
+const SCARF_COLORS = ["#2FA8C9", "#3EC6A7", "#FFC94D", "#5EB2F2", "#A78BFA", "#FF8FBF", null] as const;
+const SCARF_KEY = "belajarngaji:awan-scarf:v2";
 
 const SCARF_T = {
   id: {
     hint: "🧣 Ketuk Awan untuk ganti warna syal!",
-    tap: "Ketuk Awan untuk mengganti warna syal musim dinginnya",
-    colors: ["syal merah muda", "syal biru langit", "syal hijau mint", "syal ungu lembut", "syal kuning cerah", "tanpa syal"],
+    tap: "Ketuk Awan untuk mengganti warna syal musim dingin Awan",
+    colors: ["syal toska", "syal hijau mint", "syal kuning cerah", "syal biru langit", "syal ungu lembut", "syal merah muda", "tanpa syal"],
   },
   en: {
-    hint: "🧣 Tap Awan to change her scarf color!",
-    tap: "Tap Awan to change her winter scarf color",
-    colors: ["pink scarf", "sky-blue scarf", "mint-green scarf", "soft purple scarf", "sunny yellow scarf", "no scarf"],
+    hint: "🧣 Tap Awan to change the scarf color!",
+    tap: "Tap Awan to change Awan's winter scarf color",
+    colors: ["teal scarf", "mint-green scarf", "sunny yellow scarf", "sky-blue scarf", "soft purple scarf", "pink scarf", "no scarf"],
   },
   ja: {
     hint: "🧣 アワンをタップしてマフラーの色を変えよう！",
     tap: "アワンをタップして冬のマフラーの色を変える",
-    colors: ["ピンクのマフラー", "そらいろのマフラー", "ミントグリーンのマフラー", "うすむらさきのマフラー", "きいろのマフラー", "マフラーなし"],
+    colors: ["あおみどりのマフラー", "ミントグリーンのマフラー", "きいろのマフラー", "そらいろのマフラー", "うすむらさきのマフラー", "ピンクのマフラー", "マフラーなし"],
   },
 } as const;
 
 const cards = [
   { href: "/surah", titleKey: "cardSurahTitle" as const, descKey: "cardSurahDesc" as const, bg: "from-sky-300 to-blue-400", emoji: "📖" },
   { href: "/iqra", titleKey: "cardIqraTitle" as const, descKey: "cardIqraDesc" as const, bg: "from-teal-300 to-sky-400", emoji: "🕌" },
-  { href: "/games", titleKey: "cardGamesTitle" as const, descKey: "cardGamesDesc" as const, bg: "from-pink-200 to-rose-200", emoji: "🎮" },
+  { href: "/games", titleKey: "cardGamesTitle" as const, descKey: "cardGamesDesc" as const, bg: "from-amber-300 to-orange-300", emoji: "🎮" },
   { href: "/riwayat", titleKey: "cardHistoryTitle" as const, descKey: "cardHistoryDesc" as const, bg: "from-violet-300 to-sky-300", emoji: "📊" },
   { href: "/kisah-nabi", titleKey: "cardProphetsTitle" as const, descKey: "cardProphetsDesc" as const, bg: "from-amber-300 to-orange-300", emoji: "📖" },
   { href: "/tuntunan-sholat", titleKey: "cardPrayerTitle" as const, descKey: "cardPrayerDesc" as const, bg: "from-emerald-300 to-teal-400", emoji: "🕌" },
@@ -45,7 +45,7 @@ export function HomeContent() {
   const strings = useStrings();
   const { locale } = useLocale();
   const scarfT = SCARF_T[locale];
-  // Starts on the pink scarf for server + first paint, then restores the
+  // Starts on the teal scarf for server + first paint, then restores the
   // child's last pick after mount (no hydration mismatch).
   const [scarf, setScarf] = useState(0);
 
@@ -56,7 +56,7 @@ export function HomeContent() {
         setScarf(saved);
       }
     } catch {
-      /* private mode — the scarf simply starts pink each visit */
+      /* private mode — the scarf simply starts teal each visit */
     }
   }, []);
 
@@ -74,7 +74,7 @@ export function HomeContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-200 via-white to-amber-50 p-6 shadow-lg ring-4 ring-white/70 sm:p-8">
+      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-200 via-white to-emerald-50 p-6 shadow-lg ring-4 ring-white/70 sm:p-8">
         <div className="dotted absolute inset-0 opacity-50" aria-hidden="true" />
         <div className="relative flex flex-col items-center gap-4 sm:flex-row">
           <div className="flex flex-col items-center gap-2">

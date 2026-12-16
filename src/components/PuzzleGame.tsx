@@ -66,7 +66,7 @@ type HintState = { kind: "start" | "picked" | "noTokens" | "landedTwo" | "landed
 
 const T = {
   id: {
-    title: "Puzzle Masjid Cantik",
+    title: "Puzzle Masjid",
     subtitle: "Susun kembali gambar masjid saat matahari terbenam!",
     tokenUnit: "Token Tukar",
     earnLabel: "Jawab untuk dapat Token",
@@ -92,7 +92,7 @@ const T = {
     progress: (n: number) => `${n} kali tukar. Teruskan sampai gambarnya utuh!`,
   },
   en: {
-    title: "Pretty Mosque Puzzle",
+    title: "Mosque Puzzle",
     subtitle: "Put the sunset mosque picture back together!",
     tokenUnit: "Swap Token",
     earnLabel: "Answer to get a Token",
@@ -118,7 +118,7 @@ const T = {
     progress: (n: number) => `${n} swaps. Keep going until the picture is complete!`,
   },
   ja: {
-    title: "かわいいモスクパズル",
+    title: "モスクパズル",
     subtitle: "夕日のモスクの絵を元通りにそろえよう！",
     tokenUnit: "交換トークン",
     earnLabel: "答えてトークンゲット",
@@ -207,7 +207,7 @@ export function PuzzleGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="puzzle" title={{ id: "Puzzle Masjid Cantik", en: "Pretty Mosque Puzzle", ja: "かわいいモスクパズル" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token tukar", en: "Answer a question to get a swap token", ja: "もんだいに答えて交換トークンをもらおう" } }, { icon: "🧩", text: { id: "Ketuk dua potongan untuk menukar tempatnya", en: "Tap two pieces to swap their places", ja: "2つのピースをタップして入れ替えよう" } }, { icon: "🖼️", text: { id: "Lihat gambar Contohnya biar tahu hasilnya", en: "Look at the Example picture to see the finished puzzle", ja: "「お手本」の絵を見て完成を確認しよう" } }]} />
+      <GameGuide gameId="puzzle" title={{ id: "Puzzle Masjid", en: "Mosque Puzzle", ja: "モスクパズル" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token tukar", en: "Answer a question to get a swap token", ja: "もんだいに答えて交換トークンをもらおう" } }, { icon: "🧩", text: { id: "Ketuk dua potongan untuk menukar tempatnya", en: "Tap two pieces to swap their places", ja: "2つのピースをタップして入れ替えよう" } }, { icon: "🖼️", text: { id: "Lihat gambar Contohnya biar tahu hasilnya", en: "Look at the Example picture to see the finished puzzle", ja: "「お手本」の絵を見て完成を確認しよう" } }]} />
       <SurahGate gameId="puzzle" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
@@ -250,7 +250,7 @@ export function PuzzleGame() {
                 const col = piece % 3, row = Math.floor(piece / 3);
                 return (
                   <button key={pos} type="button" onClick={() => tapTile(pos)} aria-label={t.tileAria(pos + 1)}
-                    className={`relative aspect-square min-h-12 overflow-hidden rounded-2xl shadow transition active:scale-95 ${sel === pos ? "ring-4 ring-pink-400 scale-[1.03] z-10" : "ring-2 ring-white/80"}`}>
+                    className={`relative aspect-square min-h-12 overflow-hidden rounded-2xl shadow transition active:scale-95 ${sel === pos ? "ring-4 ring-teal-400 scale-[1.03] z-10" : "ring-2 ring-white/80"}`}>
                     <div className="absolute" style={{ width: "300%", height: "300%", left: `${-col * 100}%`, top: `${-row * 100}%` }}>
                       <MosqueScene />
                     </div>

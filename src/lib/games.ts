@@ -17,7 +17,7 @@ export const GAME_CARD_DEFS = [
     href: "/mewarnai",
     titleKey: "cardColorTitle" as const,
     descKey: "cardColorDesc" as const,
-    bg: "from-fuchsia-300 to-pink-400",
+    bg: "from-violet-300 to-sky-400",
     emoji: "🖍️",
   },
   {
@@ -38,14 +38,14 @@ export const GAME_CARD_DEFS = [
     href: "/salon",
     titleKey: "cardSalonTitle" as const,
     descKey: "cardSalonDesc" as const,
-    bg: "from-pink-300 to-rose-400",
-    emoji: "🎀",
+    bg: "from-teal-300 to-emerald-400",
+    emoji: "🧕",
   },
   {
     href: "/kue",
     titleKey: "cardCakeTitle" as const,
     descKey: "cardCakeDesc" as const,
-    bg: "from-pink-300 to-rose-400",
+    bg: "from-amber-300 to-orange-400",
     emoji: "🎂",
   },
   {

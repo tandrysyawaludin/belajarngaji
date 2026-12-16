@@ -17,7 +17,7 @@ export interface ThemePalette {
   bgBase: string;
 }
 
-export type Gender = "girl" | "boy";
+export type Gender = "girl" | "boy" | "all";
 /** Headwear: "muslim" = hijab (girl) / peci (boy), plus a round hat and cowboy hat. */
 export type HatKind = "muslim" | "hat" | "cowboy";
 
@@ -37,17 +37,17 @@ export interface ThemeDef {
 export const THEMES: readonly ThemeDef[] = [
   {
     id: "awan",
-    name: "Dreamy Sky",
-    tagline: "Langit biru, awan lembut, dan hati yang ceria",
-    gender: "girl",
-    hat: "muslim",
+    name: "Sky Adventure",
+    tagline: "Petualangan langit biru untuk semua anak",
+    gender: "all",
+    hat: "hat",
     palette: {
-      primary: "#5EB2F2",
-      primaryDeep: "#2F7FC4",
-      primarySoft: "#D6F0FF",
-      accent: "#FFB7D5",
-      bgStops: ["#AEE3FF", "#EFF9FF", "#FFF3D6"],
-      bgBase: "#EFF9FF",
+      primary: "#2FA8C9",
+      primaryDeep: "#17708C",
+      primarySoft: "#D9F2F7",
+      accent: "#FFC94D",
+      bgStops: ["#BDEBFF", "#EFFAF7", "#FFF0C2"],
+      bgBase: "#F2FAF8",
     },
   },
   {

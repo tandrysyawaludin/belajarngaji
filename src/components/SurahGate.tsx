@@ -211,7 +211,7 @@ export function SurahGate({ gameId }: SurahGateProps) {
               aria-pressed={allMode}
               className={`mt-4 min-h-12 w-full rounded-full px-5 py-2.5 text-lg font-extrabold shadow transition active:scale-95 ${
                 allMode
-                  ? "bg-gradient-to-r from-sky-400 to-pink-400 text-white"
+                  ? "bg-gradient-to-r from-sky-400 to-teal-400 text-white"
                   : "bg-sky-100 text-sky-900 hover:bg-sky-200"
               }`}
             >
@@ -229,7 +229,7 @@ export function SurahGate({ gameId }: SurahGateProps) {
                     aria-pressed={active}
                     className={`min-h-11 rounded-full px-3 py-2 text-sm font-extrabold shadow-sm transition active:scale-95 ${
                       active
-                        ? "bg-pink-400 text-white"
+                        ? "bg-teal-400 text-white"
                         : "bg-sky-100 text-sky-900 hover:bg-sky-200"
                     }`}
                   >

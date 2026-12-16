@@ -434,12 +434,12 @@ export function PrayerGuideContent() {
             <StepCard key={s.title.id} index={i} step={s} loc={loc} />
           ))}
         </ol>
-        <div className="flex gap-4 rounded-[1.75rem] bg-gradient-to-br from-pink-100 to-rose-100 p-5 shadow-md ring-4 ring-white/60">
+        <div className="flex gap-4 rounded-[1.75rem] bg-gradient-to-br from-teal-50 to-emerald-50 p-5 shadow-md ring-4 ring-white/60">
           <span className="text-4xl" aria-hidden="true">
             🤲
           </span>
           <div>
-            <h3 className="text-lg font-extrabold text-rose-700 sm:text-xl">{t.closingTitle}</h3>
+            <h3 className="text-lg font-extrabold text-teal-700 sm:text-xl">{t.closingTitle}</h3>
             <p className="mt-1 text-base font-medium leading-relaxed text-sky-900/85">{t.closingText}</p>
           </div>
         </div>

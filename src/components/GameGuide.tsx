@@ -174,7 +174,7 @@ export function GameGuide({ gameId, title, steps }: GameGuideProps) {
                 <CloudPuppy size={92} />
               </span>
               <h2 className="mt-1 text-3xl font-extrabold text-sky-700">{t.heading}</h2>
-              <p className="text-lg font-bold text-pink-500">{titleText}</p>
+              <p className="text-lg font-bold text-teal-600">{titleText}</p>
             </div>
 
             <ol className="mt-4 flex flex-col gap-3">

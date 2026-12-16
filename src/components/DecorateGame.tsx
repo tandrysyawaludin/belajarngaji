@@ -513,7 +513,7 @@ export function DecorateGame() {
   };
 
   const finish = () => {
-    confetti({ particleCount: 180, spread: 110, origin: { y: 0.5 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#ffffff"] });
+    confetti({ particleCount: 180, spread: 110, origin: { y: 0.5 }, colors: ["#2FA8C9", "#3EC6A7", "#FFC94D", "#ffffff"] });
     setDone(true);
   };
 
@@ -609,8 +609,8 @@ export function DecorateGame() {
             )}
             <line x1="195" y1="58" x2="195" y2="270" stroke="#fff" strokeWidth="8" />
             <line x1="86" y1="164" x2="304" y2="164" stroke="#fff" strokeWidth="8" />
-            <path d="M78,48 q30,110 6,226 l44,0 q-16,-110 -6,-226 Z" fill="#FFB7D5" opacity="0.95" />
-            <path d="M312,48 q-30,110 -6,226 l-44,0 q16,-110 6,-226 Z" fill="#FFB7D5" opacity="0.95" />
+            <path d="M78,48 q30,110 6,226 l44,0 q-16,-110 -6,-226 Z" fill="#7ED3E8" opacity="0.95" />
+            <path d="M312,48 q-30,110 -6,226 l-44,0 q16,-110 6,-226 Z" fill="#7ED3E8" opacity="0.95" />
             <rect x="70" y="268" width="250" height="14" rx="7" fill="#fff" />
             <rect x="70" y="40" width="250" height="12" rx="6" fill="#E9B949" />
           </g>
@@ -628,7 +628,7 @@ export function DecorateGame() {
               >
                 <g className={dragUid === it.uid ? undefined : "pop-place"}><ellipse cx="0" cy="2" rx="46" ry="8" fill="#00000018" />
                 {selectedUid === it.uid && (
-                  <ellipse cx="0" cy="-52" rx="72" ry="86" fill="none" stroke="#FF8FBF" strokeWidth="4" strokeDasharray="10 8" />
+                  <ellipse cx="0" cy="-52" rx="72" ry="86" fill="none" stroke="#2FA8C9" strokeWidth="4" strokeDasharray="10 8" />
                 )}
                 <ItemArt kind={it.kind} />
                 <rect x="-60" y="-150" width="120" height="155" fill="transparent" /></g>
@@ -640,16 +640,16 @@ export function DecorateGame() {
               dragged item here (its centre inside the zone) to delete it,
               or tap an item and use the Buang button below the room. */}
           <g transform="translate(716 478)">
-            <rect x={TRASH.x1 - 716} y={TRASH.y1 - 478} width={TRASH.x2 - TRASH.x1} height={TRASH.y2 - TRASH.y1} fill={dragUid !== null ? "#FF8FBF" : "transparent"} opacity="0.10" rx="18" />
-            <circle r="40" fill="#FFE3F0" stroke="#FF8FBF" strokeWidth="3" strokeDasharray="7 6" />
-            <path d="M-15,-14 h30 M-10,-14 v18 a6,6 0 0,0 6,6 h8 a6,6 0 0,0 6,-6 v-18 M-5,-21 h10 v5 h-10 Z M-5,-6 v12 M5,-6 v12" fill="none" stroke="#E7548F" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-            <text y="62" textAnchor="middle" fontSize="19" fontWeight="800" fill="#E7548F">🗑 {t.trash}</text>
+            <rect x={TRASH.x1 - 716} y={TRASH.y1 - 478} width={TRASH.x2 - TRASH.x1} height={TRASH.y2 - TRASH.y1} fill={dragUid !== null ? "#FFC94D" : "transparent"} opacity="0.10" rx="18" />
+            <circle r="40" fill="#FFF7DB" stroke="#F5A623" strokeWidth="3" strokeDasharray="7 6" />
+            <path d="M-15,-14 h30 M-10,-14 v18 a6,6 0 0,0 6,6 h8 a6,6 0 0,0 6,-6 v-18 M-5,-21 h10 v5 h-10 Z M-5,-6 v12 M5,-6 v12" fill="none" stroke="#B97A0A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+            <text y="62" textAnchor="middle" fontSize="19" fontWeight="800" fill="#B97A0A">🗑 {t.trash}</text>
           </g>
           {poof && (
             <g key={poof.k} transform={`translate(${poof.x} ${poof.y})`} className="pop-place" pointerEvents="none">
-              <circle r="26" fill="#FFE3F0" opacity="0.85" />
-              <circle cx="-24" cy="-10" r="10" fill="#FFE3F0" opacity="0.7" />
-              <circle cx="24" cy="-8" r="12" fill="#FFE3F0" opacity="0.7" />
+              <circle r="26" fill="#FFF7DB" opacity="0.85" />
+              <circle cx="-24" cy="-10" r="10" fill="#FFF7DB" opacity="0.7" />
+              <circle cx="24" cy="-8" r="12" fill="#FFF7DB" opacity="0.7" />
               <path d="M0,-24 l3.4,7.6 7.6,3.4 -7.6,3.4 -3.4,7.6 -3.4,-7.6 -7.6,-3.4 7.6,-3.4Z" fill="#FFD66E" />
             </g>
           )}
@@ -668,7 +668,7 @@ export function DecorateGame() {
           <span className="text-base font-extrabold text-sky-800">
             {t.selectedLabel(ITEMS.find((d) => d.kind === items.find((i) => i.uid === selectedUid)?.kind)?.name[locale] ?? "")}
           </span>
-          <button type="button" className="btn-candy min-h-12 px-6" style={{ background: "#FF8FBF" }}
+          <button type="button" className="btn-candy min-h-12 px-6" style={{ background: "#2FA8C9" }}
             onClick={() => deleteItem(selectedUid)}>
             🗑 {t.trash}
           </button>
@@ -681,7 +681,7 @@ export function DecorateGame() {
       {hint && <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{t.hints[hint]}</p>}
 
       <div className="card-cloud p-4">
-        <p className="text-base font-extrabold text-sky-800">{t.wallTitle} <span className="font-bold text-pink-500">{t.tokenOne}</span></p>
+        <p className="text-base font-extrabold text-sky-800">{t.wallTitle} <span className="font-bold text-teal-600">{t.tokenOne}</span></p>
         <div className="mt-2 flex flex-wrap gap-2">
           {WALLS.map((wd, i) => (
             <button key={wd.name.id} type="button" onClick={() => applyWall(i)}
@@ -694,11 +694,11 @@ export function DecorateGame() {
       </div>
 
       <div className="card-cloud p-4">
-        <p className="text-base font-extrabold text-sky-800">{t.itemsTitle} <span className="font-bold text-pink-500">{t.tokenPerItem}</span></p>
+        <p className="text-base font-extrabold text-sky-800">{t.itemsTitle} <span className="font-bold text-teal-600">{t.tokenPerItem}</span></p>
         <div className="tray-scroll no-scrollbar">
           {ITEMS.map((d) => (
             <button key={d.kind} type="button" onClick={() => tapTray(d.kind)}
-              className={`flex w-24 flex-col items-center gap-1 rounded-3xl border-[3px] bg-sky-50 p-2 pt-1 shadow-sm transition active:scale-95 ${armed === d.kind ? "border-pink-400 ring-4 ring-pink-200" : "border-white"}`}>
+              className={`flex w-24 flex-col items-center gap-1 rounded-3xl border-[3px] bg-sky-50 p-2 pt-1 shadow-sm transition active:scale-95 ${armed === d.kind ? "border-teal-400 ring-4 ring-teal-200" : "border-white"}`}>
               <svg viewBox="-95 -150 190 160" className="h-16 w-20" aria-hidden="true"><g transform="scale(0.82)"><ItemArt kind={d.kind} /></g></svg>
               <span className="text-center text-[13px] font-extrabold leading-tight text-sky-900">{d.name[locale]}</span>
             </button>
@@ -717,7 +717,7 @@ export function DecorateGame() {
             <button type="button" onClick={saveSnapshot} className="btn-candy btn-candy-pink min-h-12 px-5">{t.saveBtn}</button>
             <button type="button" onClick={() => setDone(false)} className="btn-candy btn-candy-white min-h-12 px-5">{t.againBtn}</button>
           </div>
-          {savedFlash && <p className="mt-2 text-base font-extrabold text-pink-500" aria-live="polite">{t.savedMsg}</p>}
+          {savedFlash && <p className="mt-2 text-base font-extrabold text-teal-600" aria-live="polite">{t.savedMsg}</p>}
         </div>
       )}
 
@@ -750,7 +750,7 @@ export function DecorateGame() {
                     </button>
                     <button type="button" aria-label={t.deletePhoto}
                       onClick={() => setAlbum((prev) => (prev ?? []).filter((x) => x.id !== sn.id))}
-                      className="absolute -right-1 -top-1 grid h-9 w-9 place-items-center rounded-full bg-pink-400 text-base font-extrabold text-white shadow ring-2 ring-white active:scale-90">
+                      className="absolute -right-1 -top-1 grid h-9 w-9 place-items-center rounded-full bg-teal-400 text-base font-extrabold text-white shadow ring-2 ring-white active:scale-90">
                       ✕
                     </button>
                   </div>

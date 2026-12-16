@@ -25,7 +25,7 @@ type HintKey = "start" | "noTokens" | "frostDone" | "drizzleAlready" | "drizzleD
 
 const T = {
   id: {
-    title: "Dekorasi Kue Cantik",
+    title: "Dekorasi Kue",
     subtitle: "Jawab soal dulu untuk dapat token, lalu hias kue lapis impianmu!",
     cakeAria: "Kue lapis untuk dihias",
     photoText: "Masya Allah, kuenya cantik sekali!",
@@ -50,7 +50,7 @@ const T = {
     } satisfies Record<HintKey, string>,
   },
   en: {
-    title: "Decorate a Pretty Cake",
+    title: "Decorate a Cake",
     subtitle: "Answer questions to get tokens, then decorate your dream layer cake!",
     cakeAria: "Layer cake to decorate",
     photoText: "Masha Allah, your cake is so pretty!",
@@ -75,7 +75,7 @@ const T = {
     } satisfies Record<HintKey, string>,
   },
   ja: {
-    title: "かわいいケーキかざり",
+    title: "ケーキかざり",
     subtitle: "もんだいに答えてトークンをもらい、夢の重ねケーキをかざろう！",
     cakeAria: "かざる重ねケーキ",
     photoText: "マシャアッラー、とってもかわいいケーキ！",
@@ -200,7 +200,7 @@ export function CakeGame() {
 
   return (
     <div className="flex flex-col gap-4">
-      <GameGuide gameId="kue" title={{ id: "Dekorasi Kue Cantik", en: "Decorate a Pretty Cake", ja: "かわいいケーキかざり" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token", en: "Answer a question to get a token", ja: "もんだいに答えてトークンをもらおう" } }, { icon: "🍰", text: { id: "Pilih krim atau topping di bawah", en: "Pick frosting or a topping below", ja: "下からクリームやトッピングをえらぼう" } }, { icon: "👆", text: { id: "Ketuk lapisan kue untuk menghias", en: "Tap a cake layer to decorate it", ja: "ケーキの段をタップしてかざろう" } }]} />
+      <GameGuide gameId="kue" title={{ id: "Dekorasi Kue", en: "Decorate a Cake", ja: "ケーキかざり" }} steps={[{ icon: "⭐", text: { id: "Jawab soal untuk dapat token", en: "Answer a question to get a token", ja: "もんだいに答えてトークンをもらおう" } }, { icon: "🍰", text: { id: "Pilih krim atau topping di bawah", en: "Pick frosting or a topping below", ja: "下からクリームやトッピングをえらぼう" } }, { icon: "👆", text: { id: "Ketuk lapisan kue untuk menghias", en: "Tap a cake layer to decorate it", ja: "ケーキの段をタップしてかざろう" } }]} />
       <SurahGate gameId="kue" />
       <section className="card-cloud flex items-center gap-3 p-4">
         <span className="floaty shrink-0"><CloudPuppy size={64} /></span>
@@ -239,7 +239,7 @@ export function CakeGame() {
             {tops.map((t) => (<g key={t.id} transform={`translate(${t.x} ${t.y}) scale(1.6)`} className="pop-place"><ToppingArt type={t.type} /></g>))}
           </svg>
         </div>
-        {photo && <p className="pb-3 text-center text-xl font-extrabold text-pink-500">{t.photoText}</p>}
+        {photo && <p className="pb-3 text-center text-xl font-extrabold text-teal-600">{t.photoText}</p>}
       </div>
 
       <p className="text-center text-base font-bold text-sky-700" aria-live="polite">{t.hints[hint]}</p>
@@ -248,14 +248,14 @@ export function CakeGame() {
         <div className="mb-3 flex flex-wrap gap-2">
           {(["frost", "top", "drizzle"] as const).map((id) => { const name = t.tabs[id]; return (
             <button key={id} type="button" onClick={() => { setTab(id); setArm(id === "frost" ? { kind: "frost", color: FROST[0] } : id === "drizzle" ? { kind: "drizzle" } : { kind: "top", type: "stroberi" }); }}
-              className={`min-h-12 rounded-full border-[3px] px-5 text-base font-extrabold shadow transition active:scale-95 ${tab === id ? "border-pink-400 bg-pink-100 text-pink-700" : "border-white bg-sky-100 text-sky-800"}`}>{name}</button>
+              className={`min-h-12 rounded-full border-[3px] px-5 text-base font-extrabold shadow transition active:scale-95 ${tab === id ? "border-teal-400 bg-teal-50 text-teal-700" : "border-white bg-sky-100 text-sky-800"}`}>{name}</button>
           ); })}
         </div>
         {tab === "frost" && (
           <div className="tray-scroll">
             {FROST.map((c) => (
               <button key={c} type="button" aria-label={t.frostAria(c)} onClick={() => setArm({ kind: "frost", color: c })}
-                className={`h-14 w-14 shrink-0 rounded-full border-4 shadow transition active:scale-90 ${arm?.kind === "frost" && arm.color === c ? "border-pink-400 scale-110" : "border-white"}`} style={{ background: `linear-gradient(160deg, #ffffff88, transparent), ${c}` }} />
+                className={`h-14 w-14 shrink-0 rounded-full border-4 shadow transition active:scale-90 ${arm?.kind === "frost" && arm.color === c ? "border-teal-400 scale-110" : "border-white"}`} style={{ background: `linear-gradient(160deg, #ffffff88, transparent), ${c}` }} />
             ))}
           </div>
         )}
@@ -263,7 +263,7 @@ export function CakeGame() {
           <div className="tray-scroll">
             {TOPS.map((t) => (
               <button key={t.id} type="button" onClick={() => setArm({ kind: "top", type: t.id })}
-                className={`flex min-h-14 shrink-0 flex-col items-center gap-1 rounded-3xl border-[3px] px-4 py-2 shadow transition active:scale-95 ${arm?.kind === "top" && arm.type === t.id ? "border-pink-400 bg-pink-50" : "border-white bg-sky-50"}`}>
+                className={`flex min-h-14 shrink-0 flex-col items-center gap-1 rounded-3xl border-[3px] px-4 py-2 shadow transition active:scale-95 ${arm?.kind === "top" && arm.type === t.id ? "border-teal-400 bg-teal-50" : "border-white bg-sky-50"}`}>
                 <svg viewBox="-29 -32 58 58" className="h-11 w-11"><g transform="scale(1.6)"><ToppingArt type={t.id} /></g></svg>
                 <span className="text-xs font-extrabold text-sky-800">{t.name[locale]}</span>
               </button>

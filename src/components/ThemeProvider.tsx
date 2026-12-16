@@ -4,9 +4,9 @@ import { createContext, useContext, useEffect, useMemo } from "react";
 import { getTheme, type ThemeDef } from "@/lib/themes";
 
 /**
- * v2 house theme: there is exactly ONE theme — Dreamy Sky.
- * The old multi-theme picker is gone on purpose: every child, on every
- * device, lands on the same sky-blue / white / baby-pink world.
+ * House theme: there is exactly ONE theme — Sky Adventure.
+ * The old multi-theme picker is gone on purpose: every child, boy or
+ * girl, on every device, lands on the same sky / teal / sunny world.
  */
 interface ThemeContextValue {
   theme: ThemeDef;

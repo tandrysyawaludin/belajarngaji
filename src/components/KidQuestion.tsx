@@ -131,7 +131,7 @@ export function KidQuestion({ onCorrect, cta }: { onCorrect: () => void; cta?: s
     if (state === "right") return;
     if (c === q.answer) {
       setState("right");
-      confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#ffffff"] });
+      confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 }, colors: ["#2FA8C9", "#3EC6A7", "#FFC94D", "#ffffff"] });
     } else {
       setState("wrong");
     }
@@ -159,7 +159,7 @@ export function KidQuestion({ onCorrect, cta }: { onCorrect: () => void; cta?: s
         ))}
       </div>
       {state === "wrong" && (
-        <p className="mt-3 text-center text-base font-bold text-pink-500">{t.wrong}</p>
+        <p className="mt-3 text-center text-base font-bold text-teal-600">{t.wrong}</p>
       )}
       {state === "right" && (
         <div className="mt-4 text-center">
@@ -167,7 +167,7 @@ export function KidQuestion({ onCorrect, cta }: { onCorrect: () => void; cta?: s
           <button
             type="button"
             onClick={() => { onCorrect(); setQ(makeQuestion(locale)); setState("ask"); }}
-            className="mt-3 min-h-14 rounded-full bg-gradient-to-r from-sky-400 to-pink-400 px-6 py-3 text-lg font-extrabold text-white shadow-lg transition active:scale-95"
+            className="mt-3 min-h-14 rounded-full bg-gradient-to-r from-sky-400 to-teal-400 px-6 py-3 text-lg font-extrabold text-white shadow-lg transition active:scale-95"
           >
             {cta ?? t.defaultCta}
           </button>
