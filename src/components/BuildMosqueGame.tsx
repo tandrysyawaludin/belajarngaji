@@ -17,6 +17,7 @@ import type { LocalizedText } from "@/data/prophets";
 type PieceType = "cube" | "dome" | "crescent" | "door" | "window" | "minaret";
 interface Piece { type: PieceType; color: string }
 interface Snapshot { stacks: Record<string, Piece[]>; blocks: number }
+interface MosqueSnapshot { id: number; stacks: Record<string, Piece[]> }
 
 const COLS = 8, ROWS = 6;
 const TW = 58, TH = 29, CH = 32;
@@ -69,7 +70,7 @@ const SPECIALS: { type: PieceType; name: LocalizedText; color: string }[] = [
   { type: "crescent", name: { id: "Bulan Sabit", en: "Crescent Moon", ja: "三日月" }, color: "#FFD66E" },
 ];
 
-type HintKey = "start" | "placed" | "broke" | "tooTall" | "crescentFirst" | "topOnly" | "celebrate" | "cleared" | "rotated" | "undo" | "noUndo";
+type HintKey = "start" | "placed" | "broke" | "tooTall" | "crescentFirst" | "topOnly" | "celebrate" | "cleared" | "rotated" | "undo" | "noUndo" | "saved" | "restored" | "albumEmptySave";
 type HintState = { kind: HintKey } | { kind: "notEnough"; cost: number };
 
 const T = {
@@ -94,6 +95,12 @@ const T = {
     freeLabel: "kembali",
     celebrateBtn: "Rayakan Masjidku",
     clearBtn: "Bersihkan Pulau",
+    saveBtn: "📸 Simpan ke Album Masjidku",
+    albumTitle: "📸 Album Masjidku",
+    albumEmpty: "Belum ada foto masjid. Bangun masjidmu, lalu simpan fotonya di sini!",
+    albumHint: "Ketuk foto untuk membangunnya lagi. Blok berpindah dengan adil — blok lebih kembali, blok kurang terpakai.",
+    photoLabel: (n: number) => `Foto masjid ${n}`,
+    deletePhoto: "Hapus foto ini",
     tokenUnit: "Blok",
     earnLabel: "Jawab untuk dapat +10 Blok",
     rewardLabel: "+10 Blok",
@@ -109,6 +116,9 @@ const T = {
       rotated: "Kamera diputar — sekarang sisi lain yang terlihat",
       undo: "Langkah terakhir diurungkan",
       noUndo: "Belum ada langkah untuk diurungkan",
+      saved: "Tersimpan di Album Masjidku! 📸",
+      restored: "Masjid dari fotomu dibangun lagi! 🕌",
+      albumEmptySave: "Bangun dulu masjidnya, baru simpan fotonya ya!",
     } satisfies Record<HintKey, string>,
     notEnough: (cost: number) => `Blok kurang! Ini butuh ${cost} blok — jawab soal dulu yuk`,
   },
@@ -133,6 +143,12 @@ const T = {
     freeLabel: "refund",
     celebrateBtn: "Celebrate My Mosque",
     clearBtn: "Clear the Island",
+    saveBtn: "📸 Save to My Mosque Album",
+    albumTitle: "📸 My Mosque Album",
+    albumEmpty: "No mosque photos yet. Build your mosque, then save its photo here!",
+    albumHint: "Tap a photo to build it again. Blocks move fairly — extra blocks come back, missing blocks are used.",
+    photoLabel: (n: number) => `Mosque photo ${n}`,
+    deletePhoto: "Delete this photo",
     tokenUnit: "Blocks",
     earnLabel: "Answer to get +10 Blocks",
     rewardLabel: "+10 Blocks",
@@ -148,6 +164,9 @@ const T = {
       rotated: "Camera rotated — now you can see the other side",
       undo: "Last step undone",
       noUndo: "Nothing to undo yet",
+      saved: "Saved to My Mosque Album! 📸",
+      restored: "Your mosque from the photo is built again! 🕌",
+      albumEmptySave: "Build your mosque first, then save its photo!",
     } satisfies Record<HintKey, string>,
     notEnough: (cost: number) => `Not enough blocks! This needs ${cost} blocks — answer a question first`,
   },
@@ -172,6 +191,12 @@ const T = {
     freeLabel: "もどる",
     celebrateBtn: "モスクをお祝い",
     clearBtn: "島をきれいに",
+    saveBtn: "📸 モスクアルバムに保存",
+    albumTitle: "📸 わたしのモスクアルバム",
+    albumEmpty: "まだ写真がないよ。モスクを建てて、写真をここに保存しよう！",
+    albumHint: "写真をタップするとまた建てられるよ。ブロックは公平に動くよ — あまった分はもどり、足りない分は使われるよ。",
+    photoLabel: (n: number) => `モスクの写真 ${n}`,
+    deletePhoto: "この写真を消す",
     tokenUnit: "ブロック",
     earnLabel: "答えて+10ブロック",
     rewardLabel: "+10 ブロック",
@@ -187,6 +212,9 @@ const T = {
       rotated: "カメラを回したよ — 反対側が見えるね",
       undo: "最後のステップをもどしたよ",
       noUndo: "まだもどすステップがないよ",
+      saved: "モスクアルバムに保存したよ！📸",
+      restored: "写真のモスクをまた建てたよ！🕌",
+      albumEmptySave: "まずモスクを建ててから、写真を保存してね！",
     } satisfies Record<HintKey, string>,
     notEnough: (cost: number) => `ブロックが足りない！これは${cost}ブロックいるよ — まずもんだいに答えてね`,
   },
@@ -201,6 +229,32 @@ function hintText(h: HintState, t: HintDict): string {
 }
 
 const SAVE_KEY = "belajarngaji:v2:mosque";
+const ALBUM_KEY = "belajarngaji:v2:mosque-album";
+const ALBUM_MAX = 3;
+
+const PIECE_TYPES: PieceType[] = ["cube", "dome", "crescent", "door", "window", "minaret"];
+/* Only ever restore shapes this game itself could have saved: known piece
+   types, plain hex colours, on-island squares, at most 6 high. */
+function sanitizeStacks(raw: unknown): Record<string, Piece[]> {
+  const out: Record<string, Piece[]> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const [x, y] = k.split(",").map(Number);
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= COLS || y < 0 || y >= ROWS || !Array.isArray(v)) continue;
+    const stack = v
+      .filter((p): p is Piece => !!p && typeof p === "object"
+        && PIECE_TYPES.includes((p as Piece).type)
+        && typeof (p as Piece).color === "string" && /^#[0-9A-Fa-f]{6}$/.test((p as Piece).color))
+      .slice(0, 6)
+      .map((p) => ({ type: p.type, color: p.color }));
+    if (stack.length > 0) out[k] = stack;
+  }
+  return out;
+}
+const cloneStacks = (st: Record<string, Piece[]>) =>
+  Object.fromEntries(Object.entries(st).filter(([, v]) => v.length > 0).map(([k, v]) => [k, v.map((p) => ({ ...p }))]));
+const stacksValue = (st: Record<string, Piece[]>) =>
+  Object.values(st).flat().reduce((sum, p) => sum + COST[p.type], 0);
 
 function shade(hex: string, f: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -372,6 +426,46 @@ function PieceArt({ piece, cx, bottomY }: { piece: Piece; cx: number; bottomY: n
   }
 }
 
+/* Tiny album preview: plain 3-face cubes (no texture speckles) so three
+   photos stay light on a phone; special pieces reuse the real art. */
+function MosquePreview({ stacks }: { stacks: Record<string, Piece[]> }) {
+  const cells: { x: number; y: number }[] = [];
+  for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) cells.push({ x, y });
+  cells.sort((a, b) => a.x + a.y - (b.x + b.y) || a.x - b.x);
+  return (
+    <svg viewBox="0 0 640 560" className="block h-auto w-full" aria-hidden="true">
+      <rect width="640" height="560" fill="#DFF4FF" />
+      <rect x="484" y="54" width="44" height="44" fill="#FFD66E" stroke="#F5B81E" strokeWidth="4" />
+      {cells.map(({ x, y }) => {
+        const { px, py } = proj(x, y, 0);
+        return (
+          <polygon key={`g${x}-${y}`}
+            points={`${px},${py - TH / 2} ${px + TW / 2},${py} ${px},${py + TH / 2} ${px - TW / 2},${py}`}
+            fill={(x + y) % 2 === 0 ? "#79D95F" : "#68C94E"} stroke="rgba(0,0,0,0.14)" />
+        );
+      })}
+      {cells.map(({ x, y }) => {
+        const stack = stacks[key(x, y)] ?? [];
+        const { px, py } = proj(x, y, 0);
+        const offs = stackOffsets(stack);
+        return (
+          <g key={`p${x}-${y}`}>
+            {stack.map((piece, i) => piece.type === "cube" ? (
+              <g key={i}>
+                <polygon points={`${px - TW / 2},${py - offs[i] - CH} ${px},${py - offs[i] - CH + TH / 2} ${px},${py - offs[i]} ${px - TW / 2},${py - offs[i] - TH / 2}`} fill={shade(piece.color, 0.94)} />
+                <polygon points={`${px + TW / 2},${py - offs[i] - CH} ${px},${py - offs[i] - CH + TH / 2} ${px},${py - offs[i]} ${px + TW / 2},${py - offs[i] - TH / 2}`} fill={shade(piece.color, 0.74)} />
+                <polygon points={`${px},${py - offs[i] - CH - TH / 2} ${px + TW / 2},${py - offs[i] - CH} ${px},${py - offs[i] - CH + TH / 2} ${px - TW / 2},${py - offs[i] - CH}`} fill={shade(piece.color, 1.16)} />
+              </g>
+            ) : (
+              <PieceArt key={i} piece={piece} cx={px} bottomY={py - offs[i]} />
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function PickaxeIcon() {
   return (
     <svg viewBox="-24 -24 48 48" className="h-11 w-11" aria-hidden="true">
@@ -394,6 +488,8 @@ export function BuildMosqueGame() {
   const [lastKey, setLastKey] = useState<string | null>(null);
   const [hint, setHint] = useState<HintState>({ kind: "start" });
   const [celebrated, setCelebrated] = useState(false);
+  const [album, setAlbum] = useState<MosqueSnapshot[] | null>(null);
+  const [savedFlash, setSavedFlash] = useState(false);
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -405,12 +501,25 @@ export function BuildMosqueGame() {
         if (typeof s.blocks === "number") setBlocks(s.blocks);
       }
     } catch { /* ignore */ }
+    try {
+      const rawAlbum = window.localStorage.getItem(ALBUM_KEY);
+      const parsed = rawAlbum ? (JSON.parse(rawAlbum) as MosqueSnapshot[]) : [];
+      setAlbum(Array.isArray(parsed)
+        ? parsed.filter((sn) => sn && typeof sn.id === "number").slice(0, ALBUM_MAX)
+            .map((sn) => ({ id: sn.id, stacks: sanitizeStacks(sn.stacks) }))
+            .filter((sn) => Object.keys(sn.stacks).length > 0)
+        : []);
+    } catch { setAlbum([]); }
     loaded.current = true;
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
     try { window.localStorage.setItem(SAVE_KEY, JSON.stringify({ stacks, blocks })); } catch { /* ignore */ }
   }, [stacks, blocks]);
+  useEffect(() => {
+    if (album === null) return;
+    try { window.localStorage.setItem(ALBUM_KEY, JSON.stringify(album)); } catch { /* ignore */ }
+  }, [album]);
 
   const counts = useMemo(() => {
     const c: Record<PieceType, number> = { cube: 0, dome: 0, crescent: 0, door: 0, window: 0, minaret: 0 };
@@ -469,6 +578,29 @@ export function BuildMosqueGame() {
   const rotate = (dir: 1 | -1) => {
     setRot((r) => (r + dir + 4) % 4);
     setHint({ kind: "rotated" });
+  };
+
+  const saveSnapshot = () => {
+    if (Object.values(stacks).every((s) => s.length === 0)) { setHint({ kind: "albumEmptySave" }); return; }
+    setAlbum((prev) => [{ id: Date.now(), stacks: cloneStacks(stacks) }, ...(prev ?? [])].slice(0, ALBUM_MAX));
+    setSavedFlash(true);
+    window.setTimeout(() => setSavedFlash(false), 2500);
+    setHint({ kind: "saved" });
+  };
+
+  /* Restoring settles the block difference, so a photo can never mint free
+     blocks: a bigger mosque uses the missing blocks (answer first if the
+     bag is short), a smaller one refunds the extra. */
+  const loadSnapshot = (sn: MosqueSnapshot) => {
+    const clean = sanitizeStacks(sn.stacks);
+    const diff = stacksValue(clean) - stacksValue(stacks);
+    if (diff > blocks) { setEarnOpen(true); setHint({ kind: "notEnough", cost: diff }); return; }
+    pushHistory();
+    setBlocks((b) => b - diff);
+    setStacks(clean);
+    setLastKey(null);
+    setHint({ kind: "restored" });
+    window.scrollTo({ top: 0 });
   };
 
   const tiles: { x: number; y: number; dx: number; dy: number }[] = [];
@@ -677,6 +809,34 @@ export function BuildMosqueGame() {
           {t.clearBtn}
         </button>
       </div>
+
+      <section className="card-cloud p-4" aria-label={t.albumTitle}>
+        <p className="text-lg font-extrabold text-sky-800">{t.albumTitle}</p>
+        <button type="button" onClick={saveSnapshot} className="btn-candy btn-candy-pink mt-3 min-h-12 w-full px-5">{t.saveBtn}</button>
+        {savedFlash && <p className="mt-2 text-center text-base font-extrabold text-teal-600" aria-live="polite">{t.hints.saved}</p>}
+        {album && album.length > 0 ? (
+          <>
+            <p className="mt-2 text-sm font-semibold text-sky-900/60">{t.albumHint}</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {album.map((sn, i) => (
+                <div key={sn.id} className="relative">
+                  <button type="button" onClick={() => loadSnapshot(sn)} aria-label={t.photoLabel(i + 1)}
+                    className="block w-full overflow-hidden rounded-2xl ring-[3px] ring-white shadow transition active:scale-95">
+                    <MosquePreview stacks={sn.stacks} />
+                  </button>
+                  <button type="button" aria-label={t.deletePhoto}
+                    onClick={() => setAlbum((prev) => (prev ?? []).filter((x) => x.id !== sn.id))}
+                    className="absolute -right-1 -top-1 grid h-11 w-11 place-items-center rounded-full bg-teal-400 text-base font-extrabold text-white shadow ring-2 ring-white active:scale-90">
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="mt-2 text-base font-semibold text-sky-900/60">{t.albumEmpty}</p>
+        )}
+      </section>
 
       <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setBlocks((b) => b + 10)} onClose={() => setEarnOpen(false)} />
     </div>
