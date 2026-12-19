@@ -12,8 +12,13 @@ const T = {
     title: "📖 Kisah Para Nabi",
     intro: "Yuk berkenalan dengan para nabi utusan Allah, dari yang pertama sampai yang terakhir!",
     strip: "Dari Nabi Adam sampai Nabi Muhammad ﷺ — 25 nabi yang wajib kita kenal",
-    guideBefore: "Ketuk nama nabi untuk membaca ceritanya ya! Ada tombol ",
-    guideAfter: " juga, jadi ceritanya bisa didengarkan.",
+    guideTitle: "Cara Membaca Bareng Awan",
+    guideSteps: [
+      { icon: "👆", text: "Ketuk satu nama nabi untuk membuka ceritanya." },
+      { icon: "🎧", text: "Baca pelan-pelan, atau ketuk tombol Dengarkan Cerita." },
+      { icon: "🌟", text: "Pikirkan pelajaran baiknya. Tidak perlu buru-buru!" },
+    ],
+    listenGuide: "🔊 Dengarkan Panduan",
     listenLabel: "🔊 Dengarkan Cerita",
     prophetPrefix: "Nabi",
     storyOf: (name: string) => `Kisah Nabi ${name}.`,
@@ -32,8 +37,13 @@ const T = {
     title: "📖 Stories of the Prophets",
     intro: "Let's get to know Allah's prophets, from the very first to the very last!",
     strip: "From Prophet Adam to Prophet Muhammad ﷺ — 25 prophets we should know",
-    guideBefore: "Tap a prophet's name to read the story! There is also a ",
-    guideAfter: " button, so you can listen to the story.",
+    guideTitle: "How to Read with Awan",
+    guideSteps: [
+      { icon: "👆", text: "Tap one prophet's name to open the story." },
+      { icon: "🎧", text: "Read slowly, or tap the Listen to the Story button." },
+      { icon: "🌟", text: "Think about the good lesson. No need to hurry!" },
+    ],
+    listenGuide: "🔊 Listen to the Guide",
     listenLabel: "🔊 Listen to the Story",
     prophetPrefix: "Prophet",
     storyOf: (name: string) => `The story of Prophet ${name}.`,
@@ -52,8 +62,13 @@ const T = {
     title: "📖 預言者たちのお話",
     intro: "最初から最後まで、アッラーの預言者たちと知り合いになろう！",
     strip: "預言者アダムから預言者ムハンマド ﷺ まで — 知っておきたい25人の預言者",
-    guideBefore: "預言者の名前をタップして、お話を読もう！",
-    guideAfter: "ボタンもあるから、お話を聞くこともできるよ。",
+    guideTitle: "あわんといっしょに読もう",
+    guideSteps: [
+      { icon: "👆", text: "預言者の名前をひとつタップして、お話を開こう。" },
+      { icon: "🎧", text: "ゆっくり読むか、「お話を聞く」ボタンをタップしよう。" },
+      { icon: "🌟", text: "よい教えを考えてみよう。急がなくて大丈夫！" },
+    ],
+    listenGuide: "🔊 ガイドを聞く",
     listenLabel: "🔊 お話を聞く",
     prophetPrefix: "預言者",
     storyOf: (name: string) => `預言者${name}のお話。`,
@@ -77,6 +92,7 @@ export function ProphetStoriesContent() {
   const [showBook, setShowBook] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
   const [speakingN, setSpeakingN] = useState<number | null>(null);
+  const [guideSpeaking, setGuideSpeaking] = useState(false);
 
   useEffect(() => {
     setCanSpeak(typeof window !== "undefined" && "speechSynthesis" in window);
@@ -87,10 +103,14 @@ export function ProphetStoriesContent() {
       window.speechSynthesis.cancel();
     }
     setSpeakingN(null);
+    setGuideSpeaking(false);
   }, []);
 
   // Never leave a story being read aloud after leaving the page.
   useEffect(() => stopSpeech, [stopSpeech]);
+  useEffect(() => {
+    stopSpeech();
+  }, [locale, stopSpeech]);
 
   const listen = useCallback(
     (n: number, name: string, story: string[], lesson: string) => {
@@ -101,6 +121,7 @@ export function ProphetStoriesContent() {
         return;
       }
       synth.cancel();
+      setGuideSpeaking(false);
       const parts = [t.storyOf(name), ...story, lesson];
       parts.forEach((part, i) => {
         const u = new SpeechSynthesisUtterance(part);
@@ -116,6 +137,29 @@ export function ProphetStoriesContent() {
     },
     [canSpeak, speakingN, stopSpeech, t],
   );
+
+  const listenGuide = useCallback(() => {
+    if (!canSpeak) return;
+    if (guideSpeaking) {
+      stopSpeech();
+      return;
+    }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    setSpeakingN(null);
+    const parts = [t.guideTitle, ...t.guideSteps.map((step) => step.text)];
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = t.speechLang;
+      u.rate = 0.95;
+      if (i === parts.length - 1) {
+        u.onend = () => setGuideSpeaking(false);
+        u.onerror = () => setGuideSpeaking(false);
+      }
+      synth.speak(u);
+    });
+    setGuideSpeaking(true);
+  }, [canSpeak, guideSpeaking, stopSpeech, t]);
 
   const toggle = (n: number) => {
     if (openN !== n) stopSpeech();
@@ -142,15 +186,41 @@ export function ProphetStoriesContent() {
         {t.strip}
       </div>
 
-      <section className="card-cloud flex items-center gap-4 p-5">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sky-100 text-3xl shadow-inner" aria-hidden="true">
-          👆
-        </span>
-        <p className="text-base font-semibold leading-relaxed text-sky-900/85 sm:text-lg">
-          {t.guideBefore}
-          <strong>{t.listenLabel}</strong>
-          {t.guideAfter}
-        </p>
+      <section
+        aria-label={t.guideTitle}
+        className="rounded-[2rem] bg-white/80 p-5 shadow-lg ring-4 ring-white/60 sm:p-6"
+      >
+        <h2 className="text-center text-2xl font-extrabold text-sky-700 sm:text-left">
+          {t.guideTitle}
+        </h2>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+          {t.guideSteps.map((step, i) => (
+            <li
+              key={i}
+              className="flex items-center gap-3 rounded-3xl bg-sky-50 p-3 sm:flex-col sm:p-4 sm:text-center"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sky-100 text-3xl shadow-inner"
+              >
+                {step.icon}
+              </span>
+              <span className="text-base leading-snug font-bold text-sky-900 sm:text-lg">
+                {step.text}
+              </span>
+            </li>
+          ))}
+        </ol>
+        {canSpeak && (
+          <button
+            type="button"
+            onClick={listenGuide}
+            aria-live="polite"
+            className="btn-candy btn-candy-pink mt-4 min-h-14 w-full px-6 text-xl sm:w-auto"
+          >
+            {guideSpeaking ? t.speaking : t.listenGuide}
+          </button>
+        )}
       </section>
 
       <ol className="relative flex flex-col gap-3">
