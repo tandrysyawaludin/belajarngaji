@@ -99,6 +99,7 @@ const T = {
     albumTitle: "📸 Album Masjidku",
     albumEmpty: "Belum ada foto masjid. Bangun masjidmu, lalu simpan fotonya di sini!",
     albumHint: "Ketuk foto untuk membangunnya lagi. Blok berpindah dengan adil — blok lebih kembali, blok kurang terpakai.",
+    snowCaption: "❄ Salju turun pelan-pelan di pulau masjidmu!",
     photoLabel: (n: number) => `Foto masjid ${n}`,
     deletePhoto: "Hapus foto ini",
     tokenUnit: "Blok",
@@ -147,6 +148,7 @@ const T = {
     albumTitle: "📸 My Mosque Album",
     albumEmpty: "No mosque photos yet. Build your mosque, then save its photo here!",
     albumHint: "Tap a photo to build it again. Blocks move fairly — extra blocks come back, missing blocks are used.",
+    snowCaption: "❄ Snow is falling gently on your mosque island!",
     photoLabel: (n: number) => `Mosque photo ${n}`,
     deletePhoto: "Delete this photo",
     tokenUnit: "Blocks",
@@ -195,6 +197,7 @@ const T = {
     albumTitle: "📸 わたしのモスクアルバム",
     albumEmpty: "まだ写真がないよ。モスクを建てて、写真をここに保存しよう！",
     albumHint: "写真をタップするとまた建てられるよ。ブロックは公平に動くよ — あまった分はもどり、足りない分は使われるよ。",
+    snowCaption: "❄ モスクの島に雪がふわふわ降っているよ！",
     photoLabel: (n: number) => `モスクの写真 ${n}`,
     deletePhoto: "この写真を消す",
     tokenUnit: "ブロック",
@@ -231,6 +234,19 @@ function hintText(h: HintState, t: HintDict): string {
 const SAVE_KEY = "belajarngaji:v2:mosque";
 const ALBUM_KEY = "belajarngaji:v2:mosque-album";
 const ALBUM_MAX = 3;
+
+/* Gentle winter snow over the island (Dec–Feb only): [x, startY, radius,
+   fall seconds, delay seconds, static y offset for reduced-motion].
+   Pure SVG circles reusing the Dekorasi snow-fall CSS — no images,
+   negligible cost on a phone. Winter sky/nature only. */
+const ISLAND_SNOWFLAKES: [number, number, number, number, number, number][] = [
+  [36, 8, 3.2, 8.4, -1.2, 40], [84, 44, 2.4, 10, -5.4, 120], [128, 4, 3.8, 9, -3.1, 70],
+  [172, 58, 2.2, 10.6, -7.8, 150], [214, 12, 3.4, 8.8, -0.6, 50], [256, 66, 2.6, 10.2, -6.2, 130],
+  [298, 6, 3.6, 9.4, -4.4, 90], [340, 52, 2.3, 11, -2.5, 165], [382, 16, 3.1, 8.2, -8.6, 60],
+  [424, 72, 2.7, 9.8, -1.9, 140], [466, 8, 3.5, 9.2, -5.9, 80], [508, 48, 2.5, 10.4, -8.1, 175],
+  [550, 14, 2.9, 9.6, -6.7, 105], [592, 62, 2.4, 10.8, -3.8, 150], [618, 6, 3.3, 8.6, -0.2, 35],
+  [58, 118, 2.8, 10, -4.9, 70], [322, 124, 3, 9, -2.1, 110], [574, 128, 2.2, 11.2, -7.2, 60],
+];
 
 const PIECE_TYPES: PieceType[] = ["cube", "dome", "crescent", "door", "window", "minaret"];
 /* Only ever restore shapes this game itself could have saved: known piece
@@ -478,6 +494,10 @@ function PickaxeIcon() {
 export function BuildMosqueGame() {
   const { locale } = useLocale();
   const t = T[locale];
+  /* Winter-sky island in Dec–Feb: snow-dusted grass, pale hills, gentle
+     falling snow. Seasonal nature only — building rules unchanged. */
+  const winterMonth = new Date().getMonth();
+  const winter = winterMonth === 11 || winterMonth <= 1;
   const [stacks, setStacks] = useState<Record<string, Piece[]>>({});
   const [blocks, setBlocks] = useState(0);
   const [earnOpen, setEarnOpen] = useState(false);
@@ -664,20 +684,21 @@ export function BuildMosqueGame() {
         <svg viewBox="0 0 640 560" className="block h-auto w-full select-none" role="application" aria-label={t.boardAria}>
           <defs>
             <linearGradient id="voxelSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7ED0FF" /><stop offset="65%" stopColor="#DFF4FF" /><stop offset="100%" stopColor="#FFF3F8" />
+              <stop offset="0%" stopColor={winter ? "#6FA8DC" : "#7ED0FF"} /><stop offset="65%" stopColor={winter ? "#DCEBFA" : "#DFF4FF"} /><stop offset="100%" stopColor={winter ? "#F4FAFF" : "#FFF3F8"} />
             </linearGradient>
           </defs>
           <rect width="640" height="560" fill="url(#voxelSky)" />
           {/* square sun + blocky clouds */}
           <rect x="484" y="54" width="44" height="44" fill="#FFD66E" stroke="#F5B81E" strokeWidth="4" />
+          {winter && <rect x="480" y="46" width="52" height="12" rx="6" fill="#FFFFFF" />}
           <g fill="#ffffff" opacity="0.95">
             <rect x="56" y="52" width="92" height="24" /><rect x="76" y="34" width="52" height="24" />
             <rect x="338" y="30" width="76" height="20" /><rect x="356" y="16" width="40" height="20" />
             <rect x="150" y="104" width="64" height="18" opacity="0.8" />
           </g>
           {/* distant blocky hills */}
-          <path d="M0,470 L90,470 L90,430 L180,430 L180,462 L300,462 L300,438 L430,438 L430,466 L540,466 L540,434 L640,434 L640,560 L0,560 Z" fill="#A9E6C3" />
-          <path d="M0,512 L140,512 L140,486 L320,486 L320,508 L480,508 L480,484 L640,484 L640,560 L0,560 Z" fill="#7ED8A8" />
+          <path d="M0,470 L90,470 L90,430 L180,430 L180,462 L300,462 L300,438 L430,438 L430,466 L540,466 L540,434 L640,434 L640,560 L0,560 Z" fill={winter ? "#DDEEDD" : "#A9E6C3"} />
+          <path d="M0,512 L140,512 L140,486 L320,486 L320,508 L480,508 L480,484 L640,484 L640,560 L0,560 Z" fill={winter ? "#BFDCC8" : "#7ED8A8"} />
 
           {/* island dirt sides */}
           <polygon points={`${plateRight.px + TW / 2},${plateRight.py} ${plateBottom.px},${plateBottom.py + TH / 2} ${plateBottom.px},${plateBottom.py + TH / 2 + islandDepth} ${plateRight.px + TW / 2},${plateRight.py + islandDepth}`} fill="#7A4E27" />
@@ -698,12 +719,22 @@ export function BuildMosqueGame() {
               <g key={`t${x}-${y}`}>
                 <polygon
                   points={`${px},${py - TH / 2} ${px + TW / 2},${py} ${px},${py + TH / 2} ${px - TW / 2},${py}`}
-                  fill={isPath ? ((x + y) % 2 === 0 ? "#E7D29A" : "#DCC284") : (x + y) % 2 === 0 ? "#79D95F" : "#68C94E"}
+                  fill={isPath
+                    ? (winter ? ((x + y) % 2 === 0 ? "#EFE3C2" : "#E6D6AE") : ((x + y) % 2 === 0 ? "#E7D29A" : "#DCC284"))
+                    : winter
+                      ? ((x + y) % 2 === 0 ? "#A9DDB4" : "#EAF6EE")
+                      : ((x + y) % 2 === 0 ? "#79D95F" : "#68C94E")}
                   stroke={inFootprint ? "#ffffff" : "rgba(0,0,0,0.14)"}
                   strokeWidth={inFootprint ? 2 : 1}
                   strokeDasharray={inFootprint ? "5 4" : undefined}
                 />
-                {!isPath && (x * 7 + y * 3) % 5 === 0 && (
+                {winter && !isPath && (x * 5 + y * 7) % 4 === 0 && (
+                  <g fill="#FFFFFF" opacity="0.9">
+                    <ellipse cx={px - 7} cy={py + 1} rx="10" ry="3.5" />
+                    <ellipse cx={px + 8} cy={py - 3} rx="7" ry="2.8" />
+                  </g>
+                )}
+                {!winter && !isPath && (x * 7 + y * 3) % 5 === 0 && (
                   <g fill="#4CA53B">
                     <rect x={px - 8} y={py - 3} width="4" height="4" />
                     <rect x={px + 5} y={py + 2} width="4" height="4" />
@@ -727,6 +758,15 @@ export function BuildMosqueGame() {
             );
           })}
 
+          {winter && (
+            <g pointerEvents="none" aria-hidden="true">
+              {ISLAND_SNOWFLAKES.map(([x, y, r, dur, delay, stillY], i) => (
+                <circle key={`snow${i}`} cx={x} cy={y} r={r} fill="#FFFFFF" className="snowflake-fall"
+                  style={{ animationDuration: `${dur}s`, animationDelay: `${delay}s`, ["--snow-y" as string]: `${stillY}px` } as React.CSSProperties} />
+              ))}
+            </g>
+          )}
+
           {/* big tap targets: whole column, front columns win */}
           {tiles.map(({ x, y }) => {
             const k = key(x, y);
@@ -746,6 +786,7 @@ export function BuildMosqueGame() {
             );
           })}
         </svg>
+        {winter && <p className="pb-1 pt-1 text-center text-base font-bold text-sky-700">{t.snowCaption}</p>}
       </div>
 
       <p className="mx-auto rounded-full bg-white/90 px-4 py-2 text-center text-base font-bold text-sky-800 shadow" aria-live="polite">{hintText(hint, t)}</p>
