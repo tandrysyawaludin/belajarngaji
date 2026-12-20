@@ -32,6 +32,7 @@ export const PROPHETS: Prophet[] = [
         "Adam dan Hawa tinggal di surga yang sangat indah. Mereka boleh tinggal di mana saja dan makan buah apa saja. Hanya ada satu perintah: jangan dekati satu pohon tertentu, dan jangan makan buahnya.",
         "Setan terus menggoda mereka. Setan membujuk Adam dan Hawa sampai mereka lupa dan ikut memakan buah dari pohon itu. Mereka sangat menyesal. Dengan hati yang tulus, mereka berdoa: “Rabbanaa zhalamnaa anfusanaa wa illam taghfirlanaa wa tarhamnaa lanakuunanna minal khaasiriin” — Ya Tuhan kami, kami telah menzalimi diri kami sendiri. Jika Engkau tidak mengampuni dan menyayangi kami, tentu kami termasuk orang-orang yang rugi.",
         "Allah Maha Pengampun. Allah menerima taubat Adam dan Hawa. Setelah itu mereka turun ke bumi. Di bumi, Adam menjadi manusia pertama, dan dari beliau lahirlah anak cucu manusia di seluruh dunia.",
+        "Di bumi, Adam dan Hawa dikaruniai anak-anak. Dua anak mereka, Qabil dan Habil, sama-sama mempersembahkan kurban kepada Allah. Kurban Habil yang ikhlas diterima, sedangkan Qabil merasa iri dan marah. Setan membujuk Qabil sampai ia menyakiti saudaranya, dan setelah itu Qabil sangat menyesal. Allah mengirim seekor burung gagak yang menggaruk tanah, mengajari Qabil cara menguburkan saudaranya dengan hormat. Kisah ini mengajarkan kita: jangan iri kepada saudara, dan jangan mengikuti bisikan setan saat marah. Menjelang akhir hayatnya, Nabi Adam berwasiat kepada anaknya, Syits, agar selalu menyembah Allah dan berbuat baik.",
       ],
       en: [
         "Long ago, before there were any humans, Allah created Prophet Adam from clay. Allah shaped him perfectly, then breathed a soul into him, and Adam came to life. Allah told the angels to bow down as a sign of honour to Adam, and all the angels obeyed.",
@@ -40,6 +41,7 @@ export const PROPHETS: Prophet[] = [
         "Adam and Hawa lived in a very beautiful Paradise. They could stay anywhere and eat any fruit. There was only one command: do not go near one certain tree, and do not eat its fruit.",
         "Satan kept tempting them. Satan persuaded Adam and Hawa until they forgot and ate the fruit of that tree. They felt very sorry. With sincere hearts, they prayed: “Rabbanaa zhalamnaa anfusanaa wa illam taghfirlanaa wa tarhamnaa lanakuunanna minal khaasiriin” — Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.",
         "Allah is Most Forgiving. Allah accepted Adam and Hawa's repentance. After that, they came down to the earth. On earth, Adam became the first human, and from him came all the children and grandchildren of humankind all over the world.",
+        "On earth, Adam and Hawa were blessed with children. Two of their sons, Qabil and Habil, both offered a sacrifice to Allah. Habil's sincere offering was accepted, while Qabil felt jealous and angry. Satan whispered to Qabil until he hurt his brother, and afterwards Qabil felt deep regret. Allah sent a crow that scratched the ground, teaching Qabil how to bury his brother with honour. This story teaches us: do not envy your siblings, and do not follow Satan's whispers when you are angry. Near the end of his life, Prophet Adam left a will to his son Syits, telling him to always worship Allah and do good.",
       ],
       ja: [
         "むかし、人間がまだいなかったころ、アッラーは預言者アダムを土からおつくりになりました。アッラーはアダムをりっぱなすがたにして、たましいをふきこみました。するとアダムは生きうごきはじめました。アッラーは天使たちに、アダムへの敬意のしるしとしておじぎをするようお命じになり、天使たちはみなしたがいました。",
@@ -48,6 +50,7 @@ export const PROPHETS: Prophet[] = [
         "アダムとハワーは、とても美しい楽園にすんでいました。どこにすんでもよく、どのくだものを食べてもよかったのです。約束はただひとつ。ある一本の木には近づかず、その実を食べないことでした。",
         "サタンはふたりをさそいつづけました。サタンに言いくるめられて、ふたりはうっかりその木の実を食べてしまいました。ふたりはとても後悔しました。心からこう祈りました。「ラッバナー・ザラムナー・アンフサナー・ワ・イッラム・タグフィルラナー・ワ・タルハムナー・ラナクーナンナ・ミナル・ハースィリーン」――主よ、わたしたちは自分を苦しめてしまいました。あなたがゆるし、いつくしんでくださらなければ、わたしたちは損をする者になってしまいます。",
         "アッラーは、よくゆるすお方です。アッラーはアダムとハワーの悔い改めを受け入れてくださいました。そのあと、ふたりは地上に下りました。地上でアダムは最初の人間となり、彼から世界中の人間の子孫が広がっていきました。",
+        "地上で、アダムとハワーは子どもたちに恵まれました。息子のカービルとハービルは、ふたりともアッラーにささげものをしました。心のこもったハービルのささげものは受け入れられ、カービルはねたんで怒りました。サタンがささやきつづけ、カービルは兄弟を傷つけてしまい、あとで深く後悔しました。アッラーは地面をかくカラスを送り、兄弟を敬って埋める方法をカービルに教えました。この話は教えてくれます。兄弟をねたんではいけない、怒っているときサタンのささやきにしたがってはいけない、と。人生の終わりごろ、預言者アダムは息子シースに、いつもアッラーを礼拝し、よいことをするよう言い残しました。",
       ],
     },
     lesson: {
@@ -112,6 +115,7 @@ export const PROPHETS: Prophet[] = [
         "Pembuatan kapal itu memakan waktu yang lama. Nabi Nuh menebang kayu, memotongnya menjadi papan-papan besar, lalu menyusunnya sedikit demi sedikit dibantu orang-orang beriman. Kapal itu dibuat bertingkat, dengan tempat untuk manusia dan tempat untuk hewan-hewan. Setiap hari orang-orang yang sombong lewat dan tertawa, tetapi Nabi Nuh menjawab dengan tenang: “Kalau kalian mengejek kami sekarang, suatu hari nanti kami akan melihat siapa yang benar.”",
         "Ketika kapal selesai, Allah menyuruh Nabi Nuh naik bersama keluarganya yang beriman. Beliau juga membawa sepasang dari setiap jenis hewan — ada burung, kambing, sapi, dan banyak lagi — supaya hewan-hewan tetap ada di bumi setelah banjir berlalu.",
         "Hujan turun sangat deras dari langit, dan air menyembur dari dalam bumi. Air naik semakin tinggi sampai menutupi daratan. Kapal Nabi Nuh terapung dengan aman, sementara orang-orang yang sombong dan menolak kebenaran tenggelam dalam banjir besar itu. Setelah air surut, kapal Nabi Nuh berlabuh di Gunung Judi. Beliau bersyukur dan berdoa memohon kebaikan untuk anak cucunya. Dari keluarga Nabi Nuh yang selamat itulah manusia berkembang lagi dan memenuhi bumi. Karena itu, Nabi Nuh dikenang sebagai ayah kedua bagi umat manusia.",
+        "Menjelang akhir hayatnya, Nabi Nuh berwasiat kepada anak-anaknya. Beliau berpesan: “Jangan sekali-kali menyekutukan Allah, dan jangan sombong. Ucapkanlah Laa ilaaha illallah, karena kalimat itu sangat berat timbangannya di sisi Allah. Ucapkan juga Subhaanallaahi wa bihamdih, karena itu adalah doa semua makhluk dan sebab datangnya rezeki.” Anak-anak Nabi Nuh mengingat wasiat itu dan meneruskannya kepada keturunan mereka. Begitulah, pesan kebaikan dari seorang ayah bisa hidup jauh lebih lama daripada dirinya, selama anak cucunya mau mengamalkannya.",
       ],
       en: [
         "Hundreds of years after Prophet Adam, many people went back to worshipping idols. Allah sent Prophet Nuh to invite his people to worship Allah alone again. Prophet Nuh preached patiently, day and night, without ever knowing tiredness.",
@@ -120,6 +124,7 @@ export const PROPHETS: Prophet[] = [
         "Building the ship took a long time. Prophet Nuh cut down wood, sawed it into big boards, and put them together little by little, helped by the believers. The ship was built in levels, with places for people and places for animals. Every day the proud people passed by and laughed, but Prophet Nuh answered calmly: “If you mock us now, one day we will see who was right.”",
         "When the ship was finished, Allah told Prophet Nuh to board it together with his family who believed. He also brought a pair of every kind of animal — there were birds, goats, cows, and many more — so that animals would still be on the earth after the flood passed.",
         "Rain poured very heavily from the sky, and water gushed out from inside the earth. The water rose higher and higher until it covered the land. Prophet Nuh's ship floated safely, while the proud people who refused the truth drowned in that great flood. After the water went down, Prophet Nuh's ship rested on Mount Judi. He gave thanks and prayed, asking for goodness for his children and grandchildren. From Prophet Nuh's family who survived, humankind grew again and filled the earth. That is why Prophet Nuh is remembered as the second father of humankind.",
+        "Near the end of his life, Prophet Nuh left a will for his children. He advised them: “Never associate partners with Allah, and do not be proud. Say Laa ilaaha illallah, because that sentence weighs very heavily with Allah. Also say Subhaanallaahi wa bihamdih, because it is the prayer of all creatures and a cause of provision coming.” Prophet Nuh's children remembered that will and passed it on to their descendants. That is how a father's message of goodness can live far longer than he does, as long as his children and grandchildren practise it.",
       ],
       ja: [
         "預言者アダムの何百年もあと、多くの人々はまた偶像を拝むようになりました。アッラーは預言者ヌーフを送り、人々がアッラーだけを礼拝するようもどってくるようさそいました。預言者ヌーフは昼も夜も、つかれを知らず、がまんづよく教えを説きました。",
@@ -128,6 +133,7 @@ export const PROPHETS: Prophet[] = [
         "船づくりには長い時間がかかりました。預言者ヌーフは木を切り、大きな板にして、信じる人々に手伝ってもらいながら少しずつ組み立てました。船は階のあるつくりで、人間の場所と動物の場所がありました。毎日、思い上がった人々が通りかかって笑いましたが、預言者ヌーフは静かに答えました。「今はわたしたちを笑っても、いつか、どちらが正しかったか見ることになるでしょう。」",
         "船が完成すると、アッラーは預言者ヌーフに、信じる家族と一緒に乗りこむようおっしゃいました。動物も、鳥、ヤギ、牛など、あらゆる種類を一組ずつ連れていきました。洪水が過ぎたあとも、地上に動物が残るようにするためです。",
         "空からは激しい雨がふり、地の中からは水がふき出しました。水はどんどん高くなり、土地をおおいました。預言者ヌーフの船は安全に浮かびましたが、真実をこばんだ思い上がった人々は、その大洪水の中でおぼれました。水が引いたあと、預言者ヌーフの船はジューディー山にとまりました。彼は感謝し、子孫のために幸せを祈りました。助かった預言者ヌーフの家族から、人間はまた増えて地上に広がりました。だから預言者ヌーフは、人類の第二の父として覚えられています。",
+        "人生の終わりごろ、預言者ヌーフは子どもたちに遺言を残しました。「決してアッラーに何かを並べてはいけない。思い上がってもいけない。ラー・イラーハ・イッラッラーと言いなさい。その言葉はアッラーのもとでとても重いからです。スブハーナッラーヒ・ワ・ビハムディヒとも言いなさい。それはすべての生き物の祈りであり、恵みが来るもとだからです。」ヌーフの子どもたちはその遺言を覚え、子孫に伝えました。父のよい言葉は、子どもや孫がそれを実行するかぎり、その人よりもずっと長く生きつづけるのです。",
       ],
     },
     lesson: {
@@ -552,6 +558,7 @@ export const PROPHETS: Prophet[] = [
         "Dalam perjalanan pulang, Nabi Musa melihat api di Gunung Sinai. Di sana Allah berbicara kepadanya dan memberikan mukjizat: tongkat yang berubah menjadi ular dan tangan yang bercahaya putih. Allah mengutus Nabi Musa untuk mengajak Fir'aun beriman, dan menunjukkan sembilan tanda kekuasaan Allah kepadanya.",
         "Fir'aun tetap sombong dan menolak. Akhirnya Nabi Musa membawa Bani Israil keluar dari Mesir pada malam hari. Fir'aun dan tentaranya mengejar sampai ke tepi laut. Atas perintah Allah, Nabi Musa memukulkan tongkatnya ke laut — laut pun terbelah dan menjadi jalan yang kering! Bani Israil menyeberang dengan selamat, sedangkan Fir'aun dan tentaranya tenggelam. Air laut kembali menutup setelah mereka semua sampai di seberang dengan selamat.",
         "Di Gunung Sinai, Allah memberikan kitab Taurat kepada Nabi Musa sebagai petunjuk bagi Bani Israil. Ketika Nabi Musa berada di gunung selama empat puluh malam, sebagian kaumnya sempat menyembah patung anak sapi. Nabi Musa sangat sedih, tetapi kaumnya kemudian bertaubat dan Allah mengampuni mereka.",
+        "Nabi Musa juga pernah belajar kepada seorang hamba Allah yang saleh bernama Khidhir. Dalam perjalanan bersama, Musa melihat hal-hal yang tampak aneh: perahu yang dilubangi, dan dinding yang ditegakkan tanpa upah. Khidhir lalu menjelaskan hikmah di balik semuanya: ada raja zalim yang merampas perahu bagus, dan ada harta anak yatim yang tersimpan di bawah dinding itu. Musa belajar bahwa tidak semua yang tampak buruk itu buruk, dan ilmu Allah jauh lebih luas dari ilmu manusia. Di masa itu juga hidup Qarun, orang sangat kaya dari kaum Musa yang sombong dan pelit. Ia membanggakan hartanya dan menolak berbagi, sampai akhirnya Allah menenggelamkan Qarun bersama hartanya ke dalam bumi. Harta yang sombong tidak bisa menolong pemiliknya.",
       ],
       en: [
         "In the land of Egypt, there was a very wicked king named Fir'aun (Pharaoh). He ordered that all baby boys of Bani Israil be killed. Musa's mother was very worried. By Allah's guidance, she floated baby Musa down the Nile River in a small chest, while praying that Allah would guard him.",
@@ -560,6 +567,7 @@ export const PROPHETS: Prophet[] = [
         "On the journey home, Prophet Musa saw a fire on Mount Sinai. There Allah spoke to him and gave him miracles: a staff that turned into a snake and a hand that shone white. Allah sent Prophet Musa to invite Fir'aun to believe, and to show him nine signs of Allah's power.",
         "Fir'aun stayed proud and refused. In the end, Prophet Musa led Bani Israil out of Egypt at night. Fir'aun and his army chased them to the edge of the sea. At Allah's command, Prophet Musa struck the sea with his staff — the sea split and became a dry road! Bani Israil crossed safely, while Fir'aun and his army drowned. The sea water closed back after they had all arrived safely on the other side.",
         "On Mount Sinai, Allah gave the book of Taurat (Torah) to Prophet Musa as guidance for Bani Israil. When Prophet Musa was on the mountain for forty nights, part of his people worshipped a statue of a calf. Prophet Musa was very sad, but his people then repented and Allah forgave them.",
+        "Prophet Musa also once learned from a righteous servant of Allah named Khidhir. On their journey together, Musa saw things that looked strange: a boat that was holed, and a wall that was rebuilt without any pay. Khidhir then explained the wisdom behind it all: there was a wicked king who seized good boats, and there was treasure belonging to orphans hidden under that wall. Musa learned that not everything that looks bad is bad, and that Allah's knowledge is far wider than human knowledge. In that time there also lived Qarun, a very rich man from Musa's people who was proud and stingy. He boasted about his wealth and refused to share, until finally Allah sank Qarun together with his wealth into the earth. Proud wealth cannot save its owner.",
       ],
       ja: [
         "エジプトの国に、フィルアウン（ファラオ）という、とても悪い王さまがいました。バニー・イスラーイールの男の赤ちゃんをみな殺すよう命じました。ムーサーの母はとても心配しました。アッラーの導きによって、小さな箱に入れた赤ちゃんのムーサーをナイル川に流し、アッラーが守ってくださるよう祈りました。",
@@ -568,6 +576,7 @@ export const PROPHETS: Prophet[] = [
         "帰る旅の途中、預言者ムーサーはシナイ山で火を見ました。そこでアッラーは彼に語りかけ、奇跡をくださいました。蛇に変わる杖と、白く輝く手です。アッラーは預言者ムーサーを送り、フィルアウンが信じるようさそい、アッラーの力の九つのしるしを彼に見せるようお命じになりました。",
         "フィルアウンは思い上がったまま、こばみました。ついに預言者ムーサーは夜、バニー・イスラーイールを連れてエジプトを出ました。フィルアウンとその軍隊は海のほとりまで追ってきました。アッラーのご命令で、預言者ムーサーは杖で海を打つと――海が割れて、乾いた道になりました！バニー・イスラーイールは安全に渡り、フィルアウンとその軍隊はおぼれました。みんなが無事に向こう岸に着いたあと、海の水はもとどおり閉じました。",
         "シナイ山で、アッラーは預言者ムーサーに、バニー・イスラーイールへの導きとしてタウラート（律法）の書をくださいました。預言者ムーサーが40の夜、山にいるあいだ、人々の一部は子牛の像を拝んでしまいました。預言者ムーサーはとても悲しみましたが、人々はその後悔い改め、アッラーは彼らをゆるされました。",
+        "預言者ムーサーは、アッラーの正しい僕ヒドゥルから学んだこともあります。一緒の旅で、ムーサーは不思議に見えることを見ました。穴をあけられた船と、報酬なしに立て直された壁です。ヒドゥルはその知恵を説明しました。よい船を奪う悪い王がいたこと、その壁の下に孤児たちの宝が隠されていたことです。ムーサーは、悪く見えることがすべて悪いわけではないこと、アッラーの知識は人間の知識よりずっと広いことを学びました。そのころ、ムーサーの民の中にカールーンという大金持ちがいました。思い上がってけちで、財産を自慢して分け合おうとしませんでした。ついにアッラーはカールーンを財産と一緒に地面に沈めました。思い上がった財産は、持ち主を救うことはできません。",
       ],
     },
     lesson: {
@@ -666,19 +675,28 @@ export const PROPHETS: Prophet[] = [
     },
     story: {
       id: [
+        "Nabi Daud adalah anak bungsu yang sehari-hari menggembalakan kambing keluarganya. Walaupun masih muda, beliau berani, kuat, dan rajin beribadah. Suatu hari, kaum Bani Israil yang dipimpin Raja Thalut berangkat menghadapi pasukan besar yang dipimpin Jalut, seorang raksasa yang sangat ditakuti. Banyak tentara merasa takut dan mundur, tetapi Daud muda tetap maju dengan hati yang yakin kepada Allah.",
         "Waktu masih muda, Nabi Daud berani melawan Jalut, raksasa yang ditakuti semua orang. Dengan izin Allah, beliau menang hanya dengan ketapel dan batu.",
         "Allah memberi Nabi Daud kitab Zabur dan suara yang sangat merdu. Gunung-gunung dan burung-burung ikut bertasbih mendengar bacaannya.",
+        "Setelah itu Allah menjadikan Nabi Daud seorang raja yang adil. Allah mengajarinya membuat baju perang dari besi yang ringan dan kuat, sehingga beliau bekerja dengan tangannya sendiri dan tidak bergantung kepada orang lain. Ketika rakyat datang membawa masalah, Nabi Daud mendengarkan dengan sabar dan memutuskan dengan adil, tidak memihak yang kaya atau yang kuat. Beliau juga suka meminta petunjuk kepada Allah sebelum mengambil keputusan besar.",
         "Nabi Daud rajin beribadah. Beliau suka berpuasa selang-seling sehari berpuasa sehari tidak, yang disebut puasa Daud.",
+        "Di malam hari, ketika orang-orang tertidur, Nabi Daud bangun untuk sholat dan berdoa. Beliau selalu bersyukur atas nikmat Allah, walaupun sudah menjadi raja besar. Menjelang akhir hayatnya, beliau berwasiat kepada anaknya, Sulaiman, agar selalu adil, rajin beribadah, dan menyayangi rakyatnya. Allah memuji Nabi Daud di dalam Al-Qur'an sebagai hamba yang kuat dan selalu kembali kepada Allah.",
       ],
       en: [
+        "Prophet Daud was the youngest son, who herded his family's goats every day. Although he was still young, he was brave, strong, and diligent in worship. One day, the Children of Israil led by King Thalut set out to face a huge army led by Jalut, a giant who was greatly feared. Many soldiers felt afraid and held back, but young Daud kept going forward with a heart certain of Allah.",
         "When he was still young, Prophet Daud bravely fought Jalut (Goliath), the giant feared by everyone. By Allah's permission, he won with only a slingshot and a stone.",
         "Allah gave Prophet Daud the book of Zabur (Psalms) and a very beautiful voice. The mountains and the birds joined in glorifying Allah when they heard his recitation.",
+        "After that, Allah made Prophet Daud a just king. Allah taught him to make armour from iron that was light and strong, so he worked with his own hands and did not depend on other people. When the people came bringing problems, Prophet Daud listened patiently and decided fairly, not taking the side of the rich or the strong. He also liked to ask Allah for guidance before making big decisions.",
         "Prophet Daud worshipped diligently. He liked fasting on alternate days — one day fasting, one day not — which is called the fast of Daud.",
+        "At night, while people were asleep, Prophet Daud woke up to pray and make dua. He always thanked Allah for His blessings, even though he had become a great king. Near the end of his life, he left a will to his son Sulaiman, telling him to always be just, diligent in worship, and loving toward his people. Allah praises Prophet Daud in the Qur'an as a strong servant who always turned back to Allah.",
       ],
       ja: [
+        "預言者ダーウードは末の息子で、毎日家族のヤギの世話をしていました。若くても、勇敢で強く、熱心に礼拝しました。ある日、タールート王に率いられたイスラエルの民は、とても恐れられる巨人ジャールートが率いる大きな軍隊に立ち向かいました。多くの兵士は恐れて下がりましたが、若いダーウードはアッラーを信じる心で前に進みつづけました。",
         "まだ若いころ、預言者ダーウードは、みんなが恐れる巨人ジャールートに勇敢に立ち向かいました。アッラーのお許しによって、投石器と石だけで勝ちました。",
         "アッラーは預言者ダーウードにザブールの書と、とても美しい声をくださいました。彼の読誦を聞くと、山々も鳥たちも一緒にアッラーをたたえました。",
+        "そのあと、アッラーは預言者ダーウードを正しい王にされました。アッラーは彼に、軽くて強い鉄のよろいを作ることを教えました。だから彼は自分の手で働き、ほかの人に頼りませんでした。人々が問題を持って来ると、ダーウードはがまんづよく聞き、公平に決めました。お金持ちや強い人の味方をすることはありませんでした。大きな決断の前には、アッラーに導きを願うことも好きでした。",
         "預言者ダーウードは熱心に礼拝しました。一日断食して一日休む、交互の断食が好きでした。それはダーウードの断食と呼ばれます。",
+        "夜、人々がねむっているあいだ、預言者ダーウードは起きて礼拝し、祈りました。大きな王になっても、アッラーの恵みにいつも感謝しました。人生の終わりごろ、息子スライマーンに、いつも公平で、熱心に礼拝し、人々を愛するよう言い残しました。アッラーはクルアーンの中で、ダーウードを、強くていつもアッラーにもどる僕としてほめておられます。",
       ],
     },
     lesson: {
@@ -698,18 +716,27 @@ export const PROPHETS: Prophet[] = [
     story: {
       id: [
         "Nabi Sulaiman adalah anak Nabi Daud. Allah memberinya kerajaan yang besar dan kemampuan memahami bahasa hewan, bahkan beliau bisa tersenyum mendengar perkataan semut.",
+        "Suatu hari, burung Hud-hud yang biasa membawa kabar tidak terlihat di barisan burung. Ketika kembali, Hud-hud bercerita: “Aku menemukan negeri Saba', yang dipimpin seorang ratu. Negeri itu makmur, tetapi penduduknya menyembah matahari, bukan Allah.” Nabi Sulaiman tidak langsung marah. Beliau memeriksa kabar itu dan mengirim surat yang sopan kepada sang ratu, mengajaknya menyembah Allah, Tuhan semesta alam.",
         "Beliau memakai ilmu dan kekuasaannya untuk kebaikan, bukan untuk sombong. Angin dan jin pun membantu pekerjaan beliau atas izin Allah.",
+        "Sebelum Ratu Bilqis tiba, singgasana ratu yang megah dipindahkan ke istana Nabi Sulaiman dalam sekejap mata, atas izin Allah. Ketika ratu datang, beliau ditanya apakah singgasana itu miliknya, dan ratu menjawab dengan bijaksana. Lalu ratu masuk ke istana yang lantainya terbuat dari kaca bening, sampai beliau mengira itu air. Semua keajaiban itu menunjukkan bahwa kekuasaan Nabi Sulaiman berasal dari Allah, bukan dari dirinya sendiri.",
         "Ratu Bilqis dari negeri Saba' datang berkunjung. Melihat kebijaksanaan Nabi Sulaiman, sang ratu akhirnya beriman kepada Allah.",
+        "Walaupun menjadi raja yang sangat besar, Nabi Sulaiman tidak pernah sombong. Beliau selalu berdoa agar tetap bersyukur dan bisa berbuat baik. Ketika beliau wafat, beliau sedang bersandar pada tongkatnya, dan para jin yang bekerja untuk beliau tidak mengetahuinya sampai tongkat itu rapuh. Dari kisah ini kita belajar: hanya Allah yang mengetahui hal gaib, dan kekuasaan sebesar apa pun akan berakhir, sedangkan amal baik tetap tinggal.",
       ],
       en: [
         "Prophet Sulaiman was the son of Prophet Daud. Allah gave him a great kingdom and the ability to understand the language of animals; he could even smile hearing the words of an ant.",
+        "One day, the hoopoe bird that usually brought news was missing from the rows of birds. When it returned, the hoopoe told its story: “I found the land of Saba', which is led by a queen. That land is prosperous, but its people worship the sun, not Allah.” Prophet Sulaiman did not get angry right away. He checked the news and sent a polite letter to the queen, inviting her to worship Allah, the Lord of all the worlds.",
         "He used his knowledge and power for goodness, not for pride. Even the wind and the jinn helped his work by Allah's permission.",
+        "Before Queen Bilqis arrived, the queen's magnificent throne was moved to Prophet Sulaiman's palace in the blink of an eye, by Allah's permission. When the queen came, she was asked whether that throne was hers, and she answered wisely. Then the queen entered a palace whose floor was made of clear glass, so that she thought it was water. All those wonders showed that Prophet Sulaiman's power came from Allah, not from himself.",
         "Queen Bilqis from the land of Saba' came to visit. Seeing Prophet Sulaiman's wisdom, the queen finally believed in Allah.",
+        "Even though he became a very great king, Prophet Sulaiman was never proud. He always prayed to remain grateful and able to do good. When he passed away, he was leaning on his staff, and the jinn who worked for him did not know it until the staff crumbled. From this story we learn: only Allah knows the unseen, and power of any size will end, while good deeds remain.",
       ],
       ja: [
         "預言者スライマーンは、預言者ダーウードの息子です。アッラーは彼に大きな王国と、動物の言葉を理解する力をくださいました。アリの言葉を聞いて、ほほえむことさえできました。",
+        "ある日、いつも知らせを持ってくるヤツガシラという鳥が、鳥たちの列に見当たりませんでした。もどって来ると、その鳥は話しました。「サバという国を見つけました。女王が治めています。豊かな国ですが、人々はアッラーではなく太陽を拝んでいます。」預言者スライマーンはすぐには怒りませんでした。知らせを確かめ、女王にていねいな手紙を送り、すべての世界の主であるアッラーを礼拝するようすすめました。",
         "彼は知識と力を、思い上がるためではなく、善のために使いました。風もジンも、アッラーのお許しによって彼の仕事を手伝いました。",
+        "ビルキース女王が着く前に、女王の立派な玉座は、アッラーのお許しによって、まばたきのあいだにスライマーンの宮殿へ移されました。女王が来て、その玉座が自分のものか聞かれると、かしこく答えました。それから女王は、床が透明なガラスでできていて、水だと思ってしまう宮殿に入りました。これらの不思議はすべて、スライマーンの力が自分からではなく、アッラーから来たことを示していました。",
         "サバの国の女王ビルキースが訪ねてきました。預言者スライマーンの知恵を見て、女王はついにアッラーを信じました。",
+        "とても大きな王になっても、預言者スライマーンは決して思い上がりませんでした。いつも感謝し、よいことができるよう祈りました。彼が亡くなったとき、杖によりかかっていて、彼のために働くジンたちは、その杖がぼろぼろになるまで気づきませんでした。この話から学びます。見えないことを知っているのはアッラーだけであり、どんなに大きな力も終わりますが、よい行いは残るのです。",
       ],
     },
     lesson: {
@@ -729,18 +756,27 @@ export const PROPHETS: Prophet[] = [
     story: {
       id: [
         "Nabi Ilyas diutus kepada kaum yang menyembah berhala bernama Baal. Mereka meninggalkan Allah, Pencipta mereka sendiri.",
+        "Karena kaumnya terus menolak, Allah menahan hujan dari negeri mereka. Tanah menjadi kering, tanaman layu, dan air sulit didapat. Nabi Ilyas berdoa dengan sungguh-sungguh, dan beliau mengingatkan kaumnya: “Kalau kalian mau kembali menyembah Allah, Dia akan menurunkan hujan dan memberi rezeki.” Sebagian orang mulai sadar bahwa berhala Baal tidak bisa menurunkan setetes air pun.",
         "Nabi Ilyas mengajak mereka kembali menyembah Allah dan meninggalkan berhala yang tidak bisa menolong apa pun.",
         "Sebagian kaumnya tetap menolak, tetapi Nabi Ilyas terus berdakwah dengan sabar dan berani.",
+        "Hanya sedikit orang yang beriman bersama Nabi Ilyas, tetapi beliau tidak pernah putus asa. Beliau tetap mengajak dengan lembut, mendoakan kaumnya, dan tidak membalas ejekan mereka dengan kemarahan. Beliau yakin bahwa tugas seorang nabi adalah menyampaikan kebenaran, sedangkan yang membuka hati manusia hanyalah Allah.",
+        "Allah sangat memuliakan Nabi Ilyas. Di dalam Al-Qur'an, Allah memberi salam sejahtera untuk Ilyas dan memujinya sebagai hamba yang beriman dan berbuat baik. Nama baik beliau dikenang oleh orang-orang sesudahnya. Kisah Nabi Ilyas mengajarkan kita untuk tetap berani berkata benar, walaupun hanya sedikit orang yang mau mendengarkan.",
       ],
       en: [
         "Prophet Ilyas was sent to a people who worshipped an idol named Baal. They had left Allah, their own Creator.",
+        "Because his people kept refusing, Allah held back the rain from their land. The ground became dry, the plants wilted, and water was hard to find. Prophet Ilyas prayed earnestly, and he reminded his people: “If you return to worshipping Allah, He will send down rain and give provision.” Some people began to realise that the idol Baal could not send down even a single drop of water.",
         "Prophet Ilyas invited them to return to worshipping Allah and to leave the idols that cannot help with anything.",
         "Part of his people kept refusing, but Prophet Ilyas kept preaching with patience and courage.",
+        "Only a few people believed together with Prophet Ilyas, but he never gave up hope. He kept inviting them gently, praying for his people, and not answering their mockery with anger. He was certain that a prophet's task is to convey the truth, while the One who opens people's hearts is Allah alone.",
+        "Allah honoured Prophet Ilyas greatly. In the Qur'an, Allah gives peace upon Ilyas and praises him as a believing servant who did good. His good name was remembered by the people after him. The story of Prophet Ilyas teaches us to keep bravely speaking the truth, even if only a few people want to listen.",
       ],
       ja: [
         "預言者イリヤースは、バアルという偶像を拝む人々のもとへ送られました。彼らは、自分たちをおつくりになったアッラーを離れていたのです。",
+        "人々がこばみつづけたので、アッラーは彼らの国に雨を止められました。地面は乾き、植物はしおれ、水は見つけにくくなりました。預言者イリヤースは真剣に祈り、人々に言いました。「アッラーを礼拝することにもどれば、アッラーは雨を降らせ、恵みをくださいます。」偶像バアルは一滴の水も降らせることができないと、気づき始める人もいました。",
         "預言者イリヤースは、アッラーを礼拝することにもどり、何の助けにもならない偶像を捨てるよう、人々にすすめました。",
         "人々の一部はこばみつづけましたが、預言者イリヤースは、がまんづよく勇敢に教えを説きつづけました。",
+        "預言者イリヤースと一緒に信じた人は少しだけでしたが、彼は決してあきらめませんでした。やさしくすすめつづけ、人々のために祈り、からかいに怒りで答えることはありませんでした。預言者の仕事は真実を伝えることであり、人々の心を開くのはアッラーだけだと、彼は信じていました。",
+        "アッラーは預言者イリヤースをとてもとうとく扱われました。クルアーンの中で、アッラーはイリヤースに平安を送り、信じてよいことをする僕としてほめておられます。彼のよい名前は、あとの人々に覚えられました。イリヤースの話は、聞きたい人が少しだけでも、勇敢に本当のことを言いつづけるよう教えてくれます。",
       ],
     },
     lesson: {
@@ -759,19 +795,28 @@ export const PROPHETS: Prophet[] = [
     },
     story: {
       id: [
+        "Sejak muda, Nabi Ilyasa belajar dan menemani Nabi Ilyas dalam berdakwah. Beliau melihat sendiri betapa sabarnya Nabi Ilyas menghadapi kaum yang menolak, dan beliau belajar untuk tidak mudah marah dan tidak putus asa. Dari gurunya itu, Ilyasa belajar bahwa mengajak orang kepada kebaikan harus dilakukan dengan hati yang lembut.",
         "Nabi Ilyasa adalah penerus Nabi Ilyas. Beliau melanjutkan dakwah mengajak kaumnya menyembah Allah.",
         "Dengan sabar beliau membimbing orang-orang yang mau beriman dan berbuat baik.",
+        "Pada masa Nabi Ilyasa, negeri mereka menjadi aman dan makmur. Hujan turun, tanaman tumbuh subur, dan orang-orang bisa hidup dengan tenang. Nabi Ilyasa mengingatkan mereka agar bersyukur dan tidak sombong, karena semua nikmat itu datang dari Allah. Beliau juga mengajak mereka menolong orang miskin, supaya kemakmuran dirasakan oleh semua orang.",
         "Allah memuji Nabi Ilyasa sebagai hamba yang saleh dan terpilih.",
+        "Sampai akhir hayatnya, Nabi Ilyasa tetap setia membimbing kaumnya. Beliau tidak mencari pujian dan tidak ingin terkenal; yang beliau inginkan hanyalah agar orang-orang menyembah Allah dan hidup dengan baik. Allah menyebut nama beliau di dalam Al-Qur'an bersama orang-orang pilihan yang paling baik. Meneruskan kebaikan guru dan orang tua kita adalah amal yang sangat mulia.",
       ],
       en: [
+        "From his youth, Prophet Ilyasa learned from and accompanied Prophet Ilyas in preaching. He saw with his own eyes how patient Prophet Ilyas was when facing people who refused, and he learned not to get angry easily and not to give up hope. From his teacher, Ilyasa learned that inviting people to goodness must be done with a gentle heart.",
         "Prophet Ilyasa was the successor of Prophet Ilyas. He continued the preaching, inviting his people to worship Allah.",
         "Patiently he guided the people who wanted to believe and do good.",
+        "In the time of Prophet Ilyasa, their land became safe and prosperous. Rain fell, plants grew lushly, and people could live in peace. Prophet Ilyasa reminded them to be grateful and not proud, because all those blessings came from Allah. He also invited them to help poor people, so that prosperity would be felt by everyone.",
         "Allah praises Prophet Ilyasa as a righteous and chosen servant.",
+        "Until the end of his life, Prophet Ilyasa remained faithfully guiding his people. He did not seek praise and did not want to be famous; all he wanted was for people to worship Allah and live well. Allah mentions his name in the Qur'an together with the best of the chosen people. Continuing the goodness of our teachers and parents is a very noble deed.",
       ],
       ja: [
+        "若いころから、預言者アルヤサは預言者イリヤースに学び、教えを説く旅に付き添いました。こばむ人々に対してイリヤースがどれほどがまんづよいか、自分の目で見て、すぐ怒らないこと、あきらめないことを学びました。先生から、アルヤサは、人々を善へすすめるのはやさしい心でしなければならないと学びました。",
         "預言者アルヤサは、預言者イリヤースの後継者です。人々にアッラーを礼拝するようすすめる教えを受けつぎました。",
         "がまんづよく、信じて善を行いたい人々を導きました。",
+        "預言者アルヤサの時代、彼らの国は安全で豊かになりました。雨が降り、植物はよく育ち、人々は安心して暮らせました。アルヤサは、すべての恵みがアッラーから来たのだから、感謝して思い上がらないよう人々に言いました。貧しい人々を助けるようすすめ、豊かさをみんなが感じられるようにもしました。",
         "アッラーは預言者アルヤサを、正しく選ばれた僕としてほめておられます。",
+        "人生の終わりまで、預言者アルヤサは人々を導きつづけました。ほめ言葉を求めず、有名になりたいとも思いませんでした。彼が望んだのは、人々がアッラーを礼拝し、よく生きることだけでした。アッラーはクルアーンの中で、選ばれた一番よい人々と一緒に彼の名前を挙げておられます。先生や親のよいことを受けつぐのは、とても立派な行いです。",
       ],
     },
     lesson: {
@@ -790,19 +835,28 @@ export const PROPHETS: Prophet[] = [
     },
     story: {
       id: [
+        "Nabi Yunus diutus kepada penduduk kota Nainawa yang sangat banyak jumlahnya, lebih dari seratus ribu orang. Beliau mengajak mereka menyembah Allah dan meninggalkan perbuatan buruk, tetapi mereka menolak dan mengejek beliau. Nabi Yunus merasa sangat sedih dan marah, lalu pergi meninggalkan kota itu sebelum Allah memerintahkannya pergi.",
         "Nabi Yunus meninggalkan kaumnya sebelum diperintah Allah. Di tengah laut, beliau terlempar ke air dan ditelan seekor ikan yang sangat besar.",
         "Di dalam perut ikan yang gelap, beliau berdoa: \"Laa ilaaha illaa anta, subhaanaka, innii kuntu minazh-zhaalimiin\" — tidak ada Tuhan selain Engkau, Maha Suci Engkau, sungguh aku termasuk orang yang zalim.",
+        "Allah menumbuhkan sebatang pohon labu yang daunnya lebar untuk menaungi Nabi Yunus, yang badannya lemah setelah keluar dari perut ikan. Beliau beristirahat di bawah naungannya dan meminum susu kambing yang datang setiap hari. Ketika pohon itu layu, Nabi Yunus merasa sedih. Allah mengajarinya: kalau beliau saja sayang kepada pohon yang tidak beliau tanam, tentu Allah jauh lebih sayang kepada manusia yang Dia ciptakan.",
         "Allah menyelamatkan Nabi Yunus. Beliau kembali kepada kaumnya, dan kali ini mereka semua beriman.",
+        "Kaum Nabi Yunus menjadi satu-satunya kaum yang semuanya beriman setelah melihat tanda-tanda azab, sehingga Allah mengangkat azab itu dari mereka. Nabi Yunus pun kembali mengajar mereka dengan hati yang lebih lembut dan penuh kasih sayang. Allah memuji Nabi Yunus di dalam Al-Qur'an dan melarang kita merasa lebih baik daripada beliau. Dari kisah ini kita belajar: jangan cepat menyerah, dan selalu kembali kepada Allah dengan taubat.",
       ],
       en: [
+        "Prophet Yunus was sent to the people of the city of Nainawa, who were very many, more than one hundred thousand people. He invited them to worship Allah and leave bad deeds, but they refused and mocked him. Prophet Yunus felt very sad and angry, then left that city before Allah commanded him to leave.",
         "Prophet Yunus left his people before Allah commanded him to. In the middle of the sea, he was thrown into the water and swallowed by a very big fish.",
         "Inside the dark belly of the fish, he prayed: \"Laa ilaaha illaa anta, subhaanaka, innii kuntu minazh-zhaalimiin\" — there is no god but You, Glory be to You, truly I am among the wrongdoers.",
+        "Allah grew a gourd plant with wide leaves to shade Prophet Yunus, whose body was weak after coming out of the fish's belly. He rested under its shade and drank milk from a goat that came every day. When that plant withered, Prophet Yunus felt sad. Allah taught him: if he could care for a plant he did not plant, then surely Allah cares far more for the humans He created.",
         "Allah saved Prophet Yunus. He returned to his people, and this time all of them believed.",
+        "The people of Prophet Yunus became the only people who all believed after seeing the signs of punishment, so Allah lifted that punishment from them. Prophet Yunus then taught them again with a gentler heart, full of love. Allah praises Prophet Yunus in the Qur'an and forbids us from feeling better than him. From this story we learn: do not give up quickly, and always return to Allah with repentance.",
       ],
       ja: [
+        "預言者ユーヌスは、十万人以上の人々がいるナイナワーという町へ送られました。彼は人々に、アッラーを礼拝し、悪い行いをやめるようすすめましたが、人々はこばんで彼をからかいました。ユーヌスはとても悲しく怒り、アッラーに命じられる前にその町を離れてしまいました。",
         "預言者ユーヌスは、アッラーに命じられる前に、人々のもとを離れてしまいました。海の真ん中で、彼は水に投げ入れられ、とても大きな魚に飲みこまれました。",
         "暗い魚のおなかの中で、彼は祈りました。「ラー・イラーハ・イッラー・アンタ、スブハーナカ、インニー・クントゥ・ミナッ・ザーリミーン」――あなたのほかに神はいません。あなたに栄光あれ。本当にわたしは、不正を行う者のひとりです。",
+        "アッラーは、魚のおなかから出て体が弱っていた預言者ユーヌスのために、葉の広いヒョウタンの木を育てて日陰を作られました。彼はその日陰で休み、毎日来るヤギのミルクを飲みました。その木がしおれると、ユーヌスは悲しくなりました。アッラーは彼に教えました。自分で植えていない木を大切に思うなら、アッラーはおつくりになった人間を、もっとずっと大切に思っておられる、と。",
         "アッラーは預言者ユーヌスを救われました。彼は人々のもとへもどり、今度は人々みんなが信じました。",
+        "預言者ユーヌスの民は、罰のしるしを見たあとみんなが信じた、唯一の民になりました。そこでアッラーはその罰を取り除かれました。ユーヌスは、もっとやさしく愛に満ちた心で、再び人々に教えました。アッラーはクルアーンの中でユーヌスをほめ、わたしたちが彼よりえらいと感じることを禁じておられます。この話から学びます。すぐにあきらめず、いつも悔い改めてアッラーにもどることです。",
       ],
     },
     lesson: {
@@ -821,19 +875,28 @@ export const PROPHETS: Prophet[] = [
     },
     story: {
       id: [
+        "Nabi Zakaria adalah seorang imam yang rajin beribadah di Baitul Maqdis. Ketika Maryam masih kecil, para pemuka agama berebut ingin mengasuhnya. Mereka mengundi dengan melemparkan pena-pena mereka ke sungai, dan pena Nabi Zakaria yang terpilih. Sejak itu beliau mengasuh Maryam dengan penuh kasih sayang, seperti anaknya sendiri.",
         "Nabi Zakaria sudah tua dan belum mempunyai anak. Setiap hari beliau berdoa dengan sungguh-sungguh meminta keturunan yang saleh.",
         "Beliau juga mengasuh Maryam dengan baik. Setiap kali masuk ke kamar Maryam, beliau menemukan makanan yang dikirim Allah.",
+        "Suatu hari, ketika Nabi Zakaria berdoa di mihrab, para malaikat datang membawa kabar gembira: Allah akan memberinya anak bernama Yahya, yang akan menjadi nabi dan membenarkan kalimat Allah. Nabi Zakaria heran karena beliau sudah sangat tua. Allah memberinya tanda: beliau tidak bisa berbicara kepada manusia selama tiga hari, kecuali dengan isyarat, walaupun lidahnya sehat. Beliau pun semakin banyak berzikir dan bersyukur.",
         "Akhirnya Allah mengabulkan doa Nabi Zakaria. Beliau dikaruniai anak bernama Yahya.",
+        "Nabi Zakaria membesarkan Yahya dengan penuh cinta dan mengajarkan kepadanya kitab Taurat sejak kecil. Beliau selalu bersyukur karena doa yang beliau panjatkan bertahun-tahun akhirnya dikabulkan pada waktu yang paling tepat menurut Allah. Kisah beliau mengajarkan kita: doa yang tulus tidak pernah sia-sia, walaupun jawabannya datang lama kemudian.",
       ],
       en: [
+        "Prophet Zakaria was an imam who worshipped diligently in Baitul Maqdis. When Maryam was still small, the religious leaders competed to take care of her. They cast lots by throwing their pens into the river, and Prophet Zakaria's pen was chosen. From then on he raised Maryam with full love, like his own child.",
         "Prophet Zakaria was already old and did not have a child yet. Every day he prayed earnestly, asking for righteous offspring.",
         "He also took good care of Maryam. Every time he entered Maryam's room, he found food sent by Allah.",
+        "One day, while Prophet Zakaria was praying in the mihrab, the angels came bringing glad tidings: Allah would give him a child named Yahya, who would become a prophet and confirm the word of Allah. Prophet Zakaria was amazed because he was already very old. Allah gave him a sign: he could not speak to people for three days, except by gestures, even though his tongue was healthy. He then remembered Allah even more and gave thanks.",
         "Finally, Allah granted Prophet Zakaria's prayer. He was blessed with a child named Yahya.",
+        "Prophet Zakaria raised Yahya with full love and taught him the book of Taurat from childhood. He always gave thanks because the prayer he had offered for many years was finally granted at the time most right according to Allah. His story teaches us: a sincere prayer is never wasted, even if its answer comes much later.",
       ],
       ja: [
+        "預言者ザカリーヤーは、バイトゥル・マクディスで熱心に礼拝するイマームでした。マリヤムがまだ小さいころ、宗教の指導者たちは彼女を育てたがって競い合いました。ペンを川に投げてくじを引き、ザカリーヤーのペンが選ばれました。それ以来、彼はマリヤムを自分の子どものように、愛情いっぱいに育てました。",
         "預言者ザカリーヤーは年をとっていて、まだ子どもがいませんでした。毎日、真剣に祈り、正しい子孫を願いました。",
         "また、マリヤムを大切に育てました。マリヤムの部屋に入るたび、アッラーから送られた食べ物がそこにありました。",
+        "ある日、預言者ザカリーヤーがミフラーブで祈っていると、天使たちがうれしい知らせを持って来ました。アッラーは彼にヤフヤーという子どもを授け、その子は預言者になってアッラーの言葉を認める、という知らせです。ザカリーヤーは年をとっていたので驚きました。アッラーはしるしをくださいました。舌は元気なのに、三日間、身ぶり以外では人々と話せなくなる、というしるしです。彼はますますアッラーを唱え、感謝しました。",
         "ついにアッラーは、預言者ザカリーヤーの祈りを聞き入れられました。ヤフヤーという子どもを授かったのです。",
+        "預言者ザカリーヤーはヤフヤーを愛情いっぱいに育て、小さいころからタウラートの書を教えました。何年も祈りつづけた願いが、アッラーにとって一番よいときに聞き入れられたので、いつも感謝しました。彼の話は教えてくれます。心からの祈りは決してむだにならない、答えがずっとあとに来ても、と。",
       ],
     },
     lesson: {
@@ -852,19 +915,28 @@ export const PROPHETS: Prophet[] = [
     },
     story: {
       id: [
+        "Kelahiran Nabi Yahya adalah hadiah istimewa dari Allah. Namanya, Yahya, dipilih langsung oleh Allah, dan belum pernah ada orang yang diberi nama itu sebelumnya. Ayahnya, Nabi Zakaria, sangat gembira dan bersyukur. Sejak bayi, Yahya sudah tampak istimewa: wajahnya cerah dan hatinya lembut.",
         "Nabi Yahya adalah anak Nabi Zakaria. Sejak kecil beliau sudah bijaksana dan rajin beribadah.",
+        "Nabi Yahya hidup sangat sederhana. Beliau sering beribadah di padang yang sepi, makan makanan yang sederhana, dan memakai pakaian yang sederhana pula. Beliau sangat sayang kepada hewan dan tidak pernah menyakiti makhluk apa pun. Walaupun hidup sederhana, hatinya kaya dengan iman dan ketenangan.",
         "Beliau berani berkata benar dan mengajak orang bertaubat serta berbuat baik.",
         "Nabi Yahya juga membantu dakwah Nabi Isa dan membenarkan ajarannya.",
+        "Nabi Yahya sangat berbakti kepada kedua orang tuanya dan tidak pernah sombong atau durhaka. Allah memberi salam sejahtera kepadanya pada hari beliau dilahirkan, pada hari beliau wafat, dan pada hari beliau dibangkitkan kembali. Kisah Nabi Yahya mengajarkan kita untuk rajin beribadah sejak kecil, hidup sederhana, dan selalu lembut kepada orang tua.",
       ],
       en: [
+        "The birth of Prophet Yahya was a special gift from Allah. His name, Yahya, was chosen directly by Allah, and no one had ever been given that name before. His father, Prophet Zakaria, was very happy and grateful. From babyhood, Yahya already seemed special: his face was bright and his heart was gentle.",
         "Prophet Yahya was the son of Prophet Zakaria. Since childhood he was already wise and diligent in worship.",
+        "Prophet Yahya lived very simply. He often worshipped in quiet fields, ate simple food, and wore simple clothes too. He loved animals very much and never hurt any creature. Even though he lived simply, his heart was rich with faith and calmness.",
         "He was brave to speak the truth and invited people to repent and do good.",
         "Prophet Yahya also helped the preaching of Prophet Isa and confirmed his teaching.",
+        "Prophet Yahya was very devoted to both his parents and was never proud or disobedient. Allah gives peace upon him on the day he was born, on the day he passed away, and on the day he will be raised again. The story of Prophet Yahya teaches us to worship diligently from childhood, live simply, and always be gentle to our parents.",
       ],
       ja: [
+        "預言者ヤフヤーの誕生は、アッラーからの特別な贈り物でした。ヤフヤーという名前はアッラーご自身が選ばれたもので、それまでその名前をつけられた人は誰もいませんでした。父の預言者ザカリーヤーはとても喜び、感謝しました。赤ちゃんのころから、ヤフヤーは特別に見えました。顔は明るく、心はやさしかったのです。",
         "預言者ヤフヤーは、預言者ザカリーヤーの息子です。子どものころから、すでにかしこく、熱心に礼拝しました。",
+        "預言者ヤフヤーはとても質素に暮らしました。静かな野原でよく礼拝し、質素な食べ物を食べ、質素な服を着ました。動物をとても愛し、どんな生き物も傷つけませんでした。質素な暮らしでも、心は信仰と安らぎで豊かでした。",
         "勇敢に本当のことを言い、人々に悔い改めて善を行うようすすめました。",
         "預言者ヤフヤーは、預言者イーサーの教えを助け、その教えが正しいことを認めました。",
+        "預言者ヤフヤーは両親にとても孝行で、決して思い上がったり、逆らったりしませんでした。アッラーは、彼が生まれた日、亡くなった日、そして再びよみがえる日に、平安を送っておられます。ヤフヤーの話は、子どものころから熱心に礼拝し、質素に暮らし、親にいつもやさしくするよう教えてくれます。",
       ],
     },
     lesson: {
@@ -883,18 +955,27 @@ export const PROPHETS: Prophet[] = [
     },
     story: {
       id: [
+        "Ibu Maryam adalah perempuan salehah yang rajin beribadah di Baitul Maqdis. Ketika Allah memberinya kabar akan mempunyai anak, Maryam pergi ke tempat yang jauh dan bersandar di bawah pohon kurma. Saat melahirkan, beliau merasa sedih dan lelah, tetapi malaikat menenangkannya: Allah menyediakan sungai kecil di dekatnya dan kurma matang yang bisa beliau petik dengan menggoyangkan batang pohon. Maryam pun tenang dan bersyukur.",
         "Nabi Isa lahir dari Ibu Maryam tanpa seorang ayah, dengan kekuasaan Allah. Saat masih bayi di gendongan, beliau sudah bisa berbicara untuk membela ibunya.",
         "Allah memberi Nabi Isa kitab Injil. Dengan izin Allah, beliau bisa menyembuhkan orang sakit dan menolong banyak orang.",
+        "Dengan izin Allah, Nabi Isa membuat burung dari tanah liat lalu meniupnya, dan burung itu terbang hidup. Beliau menyembuhkan orang yang buta sejak lahir dan orang yang sakit kulit, serta menghidupkan orang mati, semuanya dengan izin Allah. Setiap kali menolong orang, Nabi Isa selalu mengingatkan bahwa semua itu adalah kekuasaan Allah, bukan kekuasaannya sendiri.",
+        "Orang-orang yang beriman dan setia menolong Nabi Isa disebut Hawariyin. Mereka meminta hidangan dari langit sebagai tanda, supaya hati mereka semakin tenang. Allah menurunkan hidangan itu dan berpesan agar mereka bersyukur. Nabi Isa mengajak kaumnya menyembah Allah saja dan berbuat baik kepada sesama, dengan kata-kata yang lembut dan penuh kasih sayang.",
         "Ketika orang-orang jahat ingin menyakitinya, Allah mengangkat Nabi Isa ke langit dan menyelamatkannya.",
       ],
       en: [
+        "Mother Maryam was a righteous woman who worshipped diligently in Baitul Maqdis. When Allah gave her the news that she would have a child, Maryam went to a far place and leaned under a date palm tree. When giving birth, she felt sad and tired, but an angel comforted her: Allah provided a small stream near her and ripe dates she could pick by shaking the tree trunk. Maryam became calm and grateful.",
         "Prophet Isa was born to Mother Maryam without a father, by the power of Allah. While still a baby in the cradle, he could already speak to defend his mother.",
         "Allah gave Prophet Isa the book of Injil (Gospel). By Allah's permission, he could heal sick people and help many people.",
+        "By Allah's permission, Prophet Isa made a bird from clay and blew into it, and the bird flew alive. He healed people who were blind from birth and people with skin sickness, and brought dead people back to life, all by Allah's permission. Every time he helped people, Prophet Isa always reminded them that all of that was Allah's power, not his own power.",
+        "The people who believed and faithfully helped Prophet Isa were called the Hawariyin. They asked for a table of food from the sky as a sign, so that their hearts would be calmer. Allah sent down that table and told them to be grateful. Prophet Isa invited his people to worship Allah alone and do good to others, with gentle words full of love.",
         "When wicked people wanted to hurt him, Allah raised Prophet Isa up to the sky and saved him.",
       ],
       ja: [
+        "母マリヤムは、バイトゥル・マクディスで熱心に礼拝する正しい女性でした。アッラーから子どもを授かるという知らせを受けたとき、マリヤムは遠い場所へ行き、ナツメヤシの木の下にもたれました。出産のとき、悲しく疲れていましたが、天使が慰めました。アッラーはそばに小さな川を用意し、木の幹をゆらせば取れる熟したナツメヤシの実をくださいました。マリヤムは安心して感謝しました。",
         "預言者イーサーは、アッラーの力によって、父なしに母マリヤムから生まれました。まだ抱かれた赤ちゃんのころから、母を守るために話すことができました。",
         "アッラーは預言者イーサーにインジール（福音）の書をくださいました。アッラーのお許しによって、病気の人を治し、多くの人を助けることができました。",
+        "アッラーのお許しによって、預言者イーサーは粘土で鳥を作って息を吹きかけると、その鳥は生きて飛びました。生まれつき目の見えない人や皮膚の病気の人を治し、死んだ人を生き返らせました。すべてアッラーのお許しによるものでした。人々を助けるたびに、イーサーは、それが自分の力ではなくアッラーの力だと、いつも思い出させました。",
+        "信じて忠実に預言者イーサーを助けた人々は、ハワーリユーンと呼ばれました。彼らは、心がもっと安心するように、しるしとして天からの食卓を求めました。アッラーはその食卓を下ろし、感謝するよう言われました。イーサーは、やさしく愛に満ちた言葉で、人々にアッラーだけを礼拝し、ほかの人によいことをするようすすめました。",
         "悪い人々が彼を傷つけようとしたとき、アッラーは預言者イーサーを空へ引き上げ、救われました。",
       ],
     },
@@ -915,18 +996,27 @@ export const PROPHETS: Prophet[] = [
     story: {
       id: [
         "Nabi Muhammad lahir di Makkah pada Tahun Gajah. Beliau yatim sejak kecil dan dibesarkan dengan penuh kesederhanaan. Semua orang memanggilnya Al-Amin, artinya yang jujur dan bisa dipercaya.",
+        "Waktu bayi, Nabi Muhammad disusui dan diasuh oleh Ibu Halimah di perkampungan Badui, dan keluarga Halimah mendapat banyak keberkahan. Setelah ibunya wafat, beliau diasuh kakeknya, lalu pamannya, Abu Thalib. Beliau menggembalakan kambing dan belajar berdagang. Karena kejujurannya, seorang pedagang kaya bernama Khadijah memercayakan dagangannya kepada beliau, dan kemudian mereka menikah. Ketika Ka'bah dibangun kembali dan para pemuka Quraisy berebut meletakkan Hajar Aswad, Nabi Muhammad menyelesaikan perselisihan itu dengan bijaksana: batu itu diletakkan di atas kain, lalu semua pemuka mengangkatnya bersama-sama.",
         "Saat berusia 40 tahun, beliau menerima wahyu pertama di Gua Hira. Malaikat Jibril berkata, \"Iqra!\" — Bacalah! Sejak itu beliau mengajak orang menyembah Allah. Beliau hijrah ke Madinah, dan pada peristiwa Isra Mi'raj beliau menerima perintah sholat lima waktu.",
+        "Di Makkah, banyak orang menolak dakwah Nabi Muhammad dan menyakiti beliau serta para pengikutnya. Beliau tetap sabar dan tidak membalas dengan kebencian. Ketika pergi ke Thaif untuk berdakwah dan justru diusir, beliau berdoa memohon kebaikan untuk penduduknya, bukan keburukan. Kesabaran dan kelembutan beliau membuat semakin banyak orang masuk Islam.",
         "Akhlak Nabi Muhammad adalah Al-Qur'an. Beliau sangat sayang kepada anak-anak, orang miskin, bahkan hewan. Beliau adalah nabi terakhir dan teladan terbaik untuk kita semua.",
+        "Di Madinah, Nabi Muhammad membangun masjid, mempersaudarakan kaum Muhajirin dan Anshar, dan membuat perjanjian damai agar semua penduduk hidup aman. Bertahun-tahun kemudian beliau kembali ke Makkah dengan kemenangan, tetapi beliau memaafkan orang-orang yang dulu menyakitinya. Beliau wafat di Madinah setelah menyampaikan agama Islam dengan sempurna. Sampai hari ini, miliaran orang mencintai beliau dan meneladani akhlaknya.",
       ],
       en: [
         "Prophet Muhammad was born in Makkah in the Year of the Elephant. He was an orphan from childhood and was raised in great simplicity. Everyone called him Al-Amin, which means the honest and trustworthy one.",
+        "As a baby, Prophet Muhammad was nursed and raised by Mother Halimah in a Bedouin village, and Halimah's family received many blessings. After his mother passed away, he was raised by his grandfather, then by his uncle, Abu Thalib. He herded goats and learned trading. Because of his honesty, a rich merchant named Khadijah entrusted her trade goods to him, and later they married. When the Ka'bah was rebuilt and the Quraisy leaders competed to place the Black Stone, Prophet Muhammad settled that dispute wisely: the stone was placed on a cloth, then all the leaders lifted it together.",
         "When he was 40 years old, he received the first revelation in Cave Hira. The angel Jibril said, \"Iqra!\" — Read! From then on he invited people to worship Allah. He migrated to Madinah, and on the event of Isra Mi'raj he received the command of the five daily prayers.",
+        "In Makkah, many people refused Prophet Muhammad's preaching and hurt him and his followers. He remained patient and did not answer with hatred. When he went to Thaif to preach and was instead driven away, he prayed asking for goodness for its people, not badness. His patience and gentleness made more and more people enter Islam.",
         "Prophet Muhammad's character was the Qur'an. He loved children, poor people, and even animals very much. He is the last prophet and the best example for all of us.",
+        "In Madinah, Prophet Muhammad built a mosque, made the Muhajirin and Anshar into brothers, and made a peace agreement so all the residents could live safely. Many years later he returned to Makkah in victory, but he forgave the people who had hurt him before. He passed away in Madinah after conveying the religion of Islam completely. Until today, billions of people love him and follow his character as an example.",
       ],
       ja: [
         "預言者ムハンマドは、象の年にマッカで生まれました。子どものころから孤児で、質素な暮らしのなかで育ちました。みんなは彼をアル・アミーン、つまり正直で信頼できる人と呼びました。",
+        "赤ちゃんのとき、預言者ムハンマドはベドウィンの村で母ハリーマに育てられ、ハリーマの家族は多くの恵みを受けました。母が亡くなったあと、祖父に、そして叔父のアブー・ターリブに育てられました。ヤギの世話をし、商売を学びました。その正直さゆえに、ハディージャという裕福な商人が商品を彼に任せ、のちに二人は結婚しました。カアバが建て直され、クライシュの指導者たちが黒石を置くことで競い合ったとき、ムハンマドはかしこく争いを収めました。石を布の上に置き、指導者みんなで一緒に持ち上げたのです。",
         "40歳のとき、ヒラーの洞窟で最初の啓示を受けました。天使ジブリールは「イクラッ！」――読め！――と言いました。それ以来、彼は人々にアッラーを礼拝するようすすめました。マディーナへ移住し、イスラー・ミウラージュの出来事で、一日五回の礼拝の命令を受けました。",
+        "マッカでは、多くの人が預言者ムハンマドの教えをこばみ、彼と弟子たちを傷つけました。彼はがまんづよく、憎しみで答えませんでした。教えを説くためにターイフへ行って追い出されたときも、その町の人々のために、悪いことではなくよいことを祈りました。彼のがまんとやさしさによって、ますます多くの人がイスラームに入りました。",
         "預言者ムハンマドの人柄は、クルアーンそのものでした。子どもたちを、貧しい人々を、そして動物さえも、とても愛しました。彼は最後の預言者で、わたしたちみんなの一番のお手本です。",
+        "マディーナで、預言者ムハンマドはモスクを建て、ムハージルーンとアンサールを兄弟にし、すべての住民が安全に暮らせるよう平和の約束を作りました。何年もあと、彼は勝利してマッカにもどりましたが、以前彼を傷つけた人々をゆるしました。イスラームの教えを完全に伝えたあと、マディーナで亡くなりました。今日まで、何十億もの人々が彼を愛し、その人柄をお手本にしています。",
       ],
     },
     lesson: {

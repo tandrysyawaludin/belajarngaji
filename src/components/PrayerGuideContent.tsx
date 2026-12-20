@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { useLocale } from "@/components/LocaleProvider";
 import type { Locale, LocalizedText } from "@/data/prophets";
+import { PRAYER_TOPIC_GROUPS, type PrayerTopic } from "@/data/prayerTopics";
 
 interface Bacaan {
   arabic: string;
@@ -271,6 +272,10 @@ const T = {
     fatihahAfter: " ya!), lalu lanjutkan dengan surah pendek pilihanmu.",
     closingTitle: "Setelah sholat",
     closingText: "Ucapkan istighfar 3 kali, lalu berdoalah. Berdoa dengan bahasa sendiri juga boleh — Allah pasti mendengar.",
+    learnMoreTitle: "Belajar Lebih Lengkap",
+    learnMoreIntro: "Ketuk topiknya untuk membuka penjelasan. Ada juga tombol dengar untuk dibacakan.",
+    listen: "🔊 Dengarkan",
+    stopListen: "⏹️ Berhenti",
     bookTitle: "📚 Baca Buku Aslinya — untuk Ayah & Bunda",
     bookText: "Kalau Ayah dan Bunda mau membaca buku lengkapnya, bukunya bisa dibuka di sini.",
     openBook: "📖 Buka Buku",
@@ -293,6 +298,10 @@ const T = {
     fatihahAfter: "!), then continue with a short surah of your choice.",
     closingTitle: "After the prayer",
     closingText: "Say istighfar 3 times, then pray. Praying in your own words is fine too — Allah surely hears.",
+    learnMoreTitle: "Learn Even More",
+    learnMoreIntro: "Tap a topic to open its explanation. There is also a listen button to hear it read aloud.",
+    listen: "🔊 Listen",
+    stopListen: "⏹️ Stop",
     bookTitle: "📚 Read the Original Book — for Moms & Dads",
     bookText: "If Mom and Dad want to read the complete book, it can be opened here.",
     openBook: "📖 Open the Book",
@@ -315,6 +324,10 @@ const T = {
     fatihahAfter: "にありますよ！）。そのあと、好きな短いスーラをつづけて読もう。",
     closingTitle: "礼拝のあと",
     closingText: "イスティグファールを3回唱えて、それから祈ろう。自分の言葉で祈っても大丈夫。アッラーは必ず聞いてくださる。",
+    learnMoreTitle: "もっと学ぼう",
+    learnMoreIntro: "テーマをタップすると説明が開きます。読み上げてくれるボタンもあります。",
+    listen: "🔊 聞く",
+    stopListen: "⏹️ 止める",
     bookTitle: "📚 原本の本を読む — お父さん・お母さんへ",
     bookText: "お父さんとお母さんが完全な本を読みたいときは、ここで開けます。",
     openBook: "📖 本を開く",
@@ -371,6 +384,99 @@ function SectionTitle({ icon, children }: { icon: string; children: string }) {
       </span>
       {children}
     </h2>
+  );
+}
+
+const SPEECH_LANG: Record<Locale, string> = { id: "id-ID", en: "en-US", ja: "ja-JP" };
+
+function TopicCard({
+  topic,
+  loc,
+  speaking,
+  onSpeak,
+}: {
+  topic: PrayerTopic;
+  loc: Locale;
+  speaking: boolean;
+  onSpeak: () => void;
+}) {
+  const t = T[loc];
+  return (
+    <details className="group rounded-[1.75rem] bg-white/90 shadow-md ring-4 ring-white/60">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-base font-extrabold text-sky-800 marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">
+        <span>{topic.title[loc]}</span>
+        <span
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-teal-50 text-lg text-teal-600 ring-2 ring-teal-100 transition group-open:rotate-45"
+          aria-hidden="true"
+        >
+          +
+        </span>
+      </summary>
+      <div className="px-5 pb-5">
+        <p className="text-base font-medium leading-relaxed text-sky-900/85">{topic.body[loc]}</p>
+        {topic.reading && <BacaanBlock bacaan={topic.reading} loc={loc} />}
+        <button
+          type="button"
+          onClick={onSpeak}
+          aria-pressed={speaking}
+          className="btn-candy btn-candy-white mt-4 min-h-12 px-5 text-base"
+        >
+          {speaking ? t.stopListen : t.listen}
+        </button>
+      </div>
+    </details>
+  );
+}
+
+function LearnMoreSection({ loc }: { loc: Locale }) {
+  const t = T[loc];
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+
+  const speak = (key: string, topic: PrayerTopic) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    if (speakingKey === key) {
+      synth.cancel();
+      setSpeakingKey(null);
+      return;
+    }
+    synth.cancel();
+    const utter = new SpeechSynthesisUtterance(`${topic.title[loc]}. ${topic.body[loc]}`);
+    utter.lang = SPEECH_LANG[loc];
+    utter.rate = 0.95;
+    utter.onend = () => setSpeakingKey(null);
+    utter.onerror = () => setSpeakingKey(null);
+    setSpeakingKey(key);
+    synth.speak(utter);
+  };
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <SectionTitle icon="📖">{t.learnMoreTitle}</SectionTitle>
+        <p className="text-base font-semibold text-sky-900/75">{t.learnMoreIntro}</p>
+      </div>
+      {PRAYER_TOPIC_GROUPS.map((group) => (
+        <div key={group.title.id} className="flex flex-col gap-3">
+          <h3 className="flex items-center gap-2 text-xl font-extrabold text-teal-700 sm:text-2xl">
+            <span aria-hidden="true">{group.icon}</span>
+            {group.title[loc]}
+          </h3>
+          {group.topics.map((topic) => {
+            const key = `${group.title.id}:${topic.title.id}`;
+            return (
+              <TopicCard
+                key={key}
+                topic={topic}
+                loc={loc}
+                speaking={speakingKey === key}
+                onSpeak={() => speak(key, topic)}
+              />
+            );
+          })}
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -444,6 +550,8 @@ export function PrayerGuideContent() {
           </div>
         </div>
       </section>
+
+      <LearnMoreSection loc={loc} />
 
       <section className="card-cloud p-5">
         <h3 className="text-center text-xl font-extrabold text-sky-700">{t.bookTitle}</h3>
