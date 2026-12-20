@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { useLocale } from "@/components/LocaleProvider";
 import type { Locale, LocalizedText } from "@/data/prophets";
-import { PRAYER_TOPIC_GROUPS, type PrayerTopic } from "@/data/prayerTopics";
+import { PRAYER_TOPIC_GROUPS } from "@/data/prayerTopics";
 import { PrayerArt } from "@/components/PrayerArt";
 
 interface Bacaan {
@@ -263,7 +263,9 @@ const T = {
     intro: "Panduan sholat yang mudah untuk anak: lima waktu sholat, cara wudu, dan gerakan sholat beserta bacaannya.",
     guide: "Ikuti urutan nomornya dari atas ke bawah ya. Tidak perlu terburu-buru — yang penting tertib dan khusyuk.",
     menuTitle: "Menu Tuntunan Sholat",
-    menuHint: "Ini semua bagiannya ya. Ketuk untuk langsung lompat ke bagian yang kamu mau 👇",
+    menuHint: "Ini semua bagiannya ya. Ketuk satu bagian, isinya langsung tampil di bawah menu ini 👇",
+    prevTopic: "⬅️ Topik Sebelumnya",
+    nextTopic: "Topik Berikutnya ➡️",
     menuTopics: (n: number) => `${n} topik`,
     waktuTitle: "Lima Waktu Sholat",
     rakaat: (n: number) => `${n} rakaat`,
@@ -277,7 +279,7 @@ const T = {
     closingTitle: "Setelah sholat",
     closingText: "Ucapkan istighfar 3 kali, lalu berdoalah. Berdoa dengan bahasa sendiri juga boleh — Allah pasti mendengar.",
     learnMoreTitle: "Belajar Lebih Lengkap",
-    learnMoreIntro: "Ketuk topiknya untuk membuka penjelasan. Ada juga tombol dengar untuk dibacakan.",
+    learnMoreIntro: "Ini topik pilihanmu. Ada juga tombol dengar untuk dibacakan.",
     listen: "🔊 Dengarkan",
     stopListen: "⏹️ Berhenti",
     bookTitle: "📚 Baca Buku Aslinya — untuk Ayah & Bunda",
@@ -292,7 +294,9 @@ const T = {
     intro: "An easy prayer guide for kids: the five prayer times, how to do wudu, and the prayer movements together with their recitations.",
     guide: "Follow the number order from top to bottom. No need to hurry — what matters is being orderly and focused.",
     menuTitle: "Prayer Guide Menu",
-    menuHint: "Here are all the sections. Tap to jump straight to the part you want 👇",
+    menuHint: "Here are all the sections. Tap one and it shows right below this menu 👇",
+    prevTopic: "⬅️ Previous Topic",
+    nextTopic: "Next Topic ➡️",
     menuTopics: (n: number) => `${n} topics`,
     waktuTitle: "The Five Prayer Times",
     rakaat: (n: number) => `${n} rak'ah`,
@@ -306,7 +310,7 @@ const T = {
     closingTitle: "After the prayer",
     closingText: "Say istighfar 3 times, then pray. Praying in your own words is fine too — Allah surely hears.",
     learnMoreTitle: "Learn Even More",
-    learnMoreIntro: "Tap a topic to open its explanation. There is also a listen button to hear it read aloud.",
+    learnMoreIntro: "This is the topic you picked. There is also a listen button to hear it read aloud.",
     listen: "🔊 Listen",
     stopListen: "⏹️ Stop",
     bookTitle: "📚 Read the Original Book — for Moms & Dads",
@@ -321,7 +325,9 @@ const T = {
     intro: "子ども向けの分かりやすい礼拝ガイド：一日五回の礼拝の時間、ウドゥーのしかた、言葉といっしょに礼拝の動き。",
     guide: "上から下へ、番号の順番にしたがってね。急がなくて大丈夫。大切なのは、順序よく、心を落ち着けること。",
     menuTitle: "礼拝ガイドのメニュー",
-    menuHint: "すべての部分はここにあるよ。タップすると、その部分へすぐ移動できるよ 👇",
+    menuHint: "すべての部分はここにあるよ。タップすると、このメニューのすぐ下に表示されるよ 👇",
+    prevTopic: "⬅️ 前のテーマ",
+    nextTopic: "次のテーマ ➡️",
     menuTopics: (n: number) => `${n}テーマ`,
     waktuTitle: "一日五回の礼拝",
     rakaat: (n: number) => `${n}ラカア`,
@@ -335,7 +341,7 @@ const T = {
     closingTitle: "礼拝のあと",
     closingText: "イスティグファールを3回唱えて、それから祈ろう。自分の言葉で祈っても大丈夫。アッラーは必ず聞いてくださる。",
     learnMoreTitle: "もっと学ぼう",
-    learnMoreIntro: "テーマをタップすると説明が開きます。読み上げてくれるボタンもあります。",
+    learnMoreIntro: "選んだテーマだよ。読み上げてくれるボタンもあります。",
     listen: "🔊 聞く",
     stopListen: "⏹️ 止める",
     bookTitle: "📚 原本の本を読む — お父さん・お母さんへ",
@@ -399,122 +405,128 @@ function SectionTitle({ icon, children }: { icon: string; children: string }) {
 
 const SPEECH_LANG: Record<Locale, string> = { id: "id-ID", en: "en-US", ja: "ja-JP" };
 
-function TopicCard({
-  id,
-  topic,
+/** Pilihan menu: isi tampil di tempat, di bawah menu — tanpa scroll/lompat. */
+type Selection =
+  | { kind: "waktu" | "wudu" | "gerakan" }
+  | { kind: "topic"; groupIndex: number; topicIndex: number };
+
+/** Semua topik diratakan untuk tombol sebelum/berikutnya. */
+const FLAT_TOPICS: { groupIndex: number; topicIndex: number }[] = PRAYER_TOPIC_GROUPS.flatMap(
+  (group, groupIndex) => group.topics.map((_, topicIndex) => ({ groupIndex, topicIndex })),
+);
+
+function SelectedTopicSection({
   loc,
-  speaking,
-  onSpeak,
+  groupIndex,
+  topicIndex,
+  onSelect,
 }: {
-  id: string;
-  topic: PrayerTopic;
   loc: Locale;
-  speaking: boolean;
-  onSpeak: () => void;
+  groupIndex: number;
+  topicIndex: number;
+  onSelect: (sel: Selection) => void;
 }) {
   const t = T[loc];
-  return (
-    <details id={id} className="group scroll-mt-24 rounded-[1.75rem] bg-white/90 shadow-md ring-4 ring-white/60">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-base font-extrabold text-sky-800 marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">
-        <span>{topic.title[loc]}</span>
-        <span
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-teal-50 text-lg text-teal-600 ring-2 ring-teal-100 transition group-open:rotate-45"
-          aria-hidden="true"
-        >
-          +
-        </span>
-      </summary>
-      <div className="px-5 pb-5">
-        <p className="text-base font-medium leading-relaxed text-sky-900/85">{topic.body[loc]}</p>
-        {topic.reading && <BacaanBlock bacaan={topic.reading} loc={loc} />}
-        <button
-          type="button"
-          onClick={onSpeak}
-          aria-pressed={speaking}
-          className="btn-candy btn-candy-white mt-4 min-h-12 px-5 text-base"
-        >
-          {speaking ? t.stopListen : t.listen}
-        </button>
-      </div>
-    </details>
-  );
-}
+  const group = PRAYER_TOPIC_GROUPS[groupIndex];
+  const topic = group.topics[topicIndex];
+  const [speaking, setSpeaking] = useState(false);
 
-function LearnMoreSection({ loc }: { loc: Locale }) {
-  const t = T[loc];
-  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+  // Berhenti membacakan saat topik berganti / bagian ditutup.
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    };
+  }, []);
 
-  const speak = (key: string, topic: PrayerTopic) => {
+  const speak = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
-    if (speakingKey === key) {
+    if (speaking) {
       synth.cancel();
-      setSpeakingKey(null);
+      setSpeaking(false);
       return;
     }
     synth.cancel();
     const utter = new SpeechSynthesisUtterance(`${topic.title[loc]}. ${topic.body[loc]}`);
     utter.lang = SPEECH_LANG[loc];
     utter.rate = 0.95;
-    utter.onend = () => setSpeakingKey(null);
-    utter.onerror = () => setSpeakingKey(null);
-    setSpeakingKey(key);
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    setSpeaking(true);
     synth.speak(utter);
   };
 
+  const flatIndex = FLAT_TOPICS.findIndex((f) => f.groupIndex === groupIndex && f.topicIndex === topicIndex);
+  const prev = flatIndex > 0 ? FLAT_TOPICS[flatIndex - 1] : null;
+  const next = flatIndex < FLAT_TOPICS.length - 1 ? FLAT_TOPICS[flatIndex + 1] : null;
+  const navBtn =
+    "min-h-12 flex-1 rounded-full px-4 py-2 text-sm font-extrabold shadow-md ring-2 ring-white transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:text-base";
+
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <SectionTitle icon="📖">{t.learnMoreTitle}</SectionTitle>
         <p className="text-base font-semibold text-sky-900/75">{t.learnMoreIntro}</p>
       </div>
-      {PRAYER_TOPIC_GROUPS.map((group, groupIndex) => (
-        <div key={group.title.id} id={`grup-${groupIndex}`} className="flex scroll-mt-24 flex-col gap-3">
-          <h3 className="flex items-center gap-2 text-xl font-extrabold text-teal-700 sm:text-2xl">
-            <span aria-hidden="true">{group.icon}</span>
-            {group.title[loc]}
-          </h3>
-          <PrayerArt index={groupIndex} />
-          {group.topics.map((topic, topicIndex) => {
-            const key = `${group.title.id}:${topic.title.id}`;
-            return (
-              <TopicCard
-                key={key}
-                id={`topik-${groupIndex}-${topicIndex}`}
-                topic={topic}
-                loc={loc}
-                speaking={speakingKey === key}
-                onSpeak={() => speak(key, topic)}
-              />
-            );
-          })}
-        </div>
-      ))}
+      <h3 className="flex items-center gap-2 text-xl font-extrabold text-teal-700 sm:text-2xl">
+        <span aria-hidden="true">{group.icon}</span>
+        {group.title[loc]}
+      </h3>
+      <PrayerArt index={groupIndex} />
+      <article className="rounded-[1.75rem] bg-white/90 p-5 shadow-md ring-4 ring-white/60">
+        <h4 className="text-lg font-extrabold text-sky-800 sm:text-xl">{topic.title[loc]}</h4>
+        <p className="mt-2 text-base font-medium leading-relaxed text-sky-900/85">{topic.body[loc]}</p>
+        {topic.reading && <BacaanBlock bacaan={topic.reading} loc={loc} />}
+        <button
+          type="button"
+          onClick={speak}
+          aria-pressed={speaking}
+          className="btn-candy btn-candy-white mt-4 min-h-12 px-5 text-base"
+        >
+          {speaking ? t.stopListen : t.listen}
+        </button>
+      </article>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          disabled={!prev}
+          onClick={() => prev && onSelect({ kind: "topic", ...prev })}
+          className={`${navBtn} bg-sky-100 text-sky-800`}
+        >
+          {t.prevTopic}
+        </button>
+        <button
+          type="button"
+          disabled={!next}
+          onClick={() => next && onSelect({ kind: "topic", ...next })}
+          className={`${navBtn} bg-gradient-to-br from-teal-400 to-sky-500 text-white`}
+        >
+          {t.nextTopic}
+        </button>
+      </div>
     </section>
   );
 }
 
-function jumpTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function openTopic(id: string) {
-  const el = document.getElementById(id) as HTMLDetailsElement | null;
-  if (!el) return;
-  el.open = true;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
 /**
- * Menu di bagian atas halaman: semua bagian dan topik terlihat sekaligus,
- * jadi pengunjung tahu isi halaman tanpa harus scroll dulu.
+ * Menu di bagian atas halaman: semua bagian dan topik terlihat sekaligus.
+ * Mengetuk menu mengganti isi di bawahnya di tempat (seperti tab),
+ * tanpa scroll atau lompat ke bagian lain halaman.
  */
-function PrayerMenu({ loc }: { loc: Locale }) {
+function PrayerMenu({
+  loc,
+  selection,
+  onSelect,
+}: {
+  loc: Locale;
+  selection: Selection;
+  onSelect: (sel: Selection) => void;
+}) {
   const t = T[loc];
-  const mainSections = [
-    { id: "waktu", icon: "🕐", label: t.waktuTitle },
-    { id: "wudu", icon: "💧", label: t.wuduTitle },
-    { id: "gerakan", icon: "🕌", label: t.sholatTitle },
+  const mainSections: { kind: "waktu" | "wudu" | "gerakan"; icon: string; label: string }[] = [
+    { kind: "waktu", icon: "🕐", label: t.waktuTitle },
+    { kind: "wudu", icon: "💧", label: t.wuduTitle },
+    { kind: "gerakan", icon: "🕌", label: t.sholatTitle },
   ];
   return (
     <nav aria-label={t.menuTitle} className="card-cloud p-5">
@@ -525,17 +537,25 @@ function PrayerMenu({ loc }: { loc: Locale }) {
       <p className="mt-1 text-sm font-semibold text-sky-900/75">{t.menuHint}</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {mainSections.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => jumpTo(s.id)}
-            className="min-h-11 rounded-full bg-gradient-to-br from-teal-400 to-sky-500 px-4 py-2 text-sm font-extrabold text-white shadow-md ring-2 ring-white transition active:scale-95"
-          >
-            <span aria-hidden="true">{s.icon} </span>
-            {s.label}
-          </button>
-        ))}
+        {mainSections.map((s) => {
+          const active = selection.kind === s.kind;
+          return (
+            <button
+              key={s.kind}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelect({ kind: s.kind })}
+              className={`min-h-11 rounded-full px-4 py-2 text-sm font-extrabold shadow-md ring-2 transition active:scale-95 ${
+                active
+                  ? "bg-gradient-to-br from-teal-400 to-sky-500 text-white ring-amber-300"
+                  : "bg-sky-50 text-sky-800 ring-sky-100 hover:bg-sky-100"
+              }`}
+            >
+              <span aria-hidden="true">{s.icon} </span>
+              {s.label}
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-5 flex flex-col gap-5">
@@ -543,7 +563,7 @@ function PrayerMenu({ loc }: { loc: Locale }) {
           <div key={group.title.id}>
             <button
               type="button"
-              onClick={() => jumpTo(`grup-${groupIndex}`)}
+              onClick={() => onSelect({ kind: "topic", groupIndex, topicIndex: 0 })}
               className="flex min-h-11 flex-wrap items-center gap-2 text-left text-base font-extrabold text-teal-700 sm:text-lg"
             >
               <span aria-hidden="true">{group.icon}</span>
@@ -553,16 +573,27 @@ function PrayerMenu({ loc }: { loc: Locale }) {
               </span>
             </button>
             <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {group.topics.map((topic, topicIndex) => (
-                <button
-                  key={topic.title.id}
-                  type="button"
-                  onClick={() => openTopic(`topik-${groupIndex}-${topicIndex}`)}
-                  className="min-h-11 rounded-2xl bg-sky-50 px-3 py-2 text-left text-sm font-bold leading-snug text-sky-800 ring-2 ring-sky-100 transition hover:bg-sky-100 active:scale-95"
-                >
-                  {topic.title[loc]}
-                </button>
-              ))}
+              {group.topics.map((topic, topicIndex) => {
+                const active =
+                  selection.kind === "topic" &&
+                  selection.groupIndex === groupIndex &&
+                  selection.topicIndex === topicIndex;
+                return (
+                  <button
+                    key={topic.title.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onSelect({ kind: "topic", groupIndex, topicIndex })}
+                    className={`min-h-11 rounded-2xl px-3 py-2 text-left text-sm font-bold leading-snug ring-2 transition active:scale-95 ${
+                      active
+                        ? "bg-gradient-to-br from-teal-400 to-sky-500 text-white shadow-md ring-amber-300"
+                        : "bg-sky-50 text-sky-800 ring-sky-100 hover:bg-sky-100"
+                    }`}
+                  >
+                    {topic.title[loc]}
+                  </button>
+                );
+              })}
             </div>
           </div>
         ))}
@@ -576,6 +607,7 @@ export function PrayerGuideContent() {
   const loc = locale as Locale;
   const t = T[loc];
   const [showBook, setShowBook] = useState(false);
+  const [selection, setSelection] = useState<Selection>({ kind: "waktu" });
   return (
     <div className="flex flex-col gap-8">
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-200 via-white to-amber-50 p-6 shadow-lg ring-4 ring-white/70 sm:p-8">
@@ -592,8 +624,6 @@ export function PrayerGuideContent() {
         </div>
       </section>
 
-      <PrayerMenu loc={loc} />
-
       <section className="card-cloud flex items-center gap-4 p-5">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sky-100 text-3xl shadow-inner" aria-hidden="true">
           🐾
@@ -601,7 +631,10 @@ export function PrayerGuideContent() {
         <p className="text-base font-semibold leading-relaxed text-sky-900/85 sm:text-lg">{t.guide}</p>
       </section>
 
-      <section id="waktu" className="flex scroll-mt-24 flex-col gap-4">
+      <PrayerMenu loc={loc} selection={selection} onSelect={setSelection} />
+
+      {selection.kind === "waktu" && (
+      <section className="flex flex-col gap-4">
         <SectionTitle icon="🕐">{t.waktuTitle}</SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {WAKTU.map((w) => (
@@ -616,8 +649,10 @@ export function PrayerGuideContent() {
         </div>
         <p className="rounded-3xl bg-amber-100/70 px-5 py-3 text-center text-base font-bold text-amber-800 ring-2 ring-amber-200">{t.gift}</p>
       </section>
+      )}
 
-      <section id="wudu" className="flex scroll-mt-24 flex-col gap-4">
+      {selection.kind === "wudu" && (
+      <section className="flex flex-col gap-4">
         <SectionTitle icon="💧">{t.wuduTitle}</SectionTitle>
         <ol className="flex flex-col gap-3">
           {WUDU_STEPS.map((s, i) => (
@@ -625,8 +660,10 @@ export function PrayerGuideContent() {
           ))}
         </ol>
       </section>
+      )}
 
-      <section id="gerakan" className="flex scroll-mt-24 flex-col gap-4">
+      {selection.kind === "gerakan" && (
+      <section className="flex flex-col gap-4">
         <SectionTitle icon="🕌">{t.sholatTitle}</SectionTitle>
         <ol className="flex flex-col gap-3">
           {SHOLAT_STEPS.map((s, i) => (
@@ -643,8 +680,17 @@ export function PrayerGuideContent() {
           </div>
         </div>
       </section>
+      )}
 
-      <LearnMoreSection loc={loc} />
+      {selection.kind === "topic" && (
+        <SelectedTopicSection
+          key={`${selection.groupIndex}-${selection.topicIndex}`}
+          loc={loc}
+          groupIndex={selection.groupIndex}
+          topicIndex={selection.topicIndex}
+          onSelect={setSelection}
+        />
+      )}
 
       <section className="card-cloud p-5">
         <h3 className="text-center text-xl font-extrabold text-sky-700">{t.bookTitle}</h3>

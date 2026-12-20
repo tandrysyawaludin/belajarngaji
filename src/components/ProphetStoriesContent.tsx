@@ -19,7 +19,9 @@ const T = {
       { icon: "🌟", text: "Pikirkan pelajaran baiknya. Tidak perlu buru-buru!" },
     ],
     menuTitle: "🧭 Menu 25 Nabi",
-    menuHint: "Ketuk satu nama untuk langsung ke ceritanya 👇",
+    menuHint: "Ketuk satu nama, ceritanya langsung tampil di bawah sini 👇",
+    prevProphet: "⬅ Nabi Sebelumnya",
+    nextProphet: "Nabi Berikutnya ➡",
     listenGuide: "🔊 Dengarkan Panduan",
     listenLabel: "🔊 Dengarkan Cerita",
     prophetPrefix: "Nabi",
@@ -46,7 +48,9 @@ const T = {
       { icon: "🌟", text: "Think about the good lesson. No need to hurry!" },
     ],
     menuTitle: "🧭 Menu: 25 Prophets",
-    menuHint: "Tap a name to jump straight to the story 👇",
+    menuHint: "Tap a name and the story appears right below 👇",
+    prevProphet: "⬅ Previous Prophet",
+    nextProphet: "Next Prophet ➡",
     listenGuide: "🔊 Listen to the Guide",
     listenLabel: "🔊 Listen to the Story",
     prophetPrefix: "Prophet",
@@ -73,7 +77,9 @@ const T = {
       { icon: "🌟", text: "よい教えを考えてみよう。急がなくて大丈夫！" },
     ],
     menuTitle: "🧭 25人の預言者メニュー",
-    menuHint: "名前をタップすると、お話にすぐ移動するよ 👇",
+    menuHint: "名前をタップすると、お話がすぐ下に表示されるよ 👇",
+    prevProphet: "⬅ 前の預言者",
+    nextProphet: "次の預言者 ➡",
     listenGuide: "🔊 ガイドを聞く",
     listenLabel: "🔊 お話を聞く",
     prophetPrefix: "預言者",
@@ -94,7 +100,7 @@ export function ProphetStoriesContent() {
   const { locale } = useLocale();
   const loc = locale as Locale;
   const t = T[loc];
-  const [openN, setOpenN] = useState<number | null>(null);
+  const [selectedN, setSelectedN] = useState<number>(1);
   const [showBook, setShowBook] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
   const [speakingN, setSpeakingN] = useState<number | null>(null);
@@ -167,23 +173,14 @@ export function ProphetStoriesContent() {
     setGuideSpeaking(true);
   }, [canSpeak, guideSpeaking, stopSpeech, t]);
 
-  const toggle = (n: number) => {
-    if (openN !== n) stopSpeech();
-    setOpenN((prev) => (prev === n ? null : n));
+  // Menu works like tabs: tapping a name swaps the story shown below,
+  // in place, with no page scrolling.
+  const select = (n: number) => {
+    if (selectedN !== n) stopSpeech();
+    setSelectedN(n);
   };
 
-  // Menu chip: open that story and scroll it into view.
-  const jumpTo = (n: number) => {
-    if (openN !== n) stopSpeech();
-    setOpenN(n);
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        document
-          .getElementById(`nabi-${n}`)
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 50);
-    });
-  };
+  const selected = PROPHETS.find((p) => p.n === selectedN) ?? PROPHETS[0];
 
   return (
     <div className="flex flex-col gap-6">
@@ -251,12 +248,12 @@ export function ProphetStoriesContent() {
         </p>
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-5">
           {PROPHETS.map((p) => {
-            const active = openN === p.n;
+            const active = selectedN === p.n;
             return (
               <button
                 key={p.n}
                 type="button"
-                onClick={() => jumpTo(p.n)}
+                onClick={() => select(p.n)}
                 aria-current={active || undefined}
                 className={`flex min-h-12 items-center gap-2 rounded-2xl px-2.5 py-2 text-left ring-2 transition active:scale-[0.97] ${
                   active
@@ -280,67 +277,76 @@ export function ProphetStoriesContent() {
         </div>
       </nav>
 
-      <ol className="relative flex flex-col gap-3">
-        <span className="absolute top-2 bottom-2 left-[27px] w-1.5 rounded-full bg-sky-200" aria-hidden="true" />
-        {PROPHETS.map((p) => {
-          const open = openN === p.n;
-          const hook = p.hook[loc];
-          const story = p.story[loc];
-          const lesson = p.lesson[loc];
-          return (
-            <li key={p.n} id={`nabi-${p.n}`} className="relative scroll-mt-24">
-              <div className={`overflow-hidden rounded-[1.75rem] shadow-md ring-4 transition ${open ? "bg-white ring-sky-200" : "bg-white/90 ring-white/60"}`}>
-                <button
-                  type="button"
-                  onClick={() => toggle(p.n)}
-                  aria-expanded={open}
-                  className="flex w-full items-center gap-4 p-4 text-left transition active:scale-[0.99] sm:p-5"
-                >
-                  <span className="z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-sky-400 to-blue-500 text-lg font-extrabold text-white shadow-md ring-4 ring-white">
-                    {p.n}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xl font-extrabold text-sky-800 sm:text-2xl">
-                      {t.prophetPrefix} {p.name}
-                    </span>
-                    <span className="block truncate text-sm font-semibold text-sky-900/65 sm:text-base">{hook}</span>
-                  </span>
-                  <span className={`shrink-0 text-2xl transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true">
-                    🔽
-                  </span>
-                </button>
+      <article
+        aria-label={`${t.prophetPrefix} ${selected.name}`}
+        className="overflow-hidden rounded-[1.75rem] bg-white shadow-md ring-4 ring-sky-200"
+      >
+        <div className="flex w-full items-center gap-4 p-4 sm:p-5">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-sky-400 to-blue-500 text-lg font-extrabold text-white shadow-md ring-4 ring-white">
+            {selected.n}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xl font-extrabold text-sky-800 sm:text-2xl">
+              {t.prophetPrefix} {selected.name}
+            </span>
+            <span className="block text-sm font-semibold text-sky-900/65 sm:text-base">
+              {selected.hook[loc]}
+            </span>
+          </span>
+          <span className="shrink-0 rounded-full bg-sky-50 px-3 py-1 text-sm font-extrabold text-sky-600 ring-2 ring-sky-100">
+            {selected.n} / {PROPHETS.length}
+          </span>
+        </div>
 
-                {open && (
-                  <div className="px-4 pb-5 sm:px-5">
-                    <div className="mb-3 overflow-hidden rounded-3xl">
-                      <ProphetArt n={p.n} />
-                    </div>
-                    <div className="rounded-3xl bg-sky-50 p-4 ring-2 ring-sky-100 sm:p-5">
-                      {story.map((para, i) => (
-                        <p key={i} className="mb-3 text-base font-medium leading-relaxed text-sky-900/90 last:mb-0 sm:text-lg">
-                          {para}
-                        </p>
-                      ))}
-                      <p className="mt-4 rounded-2xl bg-amber-100/80 px-4 py-3 text-base font-bold text-amber-800 ring-2 ring-amber-200">
-                        🌟 {lesson}
-                      </p>
-                      {canSpeak && (
-                        <button
-                          type="button"
-                          onClick={() => listen(p.n, p.name, story, lesson)}
-                          className="btn-candy btn-candy-pink mt-4 min-h-12 px-6 text-base"
-                        >
-                          {speakingN === p.n ? t.speaking : t.listenLabel}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+        <div className="px-4 pb-5 sm:px-5">
+          <div className="mb-3 overflow-hidden rounded-3xl">
+            <ProphetArt n={selected.n} />
+          </div>
+          <div className="rounded-3xl bg-sky-50 p-4 ring-2 ring-sky-100 sm:p-5">
+            {selected.story[loc].map((para, i) => (
+              <p
+                key={i}
+                className="mb-3 text-base font-medium leading-relaxed text-sky-900/90 last:mb-0 sm:text-lg"
+              >
+                {para}
+              </p>
+            ))}
+            <p className="mt-4 rounded-2xl bg-amber-100/80 px-4 py-3 text-base font-bold text-amber-800 ring-2 ring-amber-200">
+              🌟 {selected.lesson[loc]}
+            </p>
+            {canSpeak && (
+              <button
+                type="button"
+                onClick={() =>
+                  listen(selected.n, selected.name, selected.story[loc], selected.lesson[loc])
+                }
+                className="btn-candy btn-candy-pink mt-4 min-h-12 px-6 text-base"
+              >
+                {speakingN === selected.n ? t.speaking : t.listenLabel}
+              </button>
+            )}
+          </div>
+
+          <div className="mt-4 flex gap-3">
+            <button
+              type="button"
+              onClick={() => select(selected.n - 1)}
+              disabled={selected.n <= 1}
+              className="btn-candy min-h-14 flex-1 px-4 text-base disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {t.prevProphet}
+            </button>
+            <button
+              type="button"
+              onClick={() => select(selected.n + 1)}
+              disabled={selected.n >= PROPHETS.length}
+              className="btn-candy btn-candy-pink min-h-14 flex-1 px-4 text-base disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {t.nextProphet}
+            </button>
+          </div>
+        </div>
+      </article>
 
       <section className="card-cloud p-5 text-center sm:p-6">
         <h2 className="text-xl font-extrabold text-sky-700 sm:text-2xl">{t.bookTitle}</h2>
