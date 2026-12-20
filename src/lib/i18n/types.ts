@@ -73,6 +73,10 @@ export type Strings = {
   cardColorDesc: string;
   cardSimonTitle: string;
   cardSimonDesc: string;
+  cardHorseTitle: string;
+  cardHorseDesc: string;
+  cardArcheryTitle: string;
+  cardArcheryDesc: string;
   cardHistoryTitle: string;
   cardHistoryDesc: string;
   cardIqraTitle: string;
@@ -100,6 +104,8 @@ export type Strings = {
   simonPageDesc: string;
   salonPageDesc: string;
   buildPageDesc: string;
+  horsePageDesc: string;
+  archeryPageDesc: string;
   loadingLabel: string;
   errorLabel: string;
   retry: string;

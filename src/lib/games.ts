@@ -63,6 +63,20 @@ export const GAME_CARD_DEFS = [
     emoji: "🧩",
   },
   {
+    href: "/balap-kuda",
+    titleKey: "cardHorseTitle" as const,
+    descKey: "cardHorseDesc" as const,
+    bg: "from-amber-300 to-yellow-400",
+    emoji: "🐴",
+  },
+  {
+    href: "/memanah",
+    titleKey: "cardArcheryTitle" as const,
+    descKey: "cardArcheryDesc" as const,
+    bg: "from-rose-300 to-orange-400",
+    emoji: "🏹",
+  },
+  {
     href: "/bangun-masjid",
     titleKey: "cardBuildTitle" as const,
     descKey: "cardBuildDesc" as const,

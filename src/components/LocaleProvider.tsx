@@ -47,6 +47,8 @@ const GAME_TITLE_KEYS = {
   "/kue": "cardCakeTitle",
   "/huruf-awan": "cardCloudTitle",
   "/puzzle": "cardPuzzleTitle",
+  "/balap-kuda": "cardHorseTitle",
+  "/memanah": "cardArcheryTitle",
 } as const;
 
 /** Localized browser-tab title for the current route; null = keep server title. */
