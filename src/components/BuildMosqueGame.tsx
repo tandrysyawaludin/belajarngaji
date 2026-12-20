@@ -390,7 +390,6 @@ function archPath(side: "left" | "right", cx: number, bottomY: number, u0: numbe
 }
 
 function PieceArt({ piece, cx, bottomY }: { piece: Piece; cx: number; bottomY: number }) {
-  const topY = bottomY - CH;
   switch (piece.type) {
     case "cube":
       return <Cube cx={cx} bottomY={bottomY} color={piece.color} />;
@@ -418,22 +417,96 @@ function PieceArt({ piece, cx, bottomY }: { piece: Piece; cx: number; bottomY: n
           </g>);
         })}
       </g>);
-    case "dome":
+    case "dome": {
+      /* Isometric onion dome on a faceted drum. Heights: drum top
+         bottomY-46, dome point bottomY-80, crescent top ≈ bottomY-94
+         (same as before, so stacking offsets still fit). */
+      const B = bottomY;
+      const drumTop = B - 46, drumBot = B - 36; // ellipse centres, rx 23 ry 11
+      const facet = (x0: number, y0: number, x1: number, y1: number) =>
+        `${cx + x0},${drumTop + y0} ${cx + x1},${drumTop + y1} ${cx + x1},${drumBot + y1} ${cx + x0},${drumBot + y0}`;
       return (<g>
-        <Cube cx={cx} bottomY={bottomY} color="#FFFFFF" texture="smooth" />
-        <path d={`M${cx - 26},${topY + 3} C${cx - 26},${topY - 22} ${cx - 12},${topY - 34} ${cx},${topY - 37} C${cx + 12},${topY - 34} ${cx + 26},${topY - 22} ${cx + 26},${topY + 3} Z`} fill={piece.color} stroke={shade(piece.color, 0.72)} strokeWidth="2" />
-        <path d={`M${cx - 15},${topY - 19} C${cx - 9},${topY - 27} ${cx - 4},${topY - 31} ${cx},${topY - 32}`} stroke="#ffffff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.65" />
-        <line x1={cx} y1={topY - 37} x2={cx} y2={topY - 46} stroke="#E9B949" strokeWidth="3" />
-        <path d={`M${cx + 5},${topY - 55} a7,7 0 1,0 4,10 a5.6,5.6 0 1,1 -4,-10 Z`} fill="#FFD66E" />
+        <Cube cx={cx} bottomY={B} color="#FFFFFF" texture="smooth" />
+        {/* drum: faceted cylinder, lighter left / darker right */}
+        <polygon points={facet(-23, 0, -16.3, 7.8)} fill="#EAF6F3" stroke="rgba(0,0,0,0.15)" strokeWidth="1" />
+        <polygon points={facet(-16.3, 7.8, 0, 11)} fill="#FFFFFF" stroke="rgba(0,0,0,0.15)" strokeWidth="1" />
+        <polygon points={facet(0, 11, 16.3, 7.8)} fill="#D8ECE8" stroke="rgba(0,0,0,0.15)" strokeWidth="1" />
+        <polygon points={facet(16.3, 7.8, 23, 0)} fill="#BCDCD6" stroke="rgba(0,0,0,0.15)" strokeWidth="1" />
+        {/* little arched windows around the drum front */}
+        {[-11, 11].map((dx) => (
+          <path key={dx} d={`M${cx + dx - 3.4},${B - 28} L${cx + dx - 3.4},${B - 33} Q${cx + dx},${B - 36.8} ${cx + dx + 3.4},${B - 33} L${cx + dx + 3.4},${B - 28} Z`}
+            fill="#9ADCF7" stroke="#E9B949" strokeWidth="1.6" />
+        ))}
+        {/* gold trim along drum base + top rim */}
+        <path d={`M${cx - 23},${drumBot} A23,11 0 0 0 ${cx + 23},${drumBot}`} fill="none" stroke="#E9B949" strokeWidth="2.2" />
+        <ellipse cx={cx} cy={drumTop} rx="23" ry="11" fill={shade(piece.color, 1.18)} stroke={shade(piece.color, 0.72)} strokeWidth="1.6" />
+        {/* onion dome: bulging profile to a point, split left/right shading */}
+        <path d={`M${cx},${B - 80} C${cx - 5},${B - 76} ${cx - 18},${B - 71} ${cx - 23.5},${B - 60} C${cx - 25.5},${B - 52} ${cx - 24},${B - 48} ${cx - 23},${drumTop} A23,11 0 0 0 ${cx},${drumTop + 11} C${cx - 1.2},${B - 52} ${cx - 1.2},${B - 68} ${cx},${B - 80} Z`}
+          fill={shade(piece.color, 1.08)} stroke={shade(piece.color, 0.7)} strokeWidth="1.8" strokeLinejoin="round" />
+        <path d={`M${cx},${B - 80} C${cx + 5},${B - 76} ${cx + 18},${B - 71} ${cx + 23.5},${B - 60} C${cx + 25.5},${B - 52} ${cx + 24},${B - 48} ${cx + 23},${drumTop} A23,11 0 0 1 ${cx},${drumTop + 11} C${cx + 1.2},${B - 52} ${cx + 1.2},${B - 68} ${cx},${B - 80} Z`}
+          fill={shade(piece.color, 0.78)} stroke={shade(piece.color, 0.7)} strokeWidth="1.8" strokeLinejoin="round" />
+        {/* subtle vertical ribs following the onion profile */}
+        {[-16, -8, 8, 16].map((dx) => (
+          <path key={dx} d={`M${cx + dx * 0.18},${B - 77} C${cx + dx * 0.85},${B - 70} ${cx + dx * 1.18},${B - 60} ${cx + dx * 1.08},${B - 50} C${cx + dx},${B - 44} ${cx + dx * 0.92},${B - 40} ${cx + dx * 0.88},${B - 37.5}`}
+            fill="none" stroke={shade(piece.color, dx < 0 ? 0.82 : 0.62)} strokeWidth="1.5" opacity="0.55" />
+        ))}
+        <path d={`M${cx - 17},${B - 62} C${cx - 14},${B - 69} ${cx - 8},${B - 74} ${cx - 4},${B - 76.5}`} stroke="#ffffff" strokeWidth="3.6" fill="none" strokeLinecap="round" opacity="0.6" />
+        {/* gold finial: rod, two balls, crescent (top ≈ B-94) */}
+        <line x1={cx} y1={B - 79} x2={cx} y2={B - 88} stroke="#E9B949" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx={cx} cy={B - 83.5} r="2.7" fill="#FFD66E" stroke="#C99327" strokeWidth="1" />
+        <circle cx={cx} cy={B - 87.5} r="1.9" fill="#FFD66E" stroke="#C99327" strokeWidth="0.9" />
+        <path d={`M${cx + 4.2},${B - 94} a6.2,6.2 0 1,0 3.6,8.8 a5,5 0 1,1 -3.6,-8.8 Z`} fill="#FFD66E" stroke="#E9B949" strokeWidth="1" />
       </g>);
-    case "minaret":
+    }
+    case "minaret": {
+      /* Tapered isometric shaft + railed balcony + lantern + teal cap.
+         Cap point bottomY-84, crescent top ≈ bottomY-95 (as before). */
+      const B = bottomY;
+      const teal = "#35B8A8";
+      const posts: React.ReactNode[] = [];
+      for (let i = 0; i <= 4; i++) {
+        const t = i / 4;
+        // railing posts along balcony front-left and front-right edges
+        const lx = cx - 20 + 20 * t, ly = B - 50 + 10 * t;
+        const rx = cx + 20 * t, ry = B - 40 - 10 * t;
+        posts.push(<line key={`l${i}`} x1={lx} y1={ly} x2={lx} y2={ly - 6} stroke="#C99327" strokeWidth="1.7" strokeLinecap="round" />);
+        posts.push(<line key={`r${i}`} x1={rx} y1={ry} x2={rx} y2={ry - 6} stroke="#C99327" strokeWidth="1.7" strokeLinecap="round" />);
+      }
       return (<g>
-        <Cube cx={cx} bottomY={bottomY} w={34} h={58} color={piece.color} texture="smooth" />
-        <Cube cx={cx} bottomY={bottomY - 46} w={50} h={10} color="#7EC8F7" texture="tile" />
-        <path d={`M${cx - 15},${bottomY - 56} L${cx},${bottomY - 82} L${cx + 15},${bottomY - 56} Z`} fill="#35B8A8" stroke="#2A968B" strokeWidth="2" />
-        <path d={`M${cx + 3},${bottomY - 88} a5,5 0 1,0 3,7 a4,4 0 1,1 -3,-7 Z`} fill="#FFD66E" />
-        <path d={`M${cx - 6},${bottomY - 14} L${cx - 6},${bottomY - 23} Q${cx},${bottomY - 27} ${cx + 6},${bottomY - 23} L${cx + 6},${bottomY - 14} Z`} fill="#7EC8F7" stroke="#E9B949" strokeWidth="1.6" />
+        {/* plinth */}
+        <Cube cx={cx} bottomY={B} w={42} h={9} color={teal} texture="tile" />
+        {/* tapered shaft: left face lighter, right face darker */}
+        <polygon points={`${cx - 18},${B - 14} ${cx},${B - 5} ${cx},${B - 46} ${cx - 14},${B - 53}`} fill="#FFFFFF" stroke="rgba(0,0,0,0.18)" strokeWidth="1" />
+        <polygon points={`${cx},${B - 5} ${cx + 18},${B - 14} ${cx + 14},${B - 53} ${cx},${B - 46}`} fill="#DCEDEA" stroke="rgba(0,0,0,0.18)" strokeWidth="1" />
+        {/* teal band near the top of the shaft */}
+        <polygon points={`${cx - 14.9},${B - 44.4} ${cx},${B - 37} ${cx},${B - 41.9} ${cx - 14.4},${B - 49.1}`} fill={shade(teal, 1.05)} />
+        <polygon points={`${cx},${B - 37} ${cx + 14.9},${B - 44.4} ${cx + 14.4},${B - 49.1} ${cx},${B - 41.9}`} fill={shade(teal, 0.78)} />
+        {/* arched windows on both shaft faces */}
+        <path d={`M${cx - 11.5},${B - 22} L${cx - 11.5},${B - 30} Q${cx - 8},${B - 34.5} ${cx - 4.5},${B - 31.5} L${cx - 4.5},${B - 23.8} Z`} fill="#9ADCF7" stroke="#E9B949" strokeWidth="1.6" />
+        <path d={`M${cx + 4.5},${B - 23.8} L${cx + 4.5},${B - 31.5} Q${cx + 8},${B - 34.5} ${cx + 11.5},${B - 30} L${cx + 11.5},${B - 22} Z`} fill="#7EC8F7" stroke="#E9B949" strokeWidth="1.6" />
+        {/* balcony (serefe): platform with shaded underside + railing */}
+        <polygon points={`${cx - 20},${B - 50} ${cx},${B - 40} ${cx},${B - 35} ${cx - 20},${B - 45}`} fill={shade(teal, 0.92)} stroke="rgba(0,0,0,0.18)" strokeWidth="1" />
+        <polygon points={`${cx},${B - 40} ${cx + 20},${B - 50} ${cx + 20},${B - 45} ${cx},${B - 35}`} fill={shade(teal, 0.7)} stroke="rgba(0,0,0,0.18)" strokeWidth="1" />
+        <polygon points={`${cx},${B - 60} ${cx + 20},${B - 50} ${cx},${B - 40} ${cx - 20},${B - 50}`} fill={shade(teal, 1.18)} stroke={shade(teal, 0.72)} strokeWidth="1.4" />
+        {posts}
+        <polyline points={`${cx - 20},${B - 56} ${cx},${B - 46} ${cx + 20},${B - 56}`} fill="none" stroke="#E9B949" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        {/* lantern section with arched openings */}
+        <polygon points={`${cx - 11},${B - 56} ${cx},${B - 50.5} ${cx},${B - 64} ${cx - 11},${B - 69.5}`} fill="#FFFFFF" stroke="rgba(0,0,0,0.18)" strokeWidth="1" />
+        <polygon points={`${cx},${B - 50.5} ${cx + 11},${B - 56} ${cx + 11},${B - 69.5} ${cx},${B - 64}`} fill="#DCEDEA" stroke="rgba(0,0,0,0.18)" strokeWidth="1" />
+        <path d={`M${cx - 8.2},${B - 57.5} L${cx - 8.2},${B - 63.5} Q${cx - 5.5},${B - 67} ${cx - 2.8},${B - 64.8} L${cx - 2.8},${B - 58.8} Z`} fill="#9ADCF7" stroke="#E9B949" strokeWidth="1.4" />
+        <path d={`M${cx + 2.8},${B - 58.8} L${cx + 2.8},${B - 64.8} Q${cx + 5.5},${B - 67} ${cx + 8.2},${B - 63.5} L${cx + 8.2},${B - 57.5} Z`} fill="#7EC8F7" stroke="#E9B949" strokeWidth="1.4" />
+        {/* conical/onion cap, left/right shading, gold finial + crescent */}
+        <ellipse cx={cx} cy={B - 68} rx="15" ry="7.5" fill={shade(teal, 1.18)} stroke={shade(teal, 0.72)} strokeWidth="1.4" />
+        <path d={`M${cx},${B - 84} C${cx - 4},${B - 80.5} ${cx - 12},${B - 76} ${cx - 14.6},${B - 70.5} C${cx - 15.4},${B - 68.5} ${cx - 15.2},${B - 68} ${cx - 15},${B - 68} A15,7.5 0 0 0 ${cx},${B - 60.5} C${cx - 1},${B - 68} ${cx - 1},${B - 77} ${cx},${B - 84} Z`}
+          fill={shade(teal, 1.08)} stroke={shade(teal, 0.7)} strokeWidth="1.6" strokeLinejoin="round" />
+        <path d={`M${cx},${B - 84} C${cx + 4},${B - 80.5} ${cx + 12},${B - 76} ${cx + 14.6},${B - 70.5} C${cx + 15.4},${B - 68.5} ${cx + 15.2},${B - 68} ${cx + 15},${B - 68} A15,7.5 0 0 1 ${cx},${B - 60.5} C${cx + 1},${B - 68} ${cx + 1},${B - 77} ${cx},${B - 84} Z`}
+          fill={shade(teal, 0.78)} stroke={shade(teal, 0.7)} strokeWidth="1.6" strokeLinejoin="round" />
+        <path d={`M${cx - 10.5},${B - 72} C${cx - 8},${B - 77} ${cx - 4.5},${B - 80.5} ${cx - 2.5},${B - 82}`} stroke="#ffffff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.6" />
+        <line x1={cx} y1={B - 83} x2={cx} y2={B - 89} stroke="#E9B949" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx={cx} cy={B - 86.5} r="2.4" fill="#FFD66E" stroke="#C99327" strokeWidth="1" />
+        <path d={`M${cx + 3.8},${B - 95} a5.6,5.6 0 1,0 3.2,8 a4.5,4.5 0 1,1 -3.2,-8 Z`} fill="#FFD66E" stroke="#E9B949" strokeWidth="1" />
       </g>);
+    }
     case "crescent":
       return (<g>
         <line x1={cx} y1={bottomY} x2={cx} y2={bottomY - 14} stroke="#E9B949" strokeWidth="3.4" />
