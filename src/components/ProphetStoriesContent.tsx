@@ -18,6 +18,8 @@ const T = {
       { icon: "🎧", text: "Baca pelan-pelan, atau ketuk tombol Dengarkan Cerita." },
       { icon: "🌟", text: "Pikirkan pelajaran baiknya. Tidak perlu buru-buru!" },
     ],
+    menuTitle: "🧭 Menu 25 Nabi",
+    menuHint: "Ketuk satu nama untuk langsung ke ceritanya 👇",
     listenGuide: "🔊 Dengarkan Panduan",
     listenLabel: "🔊 Dengarkan Cerita",
     prophetPrefix: "Nabi",
@@ -43,6 +45,8 @@ const T = {
       { icon: "🎧", text: "Read slowly, or tap the Listen to the Story button." },
       { icon: "🌟", text: "Think about the good lesson. No need to hurry!" },
     ],
+    menuTitle: "🧭 Menu: 25 Prophets",
+    menuHint: "Tap a name to jump straight to the story 👇",
     listenGuide: "🔊 Listen to the Guide",
     listenLabel: "🔊 Listen to the Story",
     prophetPrefix: "Prophet",
@@ -68,6 +72,8 @@ const T = {
       { icon: "🎧", text: "ゆっくり読むか、「お話を聞く」ボタンをタップしよう。" },
       { icon: "🌟", text: "よい教えを考えてみよう。急がなくて大丈夫！" },
     ],
+    menuTitle: "🧭 25人の預言者メニュー",
+    menuHint: "名前をタップすると、お話にすぐ移動するよ 👇",
     listenGuide: "🔊 ガイドを聞く",
     listenLabel: "🔊 お話を聞く",
     prophetPrefix: "預言者",
@@ -166,6 +172,19 @@ export function ProphetStoriesContent() {
     setOpenN((prev) => (prev === n ? null : n));
   };
 
+  // Menu chip: open that story and scroll it into view.
+  const jumpTo = (n: number) => {
+    if (openN !== n) stopSpeech();
+    setOpenN(n);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document
+          .getElementById(`nabi-${n}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 50);
+    });
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-200 via-white to-amber-50 p-6 shadow-lg ring-4 ring-white/70 sm:p-8">
@@ -223,6 +242,44 @@ export function ProphetStoriesContent() {
         )}
       </section>
 
+      <nav aria-label={t.menuTitle} className="card-cloud p-5 sm:p-6">
+        <h2 className="text-center text-2xl font-extrabold text-sky-700 sm:text-left">
+          {t.menuTitle}
+        </h2>
+        <p className="mt-1 text-center text-base font-semibold text-sky-900/70 sm:text-left">
+          {t.menuHint}
+        </p>
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-5">
+          {PROPHETS.map((p) => {
+            const active = openN === p.n;
+            return (
+              <button
+                key={p.n}
+                type="button"
+                onClick={() => jumpTo(p.n)}
+                aria-current={active || undefined}
+                className={`flex min-h-12 items-center gap-2 rounded-2xl px-2.5 py-2 text-left ring-2 transition active:scale-[0.97] ${
+                  active
+                    ? "bg-gradient-to-br from-teal-400 to-sky-500 text-white shadow-md ring-teal-200"
+                    : "bg-sky-50 text-sky-800 ring-sky-100 hover:bg-sky-100"
+                }`}
+              >
+                <span
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold shadow-inner ${
+                    active ? "bg-amber-300 text-amber-900" : "bg-white text-sky-600 ring-2 ring-sky-100"
+                  }`}
+                >
+                  {p.n}
+                </span>
+                <span className="min-w-0 text-sm leading-tight font-extrabold sm:text-base">
+                  {t.prophetPrefix} {p.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       <ol className="relative flex flex-col gap-3">
         <span className="absolute top-2 bottom-2 left-[27px] w-1.5 rounded-full bg-sky-200" aria-hidden="true" />
         {PROPHETS.map((p) => {
@@ -231,7 +288,7 @@ export function ProphetStoriesContent() {
           const story = p.story[loc];
           const lesson = p.lesson[loc];
           return (
-            <li key={p.n} className="relative">
+            <li key={p.n} id={`nabi-${p.n}`} className="relative scroll-mt-24">
               <div className={`overflow-hidden rounded-[1.75rem] shadow-md ring-4 transition ${open ? "bg-white ring-sky-200" : "bg-white/90 ring-white/60"}`}>
                 <button
                   type="button"

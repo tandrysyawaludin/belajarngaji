@@ -262,6 +262,9 @@ const T = {
     title: "🕌 Tuntunan Sholat",
     intro: "Panduan sholat yang mudah untuk anak: lima waktu sholat, cara wudu, dan gerakan sholat beserta bacaannya.",
     guide: "Ikuti urutan nomornya dari atas ke bawah ya. Tidak perlu terburu-buru — yang penting tertib dan khusyuk.",
+    menuTitle: "Menu Tuntunan Sholat",
+    menuHint: "Ini semua bagiannya ya. Ketuk untuk langsung lompat ke bagian yang kamu mau 👇",
+    menuTopics: (n: number) => `${n} topik`,
     waktuTitle: "Lima Waktu Sholat",
     rakaat: (n: number) => `${n} rakaat`,
     gift: "🎁 Sholat lima waktu adalah hadiah istimewa dari peristiwa Isra Mi'raj Nabi Muhammad ﷺ.",
@@ -288,6 +291,9 @@ const T = {
     title: "🕌 Prayer Guide",
     intro: "An easy prayer guide for kids: the five prayer times, how to do wudu, and the prayer movements together with their recitations.",
     guide: "Follow the number order from top to bottom. No need to hurry — what matters is being orderly and focused.",
+    menuTitle: "Prayer Guide Menu",
+    menuHint: "Here are all the sections. Tap to jump straight to the part you want 👇",
+    menuTopics: (n: number) => `${n} topics`,
     waktuTitle: "The Five Prayer Times",
     rakaat: (n: number) => `${n} rak'ah`,
     gift: "🎁 The five daily prayers are a special gift from the event of Isra Mi'raj of Prophet Muhammad ﷺ.",
@@ -314,6 +320,9 @@ const T = {
     title: "🕌 礼拝の手引き",
     intro: "子ども向けの分かりやすい礼拝ガイド：一日五回の礼拝の時間、ウドゥーのしかた、言葉といっしょに礼拝の動き。",
     guide: "上から下へ、番号の順番にしたがってね。急がなくて大丈夫。大切なのは、順序よく、心を落ち着けること。",
+    menuTitle: "礼拝ガイドのメニュー",
+    menuHint: "すべての部分はここにあるよ。タップすると、その部分へすぐ移動できるよ 👇",
+    menuTopics: (n: number) => `${n}テーマ`,
     waktuTitle: "一日五回の礼拝",
     rakaat: (n: number) => `${n}ラカア`,
     gift: "🎁 一日五回の礼拝は、預言者ムハンマド ﷺ のイスラー・ミウラージュの出来事からの、特別な贈り物です。",
@@ -391,11 +400,13 @@ function SectionTitle({ icon, children }: { icon: string; children: string }) {
 const SPEECH_LANG: Record<Locale, string> = { id: "id-ID", en: "en-US", ja: "ja-JP" };
 
 function TopicCard({
+  id,
   topic,
   loc,
   speaking,
   onSpeak,
 }: {
+  id: string;
   topic: PrayerTopic;
   loc: Locale;
   speaking: boolean;
@@ -403,7 +414,7 @@ function TopicCard({
 }) {
   const t = T[loc];
   return (
-    <details className="group rounded-[1.75rem] bg-white/90 shadow-md ring-4 ring-white/60">
+    <details id={id} className="group scroll-mt-24 rounded-[1.75rem] bg-white/90 shadow-md ring-4 ring-white/60">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-base font-extrabold text-sky-800 marker:hidden sm:text-lg [&::-webkit-details-marker]:hidden">
         <span>{topic.title[loc]}</span>
         <span
@@ -458,17 +469,18 @@ function LearnMoreSection({ loc }: { loc: Locale }) {
         <p className="text-base font-semibold text-sky-900/75">{t.learnMoreIntro}</p>
       </div>
       {PRAYER_TOPIC_GROUPS.map((group, groupIndex) => (
-        <div key={group.title.id} className="flex flex-col gap-3">
+        <div key={group.title.id} id={`grup-${groupIndex}`} className="flex scroll-mt-24 flex-col gap-3">
           <h3 className="flex items-center gap-2 text-xl font-extrabold text-teal-700 sm:text-2xl">
             <span aria-hidden="true">{group.icon}</span>
             {group.title[loc]}
           </h3>
           <PrayerArt index={groupIndex} />
-          {group.topics.map((topic) => {
+          {group.topics.map((topic, topicIndex) => {
             const key = `${group.title.id}:${topic.title.id}`;
             return (
               <TopicCard
                 key={key}
+                id={`topik-${groupIndex}-${topicIndex}`}
                 topic={topic}
                 loc={loc}
                 speaking={speakingKey === key}
@@ -479,6 +491,83 @@ function LearnMoreSection({ loc }: { loc: Locale }) {
         </div>
       ))}
     </section>
+  );
+}
+
+function jumpTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function openTopic(id: string) {
+  const el = document.getElementById(id) as HTMLDetailsElement | null;
+  if (!el) return;
+  el.open = true;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/**
+ * Menu di bagian atas halaman: semua bagian dan topik terlihat sekaligus,
+ * jadi pengunjung tahu isi halaman tanpa harus scroll dulu.
+ */
+function PrayerMenu({ loc }: { loc: Locale }) {
+  const t = T[loc];
+  const mainSections = [
+    { id: "waktu", icon: "🕐", label: t.waktuTitle },
+    { id: "wudu", icon: "💧", label: t.wuduTitle },
+    { id: "gerakan", icon: "🕌", label: t.sholatTitle },
+  ];
+  return (
+    <nav aria-label={t.menuTitle} className="card-cloud p-5">
+      <h2 className="flex items-center gap-2 text-xl font-extrabold text-sky-700 sm:text-2xl">
+        <span aria-hidden="true">🧭</span>
+        {t.menuTitle}
+      </h2>
+      <p className="mt-1 text-sm font-semibold text-sky-900/75">{t.menuHint}</p>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {mainSections.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => jumpTo(s.id)}
+            className="min-h-11 rounded-full bg-gradient-to-br from-teal-400 to-sky-500 px-4 py-2 text-sm font-extrabold text-white shadow-md ring-2 ring-white transition active:scale-95"
+          >
+            <span aria-hidden="true">{s.icon} </span>
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-5 flex flex-col gap-5">
+        {PRAYER_TOPIC_GROUPS.map((group, groupIndex) => (
+          <div key={group.title.id}>
+            <button
+              type="button"
+              onClick={() => jumpTo(`grup-${groupIndex}`)}
+              className="flex min-h-11 flex-wrap items-center gap-2 text-left text-base font-extrabold text-teal-700 sm:text-lg"
+            >
+              <span aria-hidden="true">{group.icon}</span>
+              {group.title[loc]}
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-800 ring-2 ring-amber-200">
+                {t.menuTopics(group.topics.length)}
+              </span>
+            </button>
+            <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {group.topics.map((topic, topicIndex) => (
+                <button
+                  key={topic.title.id}
+                  type="button"
+                  onClick={() => openTopic(`topik-${groupIndex}-${topicIndex}`)}
+                  className="min-h-11 rounded-2xl bg-sky-50 px-3 py-2 text-left text-sm font-bold leading-snug text-sky-800 ring-2 ring-sky-100 transition hover:bg-sky-100 active:scale-95"
+                >
+                  {topic.title[loc]}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -503,6 +592,8 @@ export function PrayerGuideContent() {
         </div>
       </section>
 
+      <PrayerMenu loc={loc} />
+
       <section className="card-cloud flex items-center gap-4 p-5">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sky-100 text-3xl shadow-inner" aria-hidden="true">
           🐾
@@ -510,7 +601,7 @@ export function PrayerGuideContent() {
         <p className="text-base font-semibold leading-relaxed text-sky-900/85 sm:text-lg">{t.guide}</p>
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section id="waktu" className="flex scroll-mt-24 flex-col gap-4">
         <SectionTitle icon="🕐">{t.waktuTitle}</SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {WAKTU.map((w) => (
@@ -526,7 +617,7 @@ export function PrayerGuideContent() {
         <p className="rounded-3xl bg-amber-100/70 px-5 py-3 text-center text-base font-bold text-amber-800 ring-2 ring-amber-200">{t.gift}</p>
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section id="wudu" className="flex scroll-mt-24 flex-col gap-4">
         <SectionTitle icon="💧">{t.wuduTitle}</SectionTitle>
         <ol className="flex flex-col gap-3">
           {WUDU_STEPS.map((s, i) => (
@@ -535,7 +626,7 @@ export function PrayerGuideContent() {
         </ol>
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section id="gerakan" className="flex scroll-mt-24 flex-col gap-4">
         <SectionTitle icon="🕌">{t.sholatTitle}</SectionTitle>
         <ol className="flex flex-col gap-3">
           {SHOLAT_STEPS.map((s, i) => (
