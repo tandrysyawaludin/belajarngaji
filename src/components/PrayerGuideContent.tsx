@@ -6,6 +6,7 @@ import { CloudPuppy } from "@/components/CloudPuppy";
 import { useLocale } from "@/components/LocaleProvider";
 import type { Locale, LocalizedText } from "@/data/prophets";
 import { PRAYER_TOPIC_GROUPS, type PrayerTopic } from "@/data/prayerTopics";
+import { PrayerArt } from "@/components/PrayerArt";
 
 interface Bacaan {
   arabic: string;
@@ -456,12 +457,13 @@ function LearnMoreSection({ loc }: { loc: Locale }) {
         <SectionTitle icon="📖">{t.learnMoreTitle}</SectionTitle>
         <p className="text-base font-semibold text-sky-900/75">{t.learnMoreIntro}</p>
       </div>
-      {PRAYER_TOPIC_GROUPS.map((group) => (
+      {PRAYER_TOPIC_GROUPS.map((group, groupIndex) => (
         <div key={group.title.id} className="flex flex-col gap-3">
           <h3 className="flex items-center gap-2 text-xl font-extrabold text-teal-700 sm:text-2xl">
             <span aria-hidden="true">{group.icon}</span>
             {group.title[loc]}
           </h3>
+          <PrayerArt index={groupIndex} />
           {group.topics.map((topic) => {
             const key = `${group.title.id}:${topic.title.id}`;
             return (
