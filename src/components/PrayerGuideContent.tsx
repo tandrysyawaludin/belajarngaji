@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { useLocale } from "@/components/LocaleProvider";
@@ -261,7 +261,14 @@ const T = {
     kicker: "Belajar ibadah pelan-pelan ya ✨",
     title: "🕌 Tuntunan Sholat",
     intro: "Panduan sholat yang mudah untuk anak: lima waktu sholat, cara wudu, dan gerakan sholat beserta bacaannya.",
-    guide: "Ikuti urutan nomornya dari atas ke bawah ya. Tidak perlu terburu-buru — yang penting tertib dan khusyuk.",
+    guideTitle: "Cara Belajar Bareng Awan",
+    guideSteps: [
+      { icon: "👆", text: "Ketuk satu bagian di menu di bawah ini." },
+      { icon: "🔢", text: "Ikuti urutan nomornya dari atas ke bawah ya." },
+      { icon: "🤲", text: "Latihan pelan-pelan, tidak perlu buru-buru. Yang penting tertib dan khusyuk!" },
+    ],
+    listenGuide: "🔊 Dengarkan Panduan",
+    guideSpeaking: "⏸ Sedang dibacakan… ketuk untuk berhenti",
     menuTitle: "Menu Tuntunan Sholat",
     menuHint: "Ini semua bagiannya ya. Ketuk satu bagian, isinya langsung tampil di bawah menu ini 👇",
     prevTopic: "⬅️ Topik Sebelumnya",
@@ -292,7 +299,14 @@ const T = {
     kicker: "Learning worship slowly, step by step ✨",
     title: "🕌 Prayer Guide",
     intro: "An easy prayer guide for kids: the five prayer times, how to do wudu, and the prayer movements together with their recitations.",
-    guide: "Follow the number order from top to bottom. No need to hurry — what matters is being orderly and focused.",
+    guideTitle: "How to Learn with Awan",
+    guideSteps: [
+      { icon: "👆", text: "Tap one section in the menu below." },
+      { icon: "🔢", text: "Follow the number order from top to bottom." },
+      { icon: "🤲", text: "Practice slowly, no need to hurry. What matters is being orderly and focused!" },
+    ],
+    listenGuide: "🔊 Listen to the Guide",
+    guideSpeaking: "⏸ Reading aloud… tap to stop",
     menuTitle: "Prayer Guide Menu",
     menuHint: "Here are all the sections. Tap one and it shows right below this menu 👇",
     prevTopic: "⬅️ Previous Topic",
@@ -323,7 +337,14 @@ const T = {
     kicker: "ゆっくり少しずつ、礼拝を学ぼう ✨",
     title: "🕌 礼拝の手引き",
     intro: "子ども向けの分かりやすい礼拝ガイド：一日五回の礼拝の時間、ウドゥーのしかた、言葉といっしょに礼拝の動き。",
-    guide: "上から下へ、番号の順番にしたがってね。急がなくて大丈夫。大切なのは、順序よく、心を落ち着けること。",
+    guideTitle: "あわんといっしょに学ぼう",
+    guideSteps: [
+      { icon: "👆", text: "下のメニューで、ひとつの部分をタップしよう。" },
+      { icon: "🔢", text: "上から下へ、番号の順番にしたがってね。" },
+      { icon: "🤲", text: "ゆっくり練習しよう。急がなくて大丈夫。大切なのは、順序よく、心を落ち着けること！" },
+    ],
+    listenGuide: "🔊 ガイドを聞く",
+    guideSpeaking: "⏸ 読み上げ中… タップで止める",
     menuTitle: "礼拝ガイドのメニュー",
     menuHint: "すべての部分はここにあるよ。タップすると、このメニューのすぐ下に表示されるよ 👇",
     prevTopic: "⬅️ 前のテーマ",
@@ -608,6 +629,54 @@ export function PrayerGuideContent() {
   const t = T[loc];
   const [showBook, setShowBook] = useState(false);
   const [selection, setSelection] = useState<Selection>({ kind: "waktu" });
+  const [canSpeak, setCanSpeak] = useState(false);
+  const [guideSpeaking, setGuideSpeaking] = useState(false);
+
+  useEffect(() => {
+    setCanSpeak(typeof window !== "undefined" && "speechSynthesis" in window);
+  }, []);
+
+  const stopGuide = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setGuideSpeaking(false);
+  }, []);
+
+  // Never leave the guide being read aloud after leaving the page or
+  // switching language.
+  useEffect(() => stopGuide, [stopGuide]);
+  useEffect(() => {
+    stopGuide();
+  }, [locale, stopGuide]);
+
+  const listenGuide = useCallback(() => {
+    if (!canSpeak) return;
+    if (guideSpeaking) {
+      stopGuide();
+      return;
+    }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const parts = [t.guideTitle, ...t.guideSteps.map((step) => step.text)];
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = SPEECH_LANG[loc];
+      u.rate = 0.95;
+      if (i === parts.length - 1) {
+        u.onend = () => setGuideSpeaking(false);
+        u.onerror = () => setGuideSpeaking(false);
+      }
+      synth.speak(u);
+    });
+    setGuideSpeaking(true);
+  }, [canSpeak, guideSpeaking, loc, stopGuide, t]);
+
+  // Picking a section/topic stops the guide read-aloud first.
+  const select = (sel: Selection) => {
+    stopGuide();
+    setSelection(sel);
+  };
   return (
     <div className="flex flex-col gap-8">
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-200 via-white to-amber-50 p-6 shadow-lg ring-4 ring-white/70 sm:p-8">
@@ -624,14 +693,44 @@ export function PrayerGuideContent() {
         </div>
       </section>
 
-      <section className="card-cloud flex items-center gap-4 p-5">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sky-100 text-3xl shadow-inner" aria-hidden="true">
-          🐾
-        </span>
-        <p className="text-base font-semibold leading-relaxed text-sky-900/85 sm:text-lg">{t.guide}</p>
+      <section
+        aria-label={t.guideTitle}
+        className="rounded-[2rem] bg-white/80 p-5 shadow-lg ring-4 ring-white/60 sm:p-6"
+      >
+        <h2 className="text-center text-2xl font-extrabold text-sky-700 sm:text-left">
+          {t.guideTitle}
+        </h2>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+          {t.guideSteps.map((step, i) => (
+            <li
+              key={i}
+              className="flex items-center gap-3 rounded-3xl bg-sky-50 p-3 sm:flex-col sm:p-4 sm:text-center"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sky-100 text-3xl shadow-inner"
+              >
+                {step.icon}
+              </span>
+              <span className="text-base leading-snug font-bold text-sky-900 sm:text-lg">
+                {step.text}
+              </span>
+            </li>
+          ))}
+        </ol>
+        {canSpeak && (
+          <button
+            type="button"
+            onClick={listenGuide}
+            aria-live="polite"
+            className="btn-candy btn-candy-pink mt-4 min-h-14 w-full px-6 text-xl sm:w-auto"
+          >
+            {guideSpeaking ? t.guideSpeaking : t.listenGuide}
+          </button>
+        )}
       </section>
 
-      <PrayerMenu loc={loc} selection={selection} onSelect={setSelection} />
+      <PrayerMenu loc={loc} selection={selection} onSelect={select} />
 
       {selection.kind === "waktu" && (
       <section className="flex flex-col gap-4">
@@ -688,7 +787,7 @@ export function PrayerGuideContent() {
           loc={loc}
           groupIndex={selection.groupIndex}
           topicIndex={selection.topicIndex}
-          onSelect={setSelection}
+          onSelect={select}
         />
       )}
 
