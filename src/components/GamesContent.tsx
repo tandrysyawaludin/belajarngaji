@@ -1,12 +1,105 @@
 "use client";
 
 import Link from "next/link";
-import { useStrings } from "@/components/LocaleProvider";
+import { useCallback, useEffect, useState } from "react";
+import { useLocale, useStrings } from "@/components/LocaleProvider";
 import { GAME_CARD_DEFS } from "@/lib/games";
 import { CloudPuppy } from "@/components/CloudPuppy";
 
+/**
+ * "Pick for me": twelve games is a lot to choose from at age five, so Awan
+ * can surprise-pick one. Calm, open-ended choice help — no timer, no score,
+ * nothing stored; tap again any time for a different surprise.
+ */
+const T = {
+  id: {
+    pick: "🎲 Awan, Pilihkan untukku!",
+    pickAgain: "🎲 Pilihkan yang Lain",
+    picked: (game: string) => `Awan memilih: ${game}!`,
+    play: "▶ Main Sekarang",
+    listen: "🔊 Dengarkan",
+    speaking: "⏸ Sedang dibacakan… ketuk untuk berhenti",
+    speechLang: "id-ID",
+  },
+  en: {
+    pick: "🎲 Awan, Pick for Me!",
+    pickAgain: "🎲 Pick a Different One",
+    picked: (game: string) => `Awan picked: ${game}!`,
+    play: "▶ Play Now",
+    listen: "🔊 Listen",
+    speaking: "⏸ Reading aloud… tap to stop",
+    speechLang: "en-US",
+  },
+  ja: {
+    pick: "🎲 あわん、選んで！",
+    pickAgain: "🎲 べつのを選んで",
+    picked: (game: string) => `あわんが選んだのは「${game}」！`,
+    play: "▶ いま遊ぶ",
+    listen: "🔊 きいてみる",
+    speaking: "⏸ よんでいるよ… とめるにはタップ",
+    speechLang: "ja-JP",
+  },
+} as const;
+
 export function GamesContent() {
   const strings = useStrings();
+  const { locale } = useLocale();
+  const t = T[locale];
+  const [pickIndex, setPickIndex] = useState<number | null>(null);
+  const [canSpeak, setCanSpeak] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+
+  useEffect(() => {
+    setCanSpeak(typeof window !== "undefined" && "speechSynthesis" in window);
+  }, []);
+
+  const stopSpeaking = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  }, []);
+
+  // Never leave a pick being read aloud after leaving or switching language.
+  useEffect(() => stopSpeaking, [stopSpeaking]);
+  useEffect(() => {
+    stopSpeaking();
+  }, [locale, stopSpeaking]);
+
+  const pick = useCallback(() => {
+    stopSpeaking();
+    setPickIndex((prev) => {
+      // Surprise every time: never repeat the game just picked.
+      let next = Math.floor(Math.random() * GAME_CARD_DEFS.length);
+      if (prev !== null && GAME_CARD_DEFS.length > 1) {
+        while (next === prev) {
+          next = Math.floor(Math.random() * GAME_CARD_DEFS.length);
+        }
+      }
+      return next;
+    });
+  }, [stopSpeaking]);
+
+  const pickedGame = pickIndex === null ? null : GAME_CARD_DEFS[pickIndex];
+
+  const listen = useCallback(() => {
+    if (!canSpeak || !pickedGame) return;
+    if (speaking) {
+      stopSpeaking();
+      return;
+    }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(
+      `${t.picked(strings[pickedGame.titleKey])} ${strings[pickedGame.descKey]}`,
+    );
+    u.lang = t.speechLang;
+    u.rate = 0.95;
+    u.onend = () => setSpeaking(false);
+    u.onerror = () => setSpeaking(false);
+    synth.speak(u);
+    setSpeaking(true);
+  }, [canSpeak, pickedGame, speaking, stopSpeaking, strings, t]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -18,12 +111,55 @@ export function GamesContent() {
         </div>
       </section>
 
+      <section
+        aria-live="polite"
+        className="rounded-[2rem] bg-gradient-to-br from-amber-100 via-white to-sky-100 p-5 text-center shadow-lg ring-4 ring-white/70"
+      >
+        {pickedGame ? (
+          <>
+            <p className="text-4xl" aria-hidden="true">{pickedGame.emoji}</p>
+            <p className="mt-1 text-2xl font-extrabold text-sky-700">
+              {t.picked(strings[pickedGame.titleKey])}
+            </p>
+            <p className="mt-1 text-base font-semibold text-sky-900/75">
+              {strings[pickedGame.descKey]}
+            </p>
+          </>
+        ) : null}
+        <div className="mt-3 flex flex-wrap justify-center gap-3">
+          {pickedGame && (
+            <Link
+              href={pickedGame.href}
+              className="btn-candy inline-flex min-h-14 items-center rounded-full bg-sky-500 px-7 text-xl font-extrabold text-white"
+            >
+              {t.play}
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={pick}
+            className="btn-candy btn-candy-pink inline-flex min-h-14 items-center rounded-full px-7 text-xl font-extrabold text-white"
+          >
+            {pickedGame ? t.pickAgain : t.pick}
+          </button>
+          {pickedGame && canSpeak && (
+            <button
+              type="button"
+              onClick={listen}
+              className="btn-candy btn-candy-white inline-flex min-h-14 items-center rounded-full px-6 text-lg font-extrabold"
+            >
+              {speaking ? t.speaking : t.listen}
+            </button>
+          )}
+        </div>
+      </section>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        {GAME_CARD_DEFS.map((c) => (
+        {GAME_CARD_DEFS.map((c, i) => (
           <Link
             key={c.href}
             href={c.href}
-            className={`group relative overflow-hidden rounded-[2rem] bg-gradient-to-br p-6 text-white shadow-xl ring-4 ring-white/50 transition hover:scale-[1.02] active:scale-95 ${c.bg}`}
+            className={`group relative overflow-hidden rounded-[2rem] bg-gradient-to-br p-6 text-white shadow-xl transition hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-amber-300 active:scale-95 ${i === pickIndex ? "ring-8 ring-amber-300" : "ring-4 ring-white/50"} ${c.bg}`}
           >
             <div className="dotted absolute inset-0 opacity-30" aria-hidden="true" />
             <div className="relative flex items-start gap-4">
