@@ -22,8 +22,12 @@ export function SurahVerses({
     const hash = window.location.hash;
     const match = hash.match(/^#verse-(\d+)$/);
     if (match) {
+      // Calm Mode / OS reduced-motion: jump straight there, no gliding.
+      const still =
+        document.documentElement.dataset.calm === "true" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById(`verse-${match[1]}`)?.scrollIntoView({
-        behavior: "smooth",
+        behavior: still ? "auto" : "smooth",
         block: "center",
       });
     }

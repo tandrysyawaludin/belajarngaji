@@ -35,6 +35,9 @@ export const id: Strings = {
   navTheme: "Tema",
   navIqra: "Iqra",
   navLanguage: "Bahasa",
+  calmMode: "Mode Tenang",
+  calmModeOn: "Mode Tenang menyala: gerakan dikurangi. Ketuk untuk mematikan.",
+  calmModeOff: "Mode Tenang mati. Ketuk untuk mengurangi gerakan.",
   homeHello: "Assalamu'alaikum, sahabat kecil!",
   homeIntro:
     "Yuk belajar Al-Qur'an bersama teman-teman lucu. Pilih kegiatan di bawah ini.",

@@ -9,6 +9,7 @@ import { LocaleProvider } from "@/components/LocaleProvider";
 import { JsonLd } from "@/components/JsonLd";
 import { strings } from "@/lib/strings";
 import { LOCALE_BOOTSTRAP_SCRIPT } from "@/lib/locale";
+import { CALM_BOOTSTRAP_SCRIPT } from "@/lib/calm";
 import { siteJsonLd } from "@/lib/seo";
 
 const quicksand = Quicksand({
@@ -119,6 +120,8 @@ export default function RootLayout({
             sees a flash of the wrong palette on first render. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_BOOTSTRAP_SCRIPT }} />
+        {/* Same idea for Calm Mode: still decorative motion before paint. */}
+        <script dangerouslySetInnerHTML={{ __html: CALM_BOOTSTRAP_SCRIPT }} />
         <JsonLd data={siteJsonLd()} />
       </head>
       <body className="min-h-full font-sans antialiased">

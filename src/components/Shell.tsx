@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { LanguageBadge } from "@/components/LanguageBadge";
 import { useStrings } from "@/components/LocaleProvider";
+import { readCalm, writeCalm } from "@/lib/calm";
 import { CloudPuppy } from "./CloudPuppy";
 
 const nav = [
@@ -17,6 +19,21 @@ const nav = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const strings = useStrings();
+  // Calm Mode starts off for server + first paint; the bootstrap script has
+  // already stilled motion before paint if it was left on, and this syncs
+  // the button state after mount (no hydration mismatch).
+  const [calm, setCalm] = useState(false);
+
+  useEffect(() => {
+    setCalm(readCalm());
+  }, []);
+
+  const toggleCalm = () => {
+    setCalm((prev) => {
+      writeCalm(!prev);
+      return !prev;
+    });
+  };
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-5 px-4 py-6">
@@ -39,6 +56,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleCalm}
+              aria-pressed={calm}
+              aria-label={calm ? strings.calmModeOn : strings.calmModeOff}
+              className={`flex min-h-12 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-extrabold ring-2 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-400 active:scale-95 ${
+                calm
+                  ? "bg-emerald-500 text-white ring-emerald-200 shadow-[0_3px_0_#059669]"
+                  : "bg-white/90 text-sky-800 ring-sky-100 shadow-[0_3px_0_#D6F0FF] hover:bg-sky-100"
+              }`}
+            >
+              <span aria-hidden="true">🍃</span>
+              {strings.calmMode}
+              <span aria-hidden="true">{calm ? "✓" : ""}</span>
+            </button>
             <LanguageBadge />
           </div>
         </div>

@@ -585,9 +585,25 @@ body {
   100% { transform: translate(-5px,212px); opacity: .1; }
 }
 .snowflake-fall { animation: snow-fall linear infinite; will-change: transform, opacity; }
+/* Calm Mode (header 🍃 toggle, html[data-calm]) and the OS reduced-motion
+   setting share one rule set: decorative motion stills, snow stays visible
+   as still flakes, and nothing waits on animation/transition end events. */
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
   .snowflake-fall { animation: none; opacity: .85; transform: translateY(var(--snow-y, 60px)); }
 }
+html[data-calm="true"] *, html[data-calm="true"] *::before, html[data-calm="true"] *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-calm="true"] .snowflake-fall { animation: none; opacity: .85; transform: translateY(var(--snow-y, 60px)); }
 .tray-scroll { display:flex; gap:.65rem; overflow-x:auto; padding:.5rem .25rem .9rem; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
 .tray-scroll > * { scroll-snap-align:start; flex:0 0 auto; }
 .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}

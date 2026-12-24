@@ -28,6 +28,9 @@ export type Strings = {
   navTheme: string;
   navIqra: string;
   navLanguage: string;
+  calmMode: string;
+  calmModeOn: string;
+  calmModeOff: string;
   homeHello: string;
   homeIntro: string;
   cardSurahTitle: string;

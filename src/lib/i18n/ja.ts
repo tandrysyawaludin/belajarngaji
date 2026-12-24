@@ -35,6 +35,9 @@ export const ja: Strings = {
   navTheme: "テーマ",
   navIqra: "イクラ",
   navLanguage: "言語",
+  calmMode: "しずかモード",
+  calmModeOn: "しずかモードがオンです。動きが少なくなっています。タップでオフにできます。",
+  calmModeOff: "しずかモードはオフです。タップすると動きが少なくなります。",
   homeHello: "アッサラーム・アレイクム、小さな友だち！",
   homeIntro:
     "かわいい仲間と一緒にクルアーンを学ぼう。下から活動を選んでね。",

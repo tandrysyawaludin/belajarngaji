@@ -35,6 +35,9 @@ export const en: Strings = {
   navTheme: "Theme",
   navIqra: "Iqra",
   navLanguage: "Language",
+  calmMode: "Calm Mode",
+  calmModeOn: "Calm Mode is on: motion is reduced. Tap to turn it off.",
+  calmModeOff: "Calm Mode is off. Tap to reduce motion.",
   homeHello: "Assalamu'alaikum, little friend!",
   homeIntro:
     "Let's learn the Qur'an with cute friends. Pick an activity below.",
