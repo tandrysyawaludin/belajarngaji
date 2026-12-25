@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { EarnSheet, TokenBar } from "@/components/EarnSheet";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
@@ -307,7 +307,7 @@ export function SalonGame() {
   };
 
   const takePhoto = () => {
-    confetti({ particleCount: 170, spread: 110, origin: { y: 0.45 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#ffffff"] });
+    fireConfetti({ particleCount: 170, spread: 110, origin: { y: 0.45 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#ffffff"] });
     setPhoto(true);
   };
 

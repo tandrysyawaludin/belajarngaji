@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { EarnSheet, TokenBar } from "@/components/EarnSheet";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
@@ -624,7 +624,7 @@ export function BuildMosqueGame() {
   useEffect(() => {
     if (challengeDone && !celebrated) {
       setCelebrated(true);
-      confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#35B8A8", "#ffffff"] });
+      fireConfetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#35B8A8", "#ffffff"] });
       setHint({ kind: "celebrate" });
     }
     if (!challengeDone) setCelebrated(false);
@@ -915,7 +915,7 @@ export function BuildMosqueGame() {
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <button type="button" className="btn-candy flex-1"
-          onClick={() => confetti({ particleCount: 160, spread: 110, origin: { y: 0.45 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#35B8A8"] })}>
+          onClick={() => fireConfetti({ particleCount: 160, spread: 110, origin: { y: 0.45 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#35B8A8"] })}>
           {t.celebrateBtn}
         </button>
         <button type="button" className="btn-candy btn-candy-white flex-1"

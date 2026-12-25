@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
@@ -204,7 +204,7 @@ export function CloudLetterGame() {
   const tapCloud = (c: Cloud) => {
     if (c.letter === target) {
       setPopId(c.id);
-      confetti({ particleCount: 45, spread: 55, startVelocity: 22, origin: { y: 0.4 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#ffffff"] });
+      fireConfetti({ particleCount: 45, spread: 55, startVelocity: 22, origin: { y: 0.4 }, colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#ffffff"] });
       const ns = score + 10; setScore(ns);
       if (ns > best) { setBest(ns); try { localStorage.setItem(KEY, String(ns)); } catch { /* ignore */ } }
       const nstreak = streak + 1; setStreak(nstreak);

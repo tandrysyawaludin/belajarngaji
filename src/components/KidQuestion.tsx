@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { SURAHS, type Surah } from "@/data/surahs";
 import { useLocale } from "@/components/LocaleProvider";
 import type { Locale } from "@/lib/i18n";
@@ -131,7 +131,7 @@ export function KidQuestion({ onCorrect, cta }: { onCorrect: () => void; cta?: s
     if (state === "right") return;
     if (c === q.answer) {
       setState("right");
-      confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 }, colors: ["#2FA8C9", "#3EC6A7", "#FFC94D", "#ffffff"] });
+      fireConfetti({ particleCount: 90, spread: 75, origin: { y: 0.65 }, colors: ["#2FA8C9", "#3EC6A7", "#FFC94D", "#ffffff"] });
     } else {
       setState("wrong");
     }

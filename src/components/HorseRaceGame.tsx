@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { EarnSheet } from "@/components/EarnSheet";
 import { GameGuide } from "@/components/GameGuide";
@@ -433,7 +433,7 @@ export function HorseRaceGame() {
     setPlacement(place);
     setPhase("finished");
     if (place === 1) {
-      confetti({
+      fireConfetti({
         particleCount: 120,
         spread: 85,
         origin: { y: 0.55 },

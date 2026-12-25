@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { useLocale } from "@/components/LocaleProvider";
@@ -247,7 +247,7 @@ export function SimonGame() {
           }
           return nb;
         });
-        confetti({
+        fireConfetti({
           particleCount: 90,
           spread: 75,
           origin: { y: 0.55 },

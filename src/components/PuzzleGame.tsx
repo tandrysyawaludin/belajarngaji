@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
@@ -190,7 +190,7 @@ export function PuzzleGame() {
     const ns = swaps + 1; setSwaps(ns);
     if (next.every((v, i) => v === i)) {
       setWon(true);
-      confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ["#FF8FBF", "#7EC8F7", "#FFD66E", "#3FBFB2", "#ffffff"] });
+      fireConfetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ["#FF8FBF", "#7EC8F7", "#FFD66E", "#3FBFB2", "#ffffff"] });
       if (best === null || ns < best) { setBest(ns); try { localStorage.setItem(KEY, String(ns)); } catch { /* ignore */ } }
     } else {
       // Progress feedback: celebrate any tile this swap landed home.

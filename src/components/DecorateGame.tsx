@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { EarnSheet, TokenBar } from "@/components/EarnSheet";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
@@ -513,7 +513,7 @@ export function DecorateGame() {
   };
 
   const finish = () => {
-    confetti({ particleCount: 180, spread: 110, origin: { y: 0.5 }, colors: ["#2FA8C9", "#3EC6A7", "#FFC94D", "#ffffff"] });
+    fireConfetti({ particleCount: 180, spread: 110, origin: { y: 0.5 }, colors: ["#2FA8C9", "#3EC6A7", "#FFC94D", "#ffffff"] });
     setDone(true);
   };
 

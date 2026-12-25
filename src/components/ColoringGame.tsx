@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { SurahGate } from "@/components/SurahGate";
@@ -246,7 +246,7 @@ export function ColoringGame() {
 
   const takePhoto = () => {
     setPhoto(true);
-    confetti({
+    fireConfetti({
       particleCount: 180,
       spread: 115,
       origin: { y: 0.45 },

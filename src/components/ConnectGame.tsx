@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { GameGuide } from "@/components/GameGuide";
 import { useLocale } from "@/components/LocaleProvider";
@@ -224,7 +224,7 @@ export function ConnectGame() {
       if (nf === PAIRS) {
         setWon(true);
         stopTimer();
-        confetti({
+        fireConfetti({
           particleCount: 220,
           spread: 130,
           origin: { y: 0.4 },

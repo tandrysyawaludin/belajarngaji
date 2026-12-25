@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { EarnSheet, TokenBar } from "@/components/EarnSheet";
 import { GameGuide } from "@/components/GameGuide";
@@ -245,7 +245,7 @@ export function ArcheryGame() {
         pts = hit ? target.flat : 0;
         message = hit ? (target.id === "balloon" ? t.balloonPop : t.appleHit) : t.miss;
         if (hit && target.id === "balloon") setPopped(true);
-        if (hit) confetti({ particleCount: 120, spread: 85, origin: { x: 0.8, y: 0.4 }, colors: CONFETTI_COLORS });
+        if (hit) fireConfetti({ particleCount: 120, spread: 85, origin: { x: 0.8, y: 0.4 }, colors: CONFETTI_COLORS });
       } else {
         const s = target.scale;
         const base = d <= 20 * s ? 10 : d <= 45 * s ? 5 : d <= R_OUT * s ? 2 : 0;
@@ -253,7 +253,7 @@ export function ArcheryGame() {
         message = base === 10 ? t.bullseye(pts) : base === 5 ? t.inner(pts) : base === 2 ? t.outer(pts) : t.miss;
         if (base === 10) setSpeed((v) => Math.min(MAX_SPEED, v + 0.25));
         if (base === 10 || (target.id === "gold" && base > 0)) {
-          confetti({ particleCount: 130, spread: 85, origin: { x: 0.8, y: 0.4 }, colors: CONFETTI_COLORS });
+          fireConfetti({ particleCount: 130, spread: 85, origin: { x: 0.8, y: 0.4 }, colors: CONFETTI_COLORS });
         }
       }
       if (pts > 0) setStuckY(y);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import confetti from "canvas-confetti";
+import { fireConfetti } from "@/lib/confetti";
 import { makeQuestion, type KidQ } from "@/components/KidQuestion";
 import { useLocale } from "@/components/LocaleProvider";
 
@@ -70,7 +70,7 @@ export function EarnSheet({
     if (right) return;
     if (c === q.answer) {
       setRight(true);
-      confetti({
+      fireConfetti({
         particleCount: 110,
         spread: 80,
         origin: { y: 0.7 },
