@@ -62,6 +62,14 @@ export const metadata: Metadata = {
   publisher: strings.siteTitle,
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  // Home-screen install (manifest in src/app/manifest.ts): open
+  // full-screen like an app when added from Android/iOS.
+  appleWebApp: {
+    capable: true,
+    title: strings.siteTitle,
+    statusBarStyle: "default",
   },
   openGraph: {
     type: "website",
