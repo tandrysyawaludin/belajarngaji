@@ -21,7 +21,7 @@ const TOPS: { id: TopId; name: LocalizedText }[] = [
   { id: "cokelat", name: { id: "Bola Cokelat", en: "Chocolate Ball", ja: "チョコボール" } },
 ];
 
-type HintKey = "start" | "noTokens" | "frostDone" | "drizzleAlready" | "drizzleDone" | "missCake" | "topDone" | "earned" | "newCake";
+type HintKey = "start" | "noTokens" | "frostDone" | "drizzleAlready" | "drizzleDone" | "missCake" | "topDone" | "earned" | "newCake" | "saved" | "restored" | "albumNeedTokens";
 
 const T = {
   id: {
@@ -34,6 +34,12 @@ const T = {
     drizzleText: "Ketuk lapisan kue untuk menyiram cokelat leleh di atasnya (1 token per lapisan).",
     photoBtn: "Foto Kueku",
     newBtn: "Kue Baru",
+    saveBtn: "📸 Simpan ke Album Kueku",
+    albumTitle: "📸 Album Kueku",
+    albumEmpty: "Belum ada foto kue. Hias kuemu, lalu simpan fotonya di sini!",
+    albumHint: "Ketuk foto untuk membuat kue itu lagi. Token berpindah dengan adil — hiasan lebih kembali jadi token, hiasan kurang memakai token.",
+    photoLabel: (n: number) => `Foto kue ${n}`,
+    deletePhoto: "Hapus foto ini",
     tokenUnit: "Token",
     earnLabel: "Jawab untuk dapat Token",
     rewardLabel: "+1 Token Bintang",
@@ -47,6 +53,9 @@ const T = {
       topDone: "Topping terpasang! Kuenya makin cantik.",
       earned: "Token didapat! Yuk hias kuenya.",
       newCake: "Kue baru! Yuk hias lagi dari awal.",
+      saved: "Tersimpan di Album Kueku! 📸",
+      restored: "Kue dari fotomu dibuat lagi! 🍰",
+      albumNeedTokens: "Kue di foto itu butuh token lebih banyak — jawab soal dulu yuk!",
     } satisfies Record<HintKey, string>,
   },
   en: {
@@ -59,6 +68,12 @@ const T = {
     drizzleText: "Tap a cake layer to pour melted chocolate on it (1 token per layer).",
     photoBtn: "Photo of My Cake",
     newBtn: "New Cake",
+    saveBtn: "📸 Save to My Cake Album",
+    albumTitle: "📸 My Cake Album",
+    albumEmpty: "No cake photos yet. Decorate your cake, then save its photo here!",
+    albumHint: "Tap a photo to make that cake again. Tokens move fairly — extra decorations come back as tokens, missing ones use tokens.",
+    photoLabel: (n: number) => `Cake photo ${n}`,
+    deletePhoto: "Delete this photo",
     tokenUnit: "Token",
     earnLabel: "Answer to get a Token",
     rewardLabel: "+1 Star Token",
@@ -72,6 +87,9 @@ const T = {
       topDone: "Topping placed! The cake is getting prettier.",
       earned: "You got a token! Let's decorate the cake.",
       newCake: "New cake! Let's decorate from the start.",
+      saved: "Saved to My Cake Album! 📸",
+      restored: "Your cake from the photo is back! 🍰",
+      albumNeedTokens: "That photo cake needs more tokens — answer questions first!",
     } satisfies Record<HintKey, string>,
   },
   ja: {
@@ -84,6 +102,12 @@ const T = {
     drizzleText: "ケーキの段をタップしてチョコをかけよう（1段1トークン）。",
     photoBtn: "ケーキの写真",
     newBtn: "新しいケーキ",
+    saveBtn: "📸 ケーキアルバムに保存",
+    albumTitle: "📸 わたしのケーキアルバム",
+    albumEmpty: "まだケーキの写真がないよ。ケーキをかざって、写真をここに保存しよう！",
+    albumHint: "写真をタップすると、そのケーキをまた作れるよ。トークンは公平に動くよ — あまったかざりはトークンにもどり、足りない分はトークンを使うよ。",
+    photoLabel: (n: number) => `ケーキの写真 ${n}`,
+    deletePhoto: "この写真を消す",
     tokenUnit: "トークン",
     earnLabel: "答えてトークンゲット",
     rewardLabel: "+1 星トークン",
@@ -97,6 +121,9 @@ const T = {
       topDone: "トッピングを置いたよ！ケーキがもっときれいに。",
       earned: "トークンゲット！ケーキをかざろう。",
       newCake: "新しいケーキ！はじめからかざろう。",
+      saved: "ケーキアルバムに保存したよ！📸",
+      restored: "写真のケーキがもどってきたよ！🍰",
+      albumNeedTokens: "その写真のケーキはトークンがもっといるよ — まずもんだいに答えてね！",
     } satisfies Record<HintKey, string>,
   },
 } as const;
@@ -109,6 +136,52 @@ const LAYERS = [
   { x: 105, y: 262, w: 190, h: 62 },
   { x: 130, y: 206, w: 140, h: 58 },
 ];
+
+const DEFAULT_LAYERS = ["#FFF6EC", "#FFD3E8", "#BFE6FF"];
+const ALBUM_KEY = "belajarngaji:v2:cake-album";
+const ALBUM_MAX = 3;
+
+interface CakeSnapshot { id: number; layers: string[]; drizzle: boolean[]; tops: Top[] }
+
+/* What a cake is worth in tokens: 1 per recolored layer, drizzle and
+   topping — exactly what decorating it from a fresh cake costs. Restoring
+   a photo settles the difference, so photos can never mint free tokens. */
+function cakeValue(c: { layers: string[]; drizzle: boolean[]; tops: Top[] }): number {
+  return c.layers.filter((col, i) => col !== DEFAULT_LAYERS[i]).length
+    + c.drizzle.filter(Boolean).length + c.tops.length;
+}
+
+function cleanSnapshot(sn: unknown): CakeSnapshot | null {
+  if (!sn || typeof sn !== "object") return null;
+  const o = sn as Partial<CakeSnapshot>;
+  if (typeof o.id !== "number" || !Array.isArray(o.layers) || !Array.isArray(o.drizzle) || !Array.isArray(o.tops)) return null;
+  const topIds = TOPS.map((x) => x.id) as string[];
+  return {
+    id: o.id,
+    layers: DEFAULT_LAYERS.map((d, i) => (typeof o.layers![i] === "string" ? o.layers![i] : d)),
+    drizzle: [0, 1, 2].map((i) => o.drizzle![i] === true),
+    tops: o.tops.filter((tp): tp is Top => !!tp && topIds.includes(tp.type)
+      && Number.isFinite(tp.x) && Number.isFinite(tp.y)).slice(0, 60)
+      .map((tp, i) => ({ id: i + 1, type: tp.type, x: tp.x, y: tp.y })),
+  };
+}
+
+/* Tiny album preview reusing the real layer/topping art. */
+function CakePreview({ sn }: { sn: CakeSnapshot }) {
+  return (
+    <svg viewBox="60 180 280 240" className="block h-auto w-full" aria-hidden="true">
+      <rect x="60" y="180" width="280" height="240" fill="#FFF3E2" />
+      <ellipse cx="200" cy="404" rx="148" ry="17" fill="#BFE6FF" stroke="#7EC8F7" strokeWidth="3" />
+      {LAYERS.map((L, i) => (
+        <g key={i}>
+          <rect x={L.x} y={L.y} width={L.w} height={L.h} rx="13" fill={sn.layers[i]} stroke="rgba(120,80,40,0.18)" strokeWidth="2" />
+          {sn.drizzle[i] && <rect x={L.x + 3} y={L.y + 3} width={L.w - 6} height="12" rx="6" fill="#8A5A33" opacity="0.92" />}
+        </g>
+      ))}
+      {sn.tops.map((tp) => (<g key={tp.id} transform={`translate(${tp.x} ${tp.y}) scale(1.6)`}><ToppingArt type={tp.type} /></g>))}
+    </svg>
+  );
+}
 
 function ToppingArt({ type }: { type: TopId }) {
   switch (type) {
@@ -131,7 +204,7 @@ export function CakeGame() {
   const { locale } = useLocale();
   const t = T[locale];
   const [tokens, setTokens] = useState(0);
-  const [layers, setLayers] = useState<string[]>(["#FFF6EC", "#FFD3E8", "#BFE6FF"]);
+  const [layers, setLayers] = useState<string[]>([...DEFAULT_LAYERS]);
   const [drizzle, setDrizzle] = useState<boolean[]>([false, false, false]);
   const [tops, setTops] = useState<Top[]>([]);
   const [tab, setTab] = useState<"frost" | "top" | "drizzle">("frost");
@@ -139,6 +212,7 @@ export function CakeGame() {
   const [earnOpen, setEarnOpen] = useState(false);
   const [photo, setPhoto] = useState(false);
   const [hint, setHint] = useState<HintKey>("start");
+  const [album, setAlbum] = useState<CakeSnapshot[] | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const idRef = useRef(1);
 
@@ -153,10 +227,21 @@ export function CakeGame() {
         if (typeof s.tokens === "number") setTokens(s.tokens);
       }
     } catch { /* fresh cake */ }
+    try {
+      const rawAlbum = localStorage.getItem(ALBUM_KEY);
+      const parsed = rawAlbum ? (JSON.parse(rawAlbum) as unknown[]) : [];
+      setAlbum(Array.isArray(parsed)
+        ? parsed.map(cleanSnapshot).filter((sn): sn is CakeSnapshot => sn !== null).slice(0, ALBUM_MAX)
+        : []);
+    } catch { setAlbum([]); }
   }, []);
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify({ layers, drizzle, tops, tokens })); } catch { /* ignore */ }
   }, [layers, drizzle, tops, tokens]);
+  useEffect(() => {
+    if (album === null) return;
+    try { localStorage.setItem(ALBUM_KEY, JSON.stringify(album)); } catch { /* ignore */ }
+  }, [album]);
 
   const spend = (n: number): boolean => {
     if (tokens < n) { setEarnOpen(true); setHint("noTokens"); return false; }
@@ -191,6 +276,23 @@ export function CakeGame() {
     const L = LAYERS[li];
     setTops((ts) => [...ts, { id: idRef.current++, type: (arm as { type: TopId }).type, x: Math.max(L.x + 26, Math.min(L.x + L.w - 26, x)), y: Math.max(L.y + 16, Math.min(L.y + L.h - 8, y)) }]);
     setHint("topDone");
+  };
+
+  const saveSnapshot = () => {
+    setAlbum((prev) => [{ id: Date.now(), layers: [...layers], drizzle: [...drizzle], tops: tops.map((tp) => ({ ...tp })) }, ...(prev ?? [])].slice(0, ALBUM_MAX));
+    setHint("saved");
+  };
+
+  const loadSnapshot = (sn: CakeSnapshot) => {
+    const diff = cakeValue(sn) - cakeValue({ layers, drizzle, tops });
+    if (diff > tokens) { setEarnOpen(true); setHint("albumNeedTokens"); return; }
+    setTokens((v) => v - diff);
+    setLayers([...sn.layers]);
+    setDrizzle([...sn.drizzle]);
+    setTops(sn.tops.map((tp) => ({ ...tp })));
+    idRef.current = (sn.tops.at(-1)?.id ?? 0) + 1;
+    setPhoto(false);
+    setHint("restored");
   };
 
   const takePhoto = () => {
@@ -276,6 +378,31 @@ export function CakeGame() {
           <button type="button" className="btn-candy btn-candy-white min-h-12 px-6" onClick={() => { setTops([]); setDrizzle([false, false, false]); setPhoto(false); setHint("newCake"); }}>{t.newBtn}</button>
         </div>
       </div>
+
+      <section className="card-cloud p-4" aria-label={t.albumTitle}>
+        <p className="text-lg font-extrabold text-sky-800">{t.albumTitle}</p>
+        <button type="button" onClick={saveSnapshot} className="btn-candy btn-candy-pink mt-3 min-h-12 w-full px-5">{t.saveBtn}</button>
+        {album && album.length > 0 ? (
+          <>
+            <p className="mt-2 text-sm font-semibold text-sky-900/60">{t.albumHint}</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {album.map((sn, i) => (
+                <div key={sn.id} className="relative overflow-hidden rounded-3xl border-[3px] border-white shadow">
+                  <button type="button" onClick={() => loadSnapshot(sn)} aria-label={t.photoLabel(i + 1)}
+                    className="block w-full transition active:scale-95 focus-visible:outline-4 focus-visible:outline-teal-400">
+                    <CakePreview sn={sn} />
+                  </button>
+                  <button type="button" aria-label={t.deletePhoto}
+                    onClick={() => setAlbum((prev) => (prev ?? []).filter((x) => x.id !== sn.id))}
+                    className="absolute top-1 right-1 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-sm font-extrabold text-sky-700 shadow transition active:scale-90 focus-visible:outline-4 focus-visible:outline-teal-400">✕</button>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="mt-2 text-base font-semibold text-sky-900/60">{t.albumEmpty}</p>
+        )}
+      </section>
 
       <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => { setTokens((v) => v + 1); setHint("earned"); }} onClose={() => setEarnOpen(false)} />
     </div>
