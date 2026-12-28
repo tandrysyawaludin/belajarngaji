@@ -77,7 +77,7 @@ const PATTERNS: Record<Pattern, LocalizedText> = {
   stripe: { id: "Garis", en: "Stripes", ja: "しま模様" },
 };
 
-type HintKey = "start" | "noTokens" | "applied" | "headExplain" | "randomNeed" | "randomDone";
+type HintKey = "start" | "noTokens" | "applied" | "headExplain" | "randomNeed" | "randomDone" | "saved" | "restored" | "albumNeedTokens";
 type HintState =
   | { kind: HintKey }
   | { kind: "toolPicked"; name: string }
@@ -94,6 +94,12 @@ const T = {
     randomBtn: "Acak Cantik (2 token)",
     photoBtn: "Foto Cantikku",
     againBtn: "Dandan Lagi",
+    saveBtn: "📸 Simpan ke Album Gayaku",
+    albumTitle: "📸 Album Gayaku",
+    albumEmpty: "Belum ada foto gaya. Dandani sahabatmu, lalu simpan fotonya di sini!",
+    albumHint: "Ketuk foto untuk memakai gaya itu lagi. Setiap bagian yang berbeda memakai 1 token, sama seperti memakainya satu-satu.",
+    photoLabel: (n: number) => `Foto gaya ${n}`,
+    deletePhoto: "Hapus foto ini",
     clearBtn: "Hapus",
     tokenUnit: "Token",
     earnLabel: "Jawab untuk dapat Token",
@@ -105,6 +111,9 @@ const T = {
       headExplain: "Bagian kepala untuk alat Hijab atau Aksesori — pilih salah satu alat itu dulu ya",
       randomNeed: "Acak Cantik butuh 2 token — jawab dua soal dulu yuk!",
       randomDone: "Tadaaa! Gaya acak yang cantik!",
+      saved: "Tersimpan di Album Gayaku! 📸",
+      restored: "Gaya dari fotomu dipakai lagi! ✨",
+      albumNeedTokens: "Gaya di foto itu butuh token lebih banyak — jawab soal dulu yuk!",
     } satisfies Record<HintKey, string>,
     toolPicked: (name: string) => `Alat ${name} dipilih — sekarang pilih warnanya di bawah`,
     wrongZone: (zone: string) => `Hampir! Untuk alat ini, ketuk ${zone} ya`,
@@ -119,6 +128,12 @@ const T = {
     randomBtn: "Pretty Random (2 tokens)",
     photoBtn: "My Pretty Photo",
     againBtn: "Dress Up Again",
+    saveBtn: "📸 Save to My Look Album",
+    albumTitle: "📸 My Look Album",
+    albumEmpty: "No look photos yet. Dress up your friend, then save her photo here!",
+    albumHint: "Tap a photo to wear that look again. Each different part uses 1 token, just like putting it on one by one.",
+    photoLabel: (n: number) => `Look photo ${n}`,
+    deletePhoto: "Delete this photo",
     clearBtn: "Clear",
     tokenUnit: "Token",
     earnLabel: "Answer to get a Token",
@@ -130,6 +145,9 @@ const T = {
       headExplain: "The head is for the Hijab or Accessory tool — pick one of those tools first",
       randomNeed: "Pretty Random needs 2 tokens — answer two questions first!",
       randomDone: "Ta-da! A pretty random style!",
+      saved: "Saved to My Look Album! 📸",
+      restored: "Your look from the photo is back! ✨",
+      albumNeedTokens: "That photo look needs more tokens — answer questions first!",
     } satisfies Record<HintKey, string>,
     toolPicked: (name: string) => `${name} tool picked — now choose a color below`,
     wrongZone: (zone: string) => `Almost! For this tool, tap ${zone}`,
@@ -144,6 +162,12 @@ const T = {
     randomBtn: "かわいいランダム（2トークン）",
     photoBtn: "かわいい写真",
     againBtn: "もっとドレスアップ",
+    saveBtn: "📸 スタイルアルバムに保存",
+    albumTitle: "📸 わたしのスタイルアルバム",
+    albumEmpty: "まだスタイルの写真がないよ。お友だちをドレスアップして、写真をここに保存しよう！",
+    albumHint: "写真をタップすると、そのスタイルをまた着られるよ。ちがう部分ごとに1トークン使うよ。1つずつつけるのと同じだよ。",
+    photoLabel: (n: number) => `スタイルの写真 ${n}`,
+    deletePhoto: "この写真を消す",
     clearBtn: "けす",
     tokenUnit: "トークン",
     earnLabel: "答えてトークンゲット",
@@ -155,6 +179,9 @@ const T = {
       headExplain: "頭はヒジャブかアクセサリーの道具だよ — まずその道具をえらんでね",
       randomNeed: "かわいいランダムは2トークンいるよ — 2問答えてね！",
       randomDone: "じゃーん！かわいいランダムスタイル！",
+      saved: "スタイルアルバムに保存したよ！📸",
+      restored: "写真のスタイルがもどってきたよ！✨",
+      albumNeedTokens: "その写真のスタイルはトークンがもっといるよ — まずもんだいに答えてね！",
     } satisfies Record<HintKey, string>,
     toolPicked: (name: string) => `${name}をえらんだよ — 下から色をえらんでね`,
     wrongZone: (zone: string) => `おしい！この道具は${zone}をタップしてね`,
@@ -177,6 +204,71 @@ function hintText(h: HintState, t: HintDict, locale: "id" | "en" | "ja"): string
 
 const DEFAULT_LOOK: Look = { blush: "#FFB7D5", lip: "#FF7D9C", shadow: null, hijab: 0, hijabPattern: "plain", dress: 0, acc: "bow" };
 const SAVE_KEY = "belajarngaji:v2:salon";
+const ALBUM_KEY = "belajarngaji:v2:salon-album";
+const ALBUM_MAX = 3;
+
+interface LookSnapshot { id: number; look: Look }
+
+/* Restoring a photo costs 1 token per part that differs from the current
+   look — exactly what applying those parts one by one costs — so a saved
+   photo can never mint free tokens. */
+function lookDiff(a: Look, b: Look): number {
+  return (Object.keys(DEFAULT_LOOK) as (keyof Look)[]).filter((k) => a[k] !== b[k]).length;
+}
+
+function cleanSnapshot(sn: unknown): LookSnapshot | null {
+  if (!sn || typeof sn !== "object") return null;
+  const o = sn as Partial<LookSnapshot>;
+  if (typeof o.id !== "number" || !o.look || typeof o.look !== "object") return null;
+  const l = o.look as Partial<Look>;
+  const color = (v: unknown, list: string[]) => (typeof v === "string" && list.includes(v) ? v : null);
+  const idx = (v: unknown, max: number, dflt: number) =>
+    (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < max ? v : dflt);
+  return {
+    id: o.id,
+    look: {
+      blush: color(l.blush, BLUSH),
+      lip: color(l.lip, LIPS) ?? DEFAULT_LOOK.lip,
+      shadow: color(l.shadow, SHADOWS),
+      hijab: idx(l.hijab, HIJABS.length, DEFAULT_LOOK.hijab),
+      hijabPattern: l.hijabPattern === "polka" || l.hijabPattern === "stripe" ? l.hijabPattern : "plain",
+      dress: idx(l.dress, DRESSES.length, DEFAULT_LOOK.dress),
+      acc: ACCS.some((a) => a.id === l.acc) ? (l.acc as string) : DEFAULT_LOOK.acc,
+    },
+  };
+}
+
+/* Tiny album preview reusing the real hijab/dress/accessory art. */
+function LookPreview({ look }: { look: Look }) {
+  const hj = HIJABS[look.hijab] ?? HIJABS[0];
+  const dr = DRESSES[look.dress] ?? DRESSES[0];
+  return (
+    <svg viewBox="55 15 290 525" className="block h-auto w-full" aria-hidden="true">
+      <rect x="55" y="15" width="290" height="525" fill="#FFF3F8" />
+      <path d="M148,540 L166,368 Q200,344 234,368 L252,540 Z" fill={dr.main} />
+      <path d="M166,368 Q200,344 234,368 L228,392 Q200,372 172,392 Z" fill={dr.dark} />
+      <path d="M200,50 C114,50 90,128 94,212 C97,276 82,320 62,358 C112,386 288,386 338,358 C318,320 303,276 306,212 C310,128 286,50 200,50 Z" fill={hj.main} />
+      {look.hijabPattern === "polka" && [110, 160, 240, 290].map((x) => [110, 210, 310].map((y) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="7" fill="#ffffff" opacity="0.45" />
+      )))}
+      {look.hijabPattern === "stripe" && [96, 140, 260, 304].map((x) => (
+        <rect key={x} x={x} y="60" width="14" height="310" fill="#ffffff" opacity="0.3" transform={`rotate(12 ${x} 210)`} />
+      ))}
+      <ellipse cx="200" cy="196" rx="76" ry="90" fill="#FFDFC4" />
+      <path d="M128,176 C130,112 162,82 200,82 C238,82 270,112 272,176 C248,134 226,120 200,120 C174,120 152,134 128,176 Z" fill={hj.dark} />
+      {look.shadow && (<g opacity="0.55">
+        <ellipse cx="162" cy="178" rx="24" ry="9" fill={look.shadow} /><ellipse cx="238" cy="178" rx="24" ry="9" fill={look.shadow} />
+      </g>)}
+      <circle cx="162" cy="196" r="8" fill="#5B3A29" /><circle cx="238" cy="196" r="8" fill="#5B3A29" />
+      <path d="M145,188 q17,-13 34,0 M221,188 q17,-13 34,0" stroke="#241611" strokeWidth="4" fill="none" strokeLinecap="round" />
+      {look.blush && (<g opacity="0.65">
+        <ellipse cx="140" cy="232" rx="17" ry="10" fill={look.blush} /><ellipse cx="260" cy="232" rx="17" ry="10" fill={look.blush} />
+      </g>)}
+      <path d="M178,252 Q190,242 200,250 Q210,242 222,252 Q212,268 200,268 Q188,268 178,252Z" fill={look.lip} />
+      <Accessory id={look.acc} />
+    </svg>
+  );
+}
 
 function Accessory({ id }: { id: string }) {
   switch (id) {
@@ -231,6 +323,7 @@ export function SalonGame() {
   const [spark, setSpark] = useState<{ x: number; y: number; k: number } | null>(null);
   const [photo, setPhoto] = useState(false);
   const [hint, setHint] = useState<HintState>({ kind: "start" });
+  const [album, setAlbum] = useState<LookSnapshot[] | null>(null);
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -243,11 +336,22 @@ export function SalonGame() {
       }
     } catch { /* ignore */ }
     loaded.current = true;
+    try {
+      const rawAlbum = window.localStorage.getItem(ALBUM_KEY);
+      const parsed = rawAlbum ? (JSON.parse(rawAlbum) as unknown[]) : [];
+      setAlbum(Array.isArray(parsed)
+        ? parsed.map(cleanSnapshot).filter((sn): sn is LookSnapshot => sn !== null).slice(0, ALBUM_MAX)
+        : []);
+    } catch { setAlbum([]); }
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
     try { window.localStorage.setItem(SAVE_KEY, JSON.stringify({ look, tokens })); } catch { /* ignore */ }
   }, [look, tokens]);
+  useEffect(() => {
+    if (album === null) return;
+    try { window.localStorage.setItem(ALBUM_KEY, JSON.stringify(album)); } catch { /* ignore */ }
+  }, [album]);
 
   const hj = HIJABS[look.hijab] ?? HIJABS[0];
   const dr = DRESSES[look.dress] ?? DRESSES[0];
@@ -304,6 +408,22 @@ export function SalonGame() {
     });
     burst(200, 200);
     setHint({ kind: "randomDone" });
+  };
+
+  const saveSnapshot = () => {
+    setAlbum((prev) => [{ id: Date.now(), look: { ...look } }, ...(prev ?? [])].slice(0, ALBUM_MAX));
+    setHint({ kind: "saved" });
+  };
+
+  const loadSnapshot = (sn: LookSnapshot) => {
+    const cost = lookDiff(sn.look, look);
+    if (cost > tokens) { setEarnOpen(true); setHint({ kind: "albumNeedTokens" }); return; }
+    setTokens((v) => v - cost);
+    setLook({ ...sn.look });
+    setPending(null);
+    setPhoto(false);
+    burst(200, 200);
+    setHint({ kind: "restored" });
   };
 
   const takePhoto = () => {
@@ -522,6 +642,33 @@ export function SalonGame() {
         <button type="button" onClick={takePhoto} className="btn-candy flex-1">{t.photoBtn}</button>
       </div>
       {photo && <button type="button" onClick={() => setPhoto(false)} className="btn-candy btn-candy-white">{t.againBtn}</button>}
+
+      <section className="card-cloud p-4" aria-label={t.albumTitle}>
+        <p className="text-lg font-extrabold text-sky-800">{t.albumTitle}</p>
+        <button type="button" onClick={saveSnapshot} className="btn-candy btn-candy-pink mt-3 min-h-12 w-full px-5">{t.saveBtn}</button>
+        {album && album.length > 0 ? (
+          <>
+            <p className="mt-2 text-sm font-semibold text-sky-900/60">{t.albumHint}</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {album.map((sn, i) => (
+                <div key={sn.id} className="relative overflow-hidden rounded-3xl border-[3px] border-white shadow">
+                  <button type="button" onClick={() => loadSnapshot(sn)} aria-label={t.photoLabel(i + 1)}
+                    className="block w-full transition active:scale-95 focus-visible:outline-4 focus-visible:outline-teal-400">
+                    <LookPreview look={sn.look} />
+                  </button>
+                  <button type="button" aria-label={t.deletePhoto}
+                    onClick={() => setAlbum((prev) => (prev ?? []).filter((x) => x.id !== sn.id))}
+                    className="absolute right-1 top-1 grid min-h-11 min-w-11 place-items-center rounded-full bg-white/90 text-lg font-extrabold text-sky-700 shadow transition active:scale-90 focus-visible:outline-4 focus-visible:outline-teal-400">
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="mt-2 text-sm font-semibold text-sky-900/60">{t.albumEmpty}</p>
+        )}
+      </section>
 
       <EarnSheet open={earnOpen} rewardLabel={t.rewardLabel} onEarn={() => setTokens((v) => v + 1)} onClose={() => setEarnOpen(false)} />
     </div>
