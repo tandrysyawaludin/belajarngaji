@@ -15,6 +15,8 @@ import type { LocalizedText } from "@/data/prophets";
    special finishes (gold / rainbow / sparkle) cost 1 token via EarnSheet. */
 
 const KEY = "belajarngaji:v2:mewarnai";
+const ALBUM_KEY = "belajarngaji:v2:mewarnai-album";
+const ALBUM_MAX = 3;
 
 const PALETTE: { hex: string; name: LocalizedText }[] = [
   { hex: "#FF6B6B", name: { id: "Merah", en: "Red", ja: "赤" } },
@@ -37,7 +39,7 @@ const SPECIALS: { id: SpecialId; name: LocalizedText; swatch: string }[] = [
   { id: "sparkle", name: { id: "Kilau", en: "Sparkle", ja: "キラキラ" }, swatch: "radial-gradient(circle at 35% 35%, #FFE3F0, #FFB7D5)" },
 ];
 
-type HintKey = "start" | "specialApplied" | "needToken" | "specialReady" | "allColored" | "randomDone" | "resetDone" | "undoDone" | "earned";
+type HintKey = "start" | "specialApplied" | "needToken" | "specialReady" | "allColored" | "randomDone" | "resetDone" | "undoDone" | "earned" | "saved" | "restored" | "albumNeedTokens";
 
 const T = {
   id: {
@@ -53,6 +55,12 @@ const T = {
     undoBtn: "Urungkan",
     resetBtn: "Mulai Ulang",
     photoBtn: "Foto",
+    saveBtn: "📸 Simpan ke Album Warnaku",
+    albumTitle: "📸 Album Warnaku",
+    albumEmpty: "Belum ada foto gambar. Warnai gambarnya, lalu simpan fotonya di sini!",
+    albumHint: "Ketuk foto untuk mewarnai seperti itu lagi. Warna biasa gratis; setiap warna istimewa yang berbeda memakai 1 token, sama seperti memakainya satu-satu.",
+    photoLabel: (n: number) => `Foto gambar ${n}`,
+    deletePhoto: "Hapus foto ini",
     tokenUnit: "Token",
     earnLabel: "Jawab untuk dapat Token",
     rewardLabel: "+1 Token Bintang",
@@ -66,6 +74,9 @@ const T = {
       resetDone: "Gambar kosong lagi. Kalau berubah pikiran, ketuk Urungkan ya!",
       undoDone: "Berhasil diurungkan! Karyamu kembali seperti semula.",
       earned: "Token didapat! Pilih warna istimewanya ya.",
+      saved: "Tersimpan di Album Warnaku! 📸",
+      restored: "Gambarnya kembali seperti di foto! 🎨",
+      albumNeedTokens: "Warna istimewa di foto itu butuh token lebih banyak — jawab soal dulu yuk!",
     } satisfies Record<HintKey, string>,
   },
   en: {
@@ -81,6 +92,12 @@ const T = {
     undoBtn: "Undo",
     resetBtn: "Start Over",
     photoBtn: "Photo",
+    saveBtn: "📸 Save to My Coloring Album",
+    albumTitle: "📸 My Coloring Album",
+    albumEmpty: "No picture photos yet. Color the picture, then save its photo here!",
+    albumHint: "Tap a photo to color like that again. Normal colors are free; each different special color uses 1 token, just like using it one by one.",
+    photoLabel: (n: number) => `Picture photo ${n}`,
+    deletePhoto: "Delete this photo",
     tokenUnit: "Token",
     earnLabel: "Answer to get a Token",
     rewardLabel: "+1 Star Token",
@@ -94,6 +111,9 @@ const T = {
       resetDone: "The picture is empty again. Changed your mind? Tap Undo!",
       undoDone: "Undone! Your picture is back like before.",
       earned: "You got a token! Pick your special color.",
+      saved: "Saved to My Coloring Album! 📸",
+      restored: "Your picture is back like the photo! 🎨",
+      albumNeedTokens: "The special colors in that photo need more tokens — answer questions first!",
     } satisfies Record<HintKey, string>,
   },
   ja: {
@@ -109,6 +129,12 @@ const T = {
     undoBtn: "もどす",
     resetBtn: "はじめから",
     photoBtn: "写真",
+    saveBtn: "📸 ぬりえアルバムに保存",
+    albumTitle: "📸 わたしのぬりえアルバム",
+    albumEmpty: "まだ絵の写真がないよ。絵をぬって、写真をここに保存しよう！",
+    albumHint: "写真をタップすると、その色にまたできるよ。普通の色は無料、ちがう特別な色ごとに1トークン使うよ。1つずつ使うのと同じだよ。",
+    photoLabel: (n: number) => `絵の写真 ${n}`,
+    deletePhoto: "この写真を消す",
     tokenUnit: "トークン",
     earnLabel: "答えてトークンゲット",
     rewardLabel: "+1 星トークン",
@@ -122,6 +148,9 @@ const T = {
       resetDone: "絵が空っぽになったよ。気が変わったら「もどす」をタップしてね！",
       undoDone: "もどしたよ！絵が元通りになったよ。",
       earned: "トークンゲット！特別な色をえらんでね。",
+      saved: "ぬりえアルバムに保存したよ！📸",
+      restored: "写真と同じ色にもどったよ！🎨",
+      albumNeedTokens: "その写真の特別な色はトークンがもっといるよ — まずもんだいに答えてね！",
     } satisfies Record<HintKey, string>,
   },
 } as const;
@@ -154,6 +183,92 @@ function fillValue(v: string): string {
   return v;
 }
 
+
+interface ColoringSnapshot { id: number; fills: Record<Region, string> }
+
+const ALLOWED_FILLS = new Set<string>(["#FFFFFF", ...PALETTE.map((c) => c.hex), ...SPECIALS.map((sp) => sp.id)]);
+
+function cleanSnapshot(sn: unknown): ColoringSnapshot | null {
+  if (!sn || typeof sn !== "object") return null;
+  const o = sn as Partial<ColoringSnapshot>;
+  if (typeof o.id !== "number" || !o.fills || typeof o.fills !== "object") return null;
+  const fills = blankFills();
+  for (const r of REGIONS) {
+    const v = (o.fills as Record<string, unknown>)[r];
+    if (typeof v === "string" && ALLOWED_FILLS.has(v)) fills[r] = v;
+  }
+  return { id: o.id, fills };
+}
+
+/* Restoring a photo: normal colors are free, exactly like coloring; each
+   region whose special finish differs from the current picture costs
+   1 token — the same as applying that finish one by one — so a saved
+   photo can never mint free special colors. */
+function restoreCost(snap: Record<Region, string>, current: Record<Region, string>): number {
+  return REGIONS.filter((r) => SPECIALS.some((sp) => sp.id === snap[r]) && snap[r] !== current[r]).length;
+}
+
+/* Tiny album preview reusing the real picture shapes (simplified strokes). */
+function ColoringPreview({ fills, uid }: { fills: Record<Region, string>; uid: number }) {
+  const f = (r: Region) => {
+    const v = fills[r];
+    if (v === "gold") return `url(#cwGold${uid})`;
+    if (v === "rainbow") return `url(#cwRainbow${uid})`;
+    if (v === "sparkle") return `url(#cwSparkle${uid})`;
+    return v;
+  };
+  const st = { stroke: OUTLINE, strokeWidth: 4, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 400 320" className="block h-auto w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id={`cwGold${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFE97A" /><stop offset="55%" stopColor="#F5B921" /><stop offset="100%" stopColor="#FFD66E" />
+        </linearGradient>
+        <linearGradient id={`cwRainbow${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FF6B6B" /><stop offset="25%" stopColor="#FFA94D" /><stop offset="45%" stopColor="#FFD43B" />
+          <stop offset="65%" stopColor="#69DB7C" /><stop offset="85%" stopColor="#4DABF7" /><stop offset="100%" stopColor="#B197FC" />
+        </linearGradient>
+        <pattern id={`cwSparkle${uid}`} width="26" height="26" patternUnits="userSpaceOnUse">
+          <rect width="26" height="26" fill="#FFF0F6" />
+          <path d="M8,4 l1.4,3.4 3.4,1.4 -3.4,1.4 -1.4,3.4 -1.4,-3.4 -3.4,-1.4 3.4,-1.4Z" fill="#FF8FBF" />
+          <circle cx="20" cy="19" r="2.2" fill="#FFD66E" />
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="400" height="320" fill={f("sky")} />
+      <circle cx={56} cy={54} r={27} fill={f("sun")} {...st} />
+      <g transform="translate(268 30) scale(1.1)"><path d="M14 36 a8 8 0 1 1 2-15.8 A10 10 0 0 1 35 18 a7.5 7.5 0 1 1 1 18 Z" fill={f("cloud1")} {...st} /></g>
+      <g transform="translate(104 16) scale(0.8)"><path d="M14 36 a8 8 0 1 1 2-15.8 A10 10 0 0 1 35 18 a7.5 7.5 0 1 1 1 18 Z" fill={f("cloud2")} {...st} /></g>
+      <path d="M0,268 Q100,252 200,268 T400,268 V320 H0Z" fill={f("grass")} {...st} />
+      <rect x={29} y={222} width={10} height={44} rx={4} fill={f("tree")} {...st} />
+      <circle cx={34} cy={196} r={24} fill={f("tree")} {...st} />
+      <circle cx={16} cy={212} r={15} fill={f("tree")} {...st} />
+      <circle cx={52} cy={212} r={15} fill={f("tree")} {...st} />
+      {[100, 280].map((x, i) => (
+        <g key={x}>
+          <path d={`M${x + 2},128 L${x + 10},102 L${x + 18},128Z`} fill={f(i === 0 ? "minaretL" : "minaretR")} {...st} />
+          <rect x={x} y={128} width={20} height={142} rx={6} fill={f(i === 0 ? "minaretL" : "minaretR")} {...st} />
+          <rect x={x - 5} y={164} width={30} height={11} rx={5.5} fill={f(i === 0 ? "minaretL" : "minaretR")} {...st} />
+        </g>
+      ))}
+      <rect x={198} y={80} width={4} height={16} fill={f("crescent")} stroke={OUTLINE} strokeWidth={2} />
+      <path d="M208,52 a14,14 0 1 0 5,26 a11,11 0 1 1 -5,-26Z" fill={f("crescent")} {...st} />
+      <path d="M200,98 C170,98 160,132 158,176 L242,176 C240,132 230,98 200,98Z" fill={f("dome")} {...st} />
+      <rect x={138} y={176} width={124} height={94} rx={10} fill={f("body")} {...st} />
+      <path d="M156,234 v-15 a8,9 0 0 1 16,0 v15Z" fill={f("windowL")} {...st} />
+      <path d="M228,234 v-15 a8,9 0 0 1 16,0 v15Z" fill={f("windowR")} {...st} />
+      <path d="M185,270 v-31 a15,13 0 0 1 30,0 v31Z" fill={f("door")} {...st} />
+      {([["flower1", 322, 294], ["flower2", 284, 303]] as [Region, number, number][]).map(([id, x, y]) => (
+        <g key={id} transform={`translate(${x} ${y})`}>
+          {[0, 72, 144, 216, 288].map((a) => (
+            <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 6} cy={Math.sin((a * Math.PI) / 180) * 6} r={5} fill={f(id)} stroke={OUTLINE} strokeWidth={2.2} />
+          ))}
+          <circle r={3.4} fill="#FFD66E" stroke={OUTLINE} strokeWidth={2} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function ColoringGame() {
   const { locale } = useLocale();
   const t = T[locale];
@@ -168,6 +283,7 @@ export function ColoringGame() {
      so "Urungkan" can always bring the child's own work back. */
   const [history, setHistory] = useState<Record<Region, string> | null>(null);
   const [hint, setHint] = useState<HintKey>("start");
+  const [album, setAlbum] = useState<ColoringSnapshot[] | null>(null);
 
   useEffect(() => {
     try {
@@ -176,7 +292,19 @@ export function ColoringGame() {
     } catch {
       /* ignore */
     }
+    try {
+      const rawAlbum = localStorage.getItem(ALBUM_KEY);
+      const parsed = rawAlbum ? (JSON.parse(rawAlbum) as unknown[]) : [];
+      setAlbum(Array.isArray(parsed)
+        ? parsed.map(cleanSnapshot).filter((sn): sn is ColoringSnapshot => sn !== null).slice(0, ALBUM_MAX)
+        : []);
+    } catch { setAlbum([]); }
   }, []);
+
+  useEffect(() => {
+    if (album === null) return;
+    try { localStorage.setItem(ALBUM_KEY, JSON.stringify(album)); } catch { /* ignore */ }
+  }, [album]);
 
   useEffect(() => {
     try {
@@ -252,6 +380,22 @@ export function ColoringGame() {
       origin: { y: 0.45 },
       colors: ["#7EC8F7", "#FFB7D5", "#FFD66E", "#69DB7C", "#ffffff"],
     });
+  };
+
+  const saveSnapshot = () => {
+    setAlbum((prev) => [{ id: Date.now(), fills: { ...fills } }, ...(prev ?? [])].slice(0, ALBUM_MAX));
+    setHint("saved");
+  };
+
+  const loadSnapshot = (sn: ColoringSnapshot) => {
+    const cost = restoreCost(sn.fills, fills);
+    if (cost > tokens) { setEarnOpen(true); setHint("albumNeedTokens"); return; }
+    setTokens((v) => v - cost);
+    setHistory(fills);
+    setFills({ ...sn.fills });
+    setArmed(null);
+    setPhoto(false);
+    setHint("restored");
   };
 
   const regionProps = (r: Region) => ({
@@ -466,6 +610,34 @@ export function ColoringGame() {
         <button type="button" className="btn-candy btn-candy-white min-h-12 px-5" onClick={resetAll}>{t.resetBtn}</button>
         <button type="button" className="btn-candy btn-candy-pink min-h-12 px-5" onClick={takePhoto}>{t.photoBtn}</button>
       </div>
+
+
+      <section className="card-cloud p-4" aria-label={t.albumTitle}>
+        <p className="text-lg font-extrabold text-sky-800">{t.albumTitle}</p>
+        <button type="button" onClick={saveSnapshot} className="btn-candy btn-candy-pink mt-3 min-h-12 w-full px-5">{t.saveBtn}</button>
+        {album && album.length > 0 ? (
+          <>
+            <p className="mt-2 text-sm font-semibold text-sky-900/60">{t.albumHint}</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {album.map((sn, i) => (
+                <div key={sn.id} className="relative overflow-hidden rounded-3xl border-[3px] border-white shadow">
+                  <button type="button" onClick={() => loadSnapshot(sn)} aria-label={t.photoLabel(i + 1)}
+                    className="block w-full transition active:scale-95 focus-visible:outline-4 focus-visible:outline-teal-400">
+                    <ColoringPreview fills={sn.fills} uid={sn.id} />
+                  </button>
+                  <button type="button" aria-label={t.deletePhoto}
+                    onClick={() => setAlbum((prev) => (prev ?? []).filter((x) => x.id !== sn.id))}
+                    className="absolute right-1 top-1 grid min-h-11 min-w-11 place-items-center rounded-full bg-white/90 text-lg font-extrabold text-sky-700 shadow transition active:scale-90 focus-visible:outline-4 focus-visible:outline-teal-400">
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="mt-2 text-sm font-semibold text-sky-900/60">{t.albumEmpty}</p>
+        )}
+      </section>
 
       <EarnSheet
         open={earnOpen}
