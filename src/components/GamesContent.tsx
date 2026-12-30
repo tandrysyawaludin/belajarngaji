@@ -20,6 +20,11 @@ const T = {
     listen: "🔊 Dengarkan",
     speaking: "⏸ Sedang dibacakan… ketuk untuk berhenti",
     speechLang: "id-ID",
+    shelfTitle: "🌈 Rak Langitku",
+    shelfEmpty: "Belum ada karya tersimpan. Buat ruangan, kue, gaya, masjid, atau warna, lalu simpan ke albumnya!",
+    shelfCount: (n: number) => n === 1 ? "Kamu sudah menyimpan 1 karya. Hebat!" : `Kamu sudah menyimpan ${n} karya. Hebat!`,
+    shelfHint: "Ketuk satu rak untuk melihat albumnya.",
+    saved: (n: number) => `${n} tersimpan`,
   },
   en: {
     pick: "🎲 Awan, Pick for Me!",
@@ -29,6 +34,11 @@ const T = {
     listen: "🔊 Listen",
     speaking: "⏸ Reading aloud… tap to stop",
     speechLang: "en-US",
+    shelfTitle: "🌈 My Sky Shelf",
+    shelfEmpty: "No saved creations yet. Make a room, cake, look, mosque, or coloring, then save it to its album!",
+    shelfCount: (n: number) => n === 1 ? "You have saved 1 creation. Great job!" : `You have saved ${n} creations. Great job!`,
+    shelfHint: "Tap a shelf to see its album.",
+    saved: (n: number) => `${n} saved`,
   },
   ja: {
     pick: "🎲 あわん、選んで！",
@@ -38,8 +48,36 @@ const T = {
     listen: "🔊 きいてみる",
     speaking: "⏸ よんでいるよ… とめるにはタップ",
     speechLang: "ja-JP",
+    shelfTitle: "🌈 わたしの そらの たな",
+    shelfEmpty: "まだ ほぞんした さくひんは ないよ。へや、ケーキ、スタイル、モスク、ぬりえを つくって、アルバムに ほぞんしよう！",
+    shelfCount: (n: number) => `さくひんを ${n}こ ほぞんしたよ。すごい！`,
+    shelfHint: "たなを タップすると アルバムが みられるよ。",
+    saved: (n: number) => `${n}こ ほぞん`,
   },
 } as const;
+
+/**
+ * "My Sky Shelf": the five creative games each keep an album of up to 3
+ * saved creations. This shelf simply counts what is already saved (nothing
+ * new is stored) so a child can see and revisit her creations in one calm
+ * place — collectible creations, no score, no streak, nothing to lose.
+ */
+const SHELF = [
+  { href: "/dekorasi", emoji: "🏠", titleKey: "cardDecorateTitle", albumKey: "belajarngaji:v2:room-album" },
+  { href: "/bangun-masjid", emoji: "🕌", titleKey: "cardBuildTitle", albumKey: "belajarngaji:v2:mosque-album" },
+  { href: "/kue", emoji: "🎂", titleKey: "cardCakeTitle", albumKey: "belajarngaji:v2:cake-album" },
+  { href: "/salon", emoji: "🧕", titleKey: "cardSalonTitle", albumKey: "belajarngaji:v2:salon-album" },
+  { href: "/mewarnai", emoji: "🖍️", titleKey: "cardColorTitle", albumKey: "belajarngaji:v2:mewarnai-album" },
+] as const;
+
+function albumCount(key: string): number {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
+    return Array.isArray(parsed) ? Math.min(parsed.length, 3) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 export function GamesContent() {
   const strings = useStrings();
@@ -48,6 +86,12 @@ export function GamesContent() {
   const [pickIndex, setPickIndex] = useState<number | null>(null);
   const [canSpeak, setCanSpeak] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [shelfSpeaking, setShelfSpeaking] = useState(false);
+  const [shelfCounts, setShelfCounts] = useState<number[] | null>(null);
+
+  useEffect(() => {
+    setShelfCounts(SHELF.map((item) => albumCount(item.albumKey)));
+  }, []);
 
   useEffect(() => {
     setCanSpeak(typeof window !== "undefined" && "speechSynthesis" in window);
@@ -58,6 +102,7 @@ export function GamesContent() {
       window.speechSynthesis.cancel();
     }
     setSpeaking(false);
+    setShelfSpeaking(false);
   }, []);
 
   // Never leave a pick being read aloud after leaving or switching language.
@@ -100,6 +145,28 @@ export function GamesContent() {
     synth.speak(u);
     setSpeaking(true);
   }, [canSpeak, pickedGame, speaking, stopSpeaking, strings, t]);
+
+  const shelfTotal = shelfCounts?.reduce((sum, n) => sum + n, 0) ?? 0;
+  const shelfSummary =
+    shelfTotal > 0 ? `${t.shelfCount(shelfTotal)} ${t.shelfHint}` : t.shelfEmpty;
+
+  const listenShelf = useCallback(() => {
+    if (!canSpeak) return;
+    if (shelfSpeaking) {
+      stopSpeaking();
+      return;
+    }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    setSpeaking(false);
+    const u = new SpeechSynthesisUtterance(`${t.shelfTitle.replace("🌈 ", "")}. ${shelfSummary}`);
+    u.lang = t.speechLang;
+    u.rate = 0.95;
+    u.onend = () => setShelfSpeaking(false);
+    u.onerror = () => setShelfSpeaking(false);
+    synth.speak(u);
+    setShelfSpeaking(true);
+  }, [canSpeak, shelfSpeaking, shelfSummary, stopSpeaking, t]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -151,6 +218,44 @@ export function GamesContent() {
               {speaking ? t.speaking : t.listen}
             </button>
           )}
+        </div>
+      </section>
+
+      <section
+        aria-label={t.shelfTitle}
+        className="rounded-[2rem] bg-white/90 p-5 shadow-md ring-4 ring-amber-100"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-extrabold text-sky-700">{t.shelfTitle}</h2>
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={listenShelf}
+              className="btn-candy btn-candy-white inline-flex min-h-12 items-center rounded-full px-5 text-base font-extrabold"
+            >
+              {shelfSpeaking ? t.speaking : t.listen}
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-base font-semibold text-sky-900/75" aria-live="polite">
+          {shelfCounts === null ? t.shelfHint : shelfSummary}
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {SHELF.map((item, i) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-3xl bg-gradient-to-b from-sky-50 to-amber-50 px-2 py-3 text-center shadow-inner ring-2 ring-sky-100 transition hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-8 focus-visible:ring-amber-300 active:scale-95"
+            >
+              <span className="text-3xl" aria-hidden="true">{item.emoji}</span>
+              <span className="text-sm font-extrabold leading-tight text-sky-800">
+                {strings[item.titleKey]}
+              </span>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-sm font-extrabold text-amber-600 ring-1 ring-amber-200">
+                {"⭐".repeat(shelfCounts?.[i] ?? 0) || "☆"} {t.saved(shelfCounts?.[i] ?? 0)}
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
