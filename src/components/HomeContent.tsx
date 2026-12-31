@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useStrings } from "@/components/LocaleProvider";
 import { CloudPuppy } from "@/components/CloudPuppy";
 import { DailyMission } from "@/components/DailyMission";
+import { BreathingBreak } from "@/components/BreathingBreak";
 
 /**
  * Awan's winter scarf: tap Awan to dress up — each tap cycles the scarf
@@ -104,6 +105,8 @@ export function HomeContent() {
       </section>
 
       <DailyMission />
+
+      <BreathingBreak />
 
       <section className="rounded-3xl bg-white/90 p-5 shadow-md ring-4 ring-sky-100">
         <h2 className="text-xl font-extrabold text-sky-700">{strings.homeSectionTitle}</h2>
