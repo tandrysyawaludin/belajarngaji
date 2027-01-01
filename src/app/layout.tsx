@@ -18,10 +18,16 @@ const quicksand = Quicksand({
   weight: ["500", "600", "700"],
 });
 
+// Arabic fonts are not preloaded: preload forces a download on every page
+// (~296KB for these three files), including game pages with no Arabic text.
+// They still load on demand (font-display: swap) where Arabic is rendered,
+// so a phone on a slow connection paints the UI first. Quicksand, used for
+// all UI text, stays preloaded.
 const amiri = Amiri({
   variable: "--font-amiri",
   subsets: ["arabic"],
   weight: ["400", "700"],
+  preload: false,
 });
 
 // Noto Naskh Arabic ships glyphs for the broad Arabic Unicode range and acts
@@ -30,6 +36,7 @@ const notoArabic = Noto_Naskh_Arabic({
   variable: "--font-noto-arabic",
   subsets: ["arabic"],
   weight: ["400", "700"],
+  preload: false,
 });
 
 const siteUrl = new URL("https://belajarngaji.my.id");
