@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocale, useStrings } from "@/components/LocaleProvider";
 import { GAME_CARD_DEFS } from "@/lib/games";
 import { CloudPuppy } from "@/components/CloudPuppy";
+import { EarnSheet } from "@/components/EarnSheet";
 
 /**
  * "Pick for me": twelve games is a lot to choose from at age five, so Awan
@@ -25,6 +26,18 @@ const T = {
     shelfCount: (n: number) => n === 1 ? "Kamu sudah menyimpan 1 karya. Hebat!" : `Kamu sudah menyimpan ${n} karya. Hebat!`,
     shelfHint: "Ketuk satu rak untuk melihat albumnya.",
     saved: (n: number) => `${n} tersimpan`,
+    gardenTitle: "🌸 Taman Langit Awan",
+    gardenGuide: "1️⃣ Jawab pertanyaan  2️⃣ Tanam bunga  3️⃣ Teman langit datang berkunjung!",
+    gardenCount: (n: number) => n === 0 ? "Tamannya masih kosong. Tanam bunga pertamamu!" : `Tamannya punya ${n} dari 12 bunga.`,
+    gardenFull: "Tamannya penuh dan indah! Masya Allah! 🌈",
+    plant: "🌱 Tanam Bunga",
+    seedReward: "+1 Benih Bintang",
+    newGarden: "🌱 Mulai Taman Baru",
+    visitorButterfly: "🦋 Kupu-kupu datang berkunjung!",
+    visitorBird: "🐦 Burung kecil ikut berkunjung!",
+    visitorRainbow: "🌈 Pelangi muncul di atas taman!",
+    emptyPlot: "Petak kosong",
+    flowers: ["Bunga merah muda", "Bunga kuning", "Bunga matahari", "Bunga tulip", "Bunga ungu", "Bunga sepatu"],
   },
   en: {
     pick: "🎲 Awan, Pick for Me!",
@@ -39,6 +52,18 @@ const T = {
     shelfCount: (n: number) => n === 1 ? "You have saved 1 creation. Great job!" : `You have saved ${n} creations. Great job!`,
     shelfHint: "Tap a shelf to see its album.",
     saved: (n: number) => `${n} saved`,
+    gardenTitle: "🌸 Awan's Sky Garden",
+    gardenGuide: "1️⃣ Answer a question  2️⃣ Plant a flower  3️⃣ Sky friends come to visit!",
+    gardenCount: (n: number) => n === 0 ? "The garden is still empty. Plant your first flower!" : `The garden has ${n} of 12 flowers.`,
+    gardenFull: "The garden is full and beautiful! Masha Allah! 🌈",
+    plant: "🌱 Plant a Flower",
+    seedReward: "+1 Star Seed",
+    newGarden: "🌱 Start a New Garden",
+    visitorButterfly: "🦋 A butterfly came to visit!",
+    visitorBird: "🐦 A little bird came to visit too!",
+    visitorRainbow: "🌈 A rainbow appeared over the garden!",
+    emptyPlot: "Empty plot",
+    flowers: ["Pink flower", "Yellow flower", "Sunflower", "Tulip", "Purple flower", "Hibiscus"],
   },
   ja: {
     pick: "🎲 あわん、選んで！",
@@ -53,8 +78,43 @@ const T = {
     shelfCount: (n: number) => `さくひんを ${n}こ ほぞんしたよ。すごい！`,
     shelfHint: "たなを タップすると アルバムが みられるよ。",
     saved: (n: number) => `${n}こ ほぞん`,
+    gardenTitle: "🌸 あわんの そらの はなばたけ",
+    gardenGuide: "1️⃣ しつもんに こたえる  2️⃣ はなを うえる  3️⃣ そらの ともだちが あそびに くるよ！",
+    gardenCount: (n: number) => n === 0 ? "はなばたけは まだ からっぽ。さいしょの はなを うえよう！" : `はなが 12こ中 ${n}こ さいているよ。`,
+    gardenFull: "はなばたけが いっぱいで きれい！マシャーアッラー！🌈",
+    plant: "🌱 はなを うえる",
+    seedReward: "+1 ほしの たね",
+    newGarden: "🌱 あたらしい はなばたけ",
+    visitorButterfly: "🦋 ちょうちょが あそびに きたよ！",
+    visitorBird: "🐦 ことりも あそびに きたよ！",
+    visitorRainbow: "🌈 はなばたけの うえに にじが でたよ！",
+    emptyPlot: "からっぽの ばしょ",
+    flowers: ["ピンクの はな", "きいろい はな", "ひまわり", "チューリップ", "むらさきの はな", "ハイビスカス"],
   },
 } as const;
+
+/**
+ * "Awan's Sky Garden": answer-first planting — each correct answer earns a
+ * star seed that grows one flower in a 12-plot garden kept in one tiny
+ * localStorage array. As the garden grows, sky friends come to visit
+ * (butterfly, little bird, rainbow): gentle "who turns up" collecting with
+ * no timer, no score, and nothing to lose. A full garden can be replanted.
+ */
+const GARDEN_KEY = "belajarngaji:v2:sky-garden";
+const GARDEN_PLOTS = 12;
+const FLOWER_EMOJI = ["🌸", "🌼", "🌻", "🌷", "🪻", "🌺"] as const;
+
+function loadGarden(): number[] {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(GARDEN_KEY) ?? "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((n): n is number => typeof n === "number" && n >= 0 && n < FLOWER_EMOJI.length)
+      .slice(0, GARDEN_PLOTS);
+  } catch {
+    return [];
+  }
+}
 
 /**
  * "My Sky Shelf": the five creative games each keep an album of up to 3
@@ -88,9 +148,15 @@ export function GamesContent() {
   const [speaking, setSpeaking] = useState(false);
   const [shelfSpeaking, setShelfSpeaking] = useState(false);
   const [shelfCounts, setShelfCounts] = useState<number[] | null>(null);
+  const [garden, setGarden] = useState<number[]>([]);
+  const [gardenLoaded, setGardenLoaded] = useState(false);
+  const [gardenSpeaking, setGardenSpeaking] = useState(false);
+  const [earnOpen, setEarnOpen] = useState(false);
 
   useEffect(() => {
     setShelfCounts(SHELF.map((item) => albumCount(item.albumKey)));
+    setGarden(loadGarden());
+    setGardenLoaded(true);
   }, []);
 
   useEffect(() => {
@@ -103,6 +169,7 @@ export function GamesContent() {
     }
     setSpeaking(false);
     setShelfSpeaking(false);
+    setGardenSpeaking(false);
   }, []);
 
   // Never leave a pick being read aloud after leaving or switching language.
@@ -167,6 +234,66 @@ export function GamesContent() {
     synth.speak(u);
     setShelfSpeaking(true);
   }, [canSpeak, shelfSpeaking, shelfSummary, stopSpeaking, t]);
+
+  const gardenFull = garden.length >= GARDEN_PLOTS;
+  const visitors: string[] = [
+    garden.length >= 4 ? t.visitorButterfly : null,
+    garden.length >= 8 ? t.visitorBird : null,
+    gardenFull ? t.visitorRainbow : null,
+  ].filter((v): v is NonNullable<typeof v> => v !== null);
+  const gardenSummary = gardenFull
+    ? `${t.gardenFull} ${visitors.join(" ")}`
+    : `${t.gardenCount(garden.length)} ${visitors.join(" ")}`.trim();
+
+  const saveGarden = useCallback((next: number[]) => {
+    setGarden(next);
+    try {
+      window.localStorage.setItem(GARDEN_KEY, JSON.stringify(next));
+    } catch {
+      // Storage unavailable (private mode): the garden still shows this visit.
+    }
+  }, []);
+
+  const plantFlower = useCallback(() => {
+    setGarden((prev) => {
+      if (prev.length >= GARDEN_PLOTS) return prev;
+      // A surprise flower each time, never the same as the last one planted.
+      let next = Math.floor(Math.random() * FLOWER_EMOJI.length);
+      if (prev.length > 0) {
+        while (next === prev[prev.length - 1]) {
+          next = Math.floor(Math.random() * FLOWER_EMOJI.length);
+        }
+      }
+      const updated = [...prev, next];
+      try {
+        window.localStorage.setItem(GARDEN_KEY, JSON.stringify(updated));
+      } catch {
+        // See saveGarden.
+      }
+      return updated;
+    });
+  }, []);
+
+  const listenGarden = useCallback(() => {
+    if (!canSpeak) return;
+    if (gardenSpeaking) {
+      stopSpeaking();
+      return;
+    }
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    setSpeaking(false);
+    setShelfSpeaking(false);
+    const u = new SpeechSynthesisUtterance(
+      `${t.gardenTitle.replace("🌸 ", "")}. ${t.gardenGuide} ${gardenSummary}`,
+    );
+    u.lang = t.speechLang;
+    u.rate = 0.95;
+    u.onend = () => setGardenSpeaking(false);
+    u.onerror = () => setGardenSpeaking(false);
+    synth.speak(u);
+    setGardenSpeaking(true);
+  }, [canSpeak, gardenSpeaking, gardenSummary, stopSpeaking, t]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -258,6 +385,75 @@ export function GamesContent() {
           ))}
         </div>
       </section>
+
+      <section
+        aria-label={t.gardenTitle}
+        className="rounded-[2rem] bg-gradient-to-b from-sky-100 via-white to-emerald-50 p-5 shadow-md ring-4 ring-emerald-100"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-extrabold text-sky-700">{t.gardenTitle}</h2>
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={listenGarden}
+              className="btn-candy btn-candy-white inline-flex min-h-12 items-center rounded-full px-5 text-base font-extrabold"
+            >
+              {gardenSpeaking ? t.speaking : t.listen}
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-base font-semibold text-sky-900/75">{t.gardenGuide}</p>
+        <div className="mt-3 min-h-10 text-center text-3xl" aria-hidden="true">
+          {garden.length >= 4 && <span className="floaty inline-block">🦋</span>}
+          {garden.length >= 8 && <span className="floaty inline-block">🐦</span>}
+          {gardenFull && <span className="inline-block">🌈</span>}
+        </div>
+        <div className="grid grid-cols-6 gap-2" role="list" aria-label={t.gardenTitle}>
+          {Array.from({ length: GARDEN_PLOTS }, (_, i) => {
+            const flower = garden[i];
+            return (
+              <div
+                key={i}
+                role="listitem"
+                aria-label={flower === undefined ? t.emptyPlot : t.flowers[flower]}
+                className="grid min-h-14 place-items-center rounded-2xl bg-emerald-100/70 text-3xl shadow-inner ring-2 ring-emerald-200/70"
+              >
+                <span aria-hidden="true">{flower === undefined ? "🟤" : FLOWER_EMOJI[flower]}</span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-center text-base font-bold text-sky-900/80" aria-live="polite">
+          {gardenLoaded ? gardenSummary : t.gardenGuide}
+        </p>
+        <div className="mt-3 flex flex-wrap justify-center gap-3">
+          {!gardenFull && (
+            <button
+              type="button"
+              onClick={() => { stopSpeaking(); setEarnOpen(true); }}
+              className="btn-candy inline-flex min-h-14 items-center rounded-full bg-emerald-500 px-7 text-xl font-extrabold text-white"
+            >
+              {t.plant}
+            </button>
+          )}
+          {gardenFull && (
+            <button
+              type="button"
+              onClick={() => saveGarden([])}
+              className="btn-candy btn-candy-pink inline-flex min-h-14 items-center rounded-full px-7 text-xl font-extrabold text-white"
+            >
+              {t.newGarden}
+            </button>
+          )}
+        </div>
+      </section>
+
+      <EarnSheet
+        open={earnOpen}
+        rewardLabel={t.seedReward}
+        onEarn={plantFlower}
+        onClose={() => setEarnOpen(false)}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         {GAME_CARD_DEFS.map((c, i) => (
